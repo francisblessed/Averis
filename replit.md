@@ -22,8 +22,8 @@ A full-stack production SaaS for whole-person, culturally-affirmed clinical care
 - Web: `pnpm --filter @workspace/kel-health dev`
 - Schema push: `pnpm --filter @workspace/db push`
 
-## Database (16 tables)
-practices, users, providers, patients, wellness_checkins, care_plans, care_plan_history, wellness_rx, sessions, appointments, messages, wellness_visits, daily_content, patient_saved_content, patient_journal, patient_notifications, patient_activities.
+## Database (17 tables)
+practices, users, providers, patients, wellness_checkins, care_plans, care_plan_history, wellness_rx, sessions, appointments, messages, wellness_visits, daily_content, patient_saved_content, patient_journal, patient_notifications, patient_activities, **provider_notifications**.
 
 `patients` table includes `share_activity_log` (bool, default true) and `allow_partner_clinic_access` (bool, default false) privacy columns.
 
@@ -96,6 +96,19 @@ practices, users, providers, patients, wellness_checkins, care_plans, care_plan_
 - **Privacy**: Spirit `privateNote` field is stripped from provider-facing API responses.
 - **Streak calculation**: counts consecutive calendar days with at least 1 logged activity.
 
+## Final Integrations (April 2026)
+5 cross-feature integrations connecting self-tracking, gamification, and clinical workflows:
+
+1. **Provider milestone notifications** (`provider_notifications` table): POST /activities now detects level-ups, new achievements, and domain medals (100 pts/month) and inserts provider notifications. New backend: `GET /provider-notifications`, `PUT /provider-notifications/:id/read`, `PUT /provider-notifications/read-all`, `POST /provider-notifications/:id/celebrate`. Routes in `providerNotifications.ts`.
+
+2. **"Celebrate with Patient" button** (ProviderDashboard.tsx): Provider dashboard has a "Patient Milestones" card (🔔) showing real-time achievement/medal/level-up notifications per patient. Each card shows a "Celebrate with Patient" button that sends a warm in-app celebration message via the messages table. Celebrated notifications are marked and the button is replaced with a checkmark.
+
+3. **Session Flow ghost suggested scores** (SessionFlow.tsx / `GET /patients/:id/suggested-scores`): Step 1 of the 5-step session shows a teal banner if the patient logged activities since their last visit. Per-domain suggested scores (base clinical score + up to +20 based on activity count) appear as ghost values next to each slider. Providers can click individual "suggested: X" links or the "Apply all" button to pre-fill all sliders.
+
+4. **Monday Quick Win card** (PatientDashboard.tsx): Every Monday, patients see a personalized weekly goal card targeting their lowest wellness domain (from latest check-in). Shows the domain name, score context, and 3 curated activity suggestions. Dismissible and completable (localStorage-persisted per week).
+
+5. **30-day consultation prompt** (PatientDashboard.tsx): If a patient has never had a clinical visit OR their last check-in was 30+ days ago, a coral-bordered card prompts them to book with their provider. Monthly dismissible via localStorage.
+
 ## Key features
 - 5-domain wellness check-ins with radar + trendline visualization
 - Wellness Rx with PDF download via pdfkit
@@ -104,3 +117,4 @@ practices, users, providers, patients, wellness_checkins, care_plans, care_plan_
 - Provider matching by language + cultural background
 - Secure patient↔provider messaging
 - Role-aware sidebar nav and routing
+- Cross-feature integrations: provider milestone alerts, celebrate-with-patient, ghost suggested scores, Monday Quick Win, consultation prompt

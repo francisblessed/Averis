@@ -541,4 +541,63 @@ router.put("/privacy-settings", requireAuth, async (req, res) => {
   res.json({ shareActivityLog: updated.shareActivityLog, allowPartnerClinicAccess: updated.allowPartnerClinicAccess });
 });
 
+// ── GET /patients/:id/suggested-scores — activity-based domain suggestions ───
+router.get("/patients/:id/suggested-scores", requireAuth, requireRole("provider", "admin"), async (req, res) => {
+  const u = req.user!;
+  const prov = await getProviderForUser(u);
+  if (!prov) return res.status(403).json({ error: "Forbidden" });
+
+  const [lastCheckin] = await db
+    .select()
+    .from(wellnessCheckins)
+    .where(eq(wellnessCheckins.patientId, req.params.id))
+    .orderBy(desc(wellnessCheckins.visitDate))
+    .limit(1);
+
+  const baseScores: Record<string, number> = {
+    mind: lastCheckin?.mindScore ?? 50,
+    body: lastCheckin?.bodyScore ?? 50,
+    nutrition: lastCheckin?.nutritionScore ?? 50,
+    spirit: lastCheckin?.spiritScore ?? 50,
+    community: lastCheckin?.communityScore ?? 50,
+  };
+
+  const sinceDate = lastCheckin ? new Date(lastCheckin.visitDate) : new Date(0);
+
+  const activities = await db
+    .select({ domain: patientActivities.domain, pointsEarned: patientActivities.pointsEarned })
+    .from(patientActivities)
+    .where(and(eq(patientActivities.patientId, req.params.id), gte(patientActivities.loggedAt, sinceDate)));
+
+  const domainKeyMap: Record<string, string> = {
+    Mind: "mind", Body: "body", Nutrition: "nutrition", Spirit: "spirit", Community: "community",
+  };
+
+  const activityCount: Record<string, number> = { mind: 0, body: 0, nutrition: 0, spirit: 0, community: 0 };
+  const activityPts: Record<string, number> = { mind: 0, body: 0, nutrition: 0, spirit: 0, community: 0 };
+
+  for (const act of activities) {
+    const key = domainKeyMap[act.domain];
+    if (key) {
+      activityCount[key] = (activityCount[key] ?? 0) + 1;
+      activityPts[key] = (activityPts[key] ?? 0) + act.pointsEarned;
+    }
+  }
+
+  const suggested: Record<string, number | null> = {};
+  for (const key of Object.keys(baseScores)) {
+    const cnt = activityCount[key] ?? 0;
+    if (cnt === 0) { suggested[key] = null; continue; }
+    const adjustment = Math.min(20, Math.round(cnt * 2.5));
+    suggested[key] = Math.min(100, (baseScores[key] ?? 50) + adjustment);
+  }
+
+  res.json({
+    suggested,
+    activityCount,
+    lastVisitDate: lastCheckin?.visitDate ?? null,
+    totalActivities: activities.length,
+  });
+});
+
 export default router;

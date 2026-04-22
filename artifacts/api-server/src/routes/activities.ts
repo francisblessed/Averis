@@ -1,6 +1,7 @@
 import { Router, type IRouter } from "express";
 import {
   db, patientActivities, patients, sessions, wellnessVisits, patientJournal,
+  providerNotifications, users,
 } from "@workspace/db";
 import { eq, desc, gte, and, sql, count } from "drizzle-orm";
 import { requireAuth } from "../lib/auth";
@@ -228,6 +229,48 @@ router.post("/activities", requireAuth, async (req, res) => {
   const levelUp = levelAfter.index > levelBefore.index
     ? { from: levelBefore, to: levelAfter }
     : null;
+
+  // ── Domain medal check: did this activity push the domain past 100 pts this month? ──
+  const monthStart2 = new Date(); monthStart2.setDate(1); monthStart2.setHours(0, 0, 0, 0);
+  const [monthDomainRow] = await db
+    .select({ pts: sql<number>`COALESCE(SUM(points_earned),0)::int` })
+    .from(patientActivities)
+    .where(and(eq(patientActivities.patientId, me.id), eq(patientActivities.domain, domain), gte(patientActivities.loggedAt, monthStart2)));
+  const monthPtsAfter = Number(monthDomainRow?.pts ?? 0);
+  const justEarnedMedal = (monthPtsAfter - pointsEarned) < 100 && monthPtsAfter >= 100;
+
+  // ── Notify assigned provider of milestones ─────────────────────────────────
+  if (me.assignedProviderId && (newAchievements.length > 0 || levelUp || justEarnedMedal)) {
+    const [ptUser] = await db.select({ name: users.name }).from(users).where(eq(users.id, me.userId)).limit(1);
+    const firstName = ptUser?.name?.split(" ")[0] ?? "Your patient";
+    const notifs: { providerId: string; patientId: string; type: string; message: string; patientFirstName: string }[] = [];
+
+    for (const ach of newAchievements) {
+      notifs.push({
+        providerId: me.assignedProviderId, patientId: me.id, type: "achievement",
+        message: `${firstName} just unlocked "${ach.name}" ${ach.emoji} — a great conversation opener for your next session.`,
+        patientFirstName: firstName,
+      });
+    }
+    if (justEarnedMedal) {
+      const medalMeta = DOMAIN_MEDAL_META[domain];
+      notifs.push({
+        providerId: me.assignedProviderId, patientId: me.id, type: "medal",
+        message: `${firstName} just earned the ${medalMeta?.name ?? domain + " Medal"} ${medalMeta?.emoji ?? "🏅"} this month!`,
+        patientFirstName: firstName,
+      });
+    }
+    if (levelUp) {
+      notifs.push({
+        providerId: me.assignedProviderId, patientId: me.id, type: "level_up",
+        message: `${firstName} just reached ${levelUp.to.badge} ${levelUp.to.name}! They've earned ${lifetimePtsAfter} lifetime wellness points.`,
+        patientFirstName: firstName,
+      });
+    }
+    if (notifs.length > 0) {
+      await db.insert(providerNotifications).values(notifs).catch(() => {});
+    }
+  }
 
   res.status(201).json({
     ...activity,

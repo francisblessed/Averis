@@ -12,7 +12,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { WellnessRadar } from "@/components/WellnessRadar";
 import { AutoSaveIndicator } from "@/components/AutoSaveIndicator";
 import { useAutoSave } from "@/lib/useAutoSave";
-import { ArrowLeft, Check, Loader2, AlertTriangle, Lock, Printer, Calendar } from "lucide-react";
+import { ArrowLeft, Check, Loader2, AlertTriangle, Lock, Printer, Calendar, Lightbulb, Zap } from "lucide-react";
 import { DOMAINS, fmtRelative, fmtDate } from "@/lib/domain";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
@@ -53,6 +53,8 @@ export default function SessionFlow() {
   const [sessionResult, setSessionResult] = useState<SessionResult | null>(null);
   const [confirmSubmit, setConfirmSubmit] = useState(false);
   const [recentVisits, setRecentVisits] = useState<any[]>([]);
+  const [suggestedScores, setSuggestedScores] = useState<Record<string, number | null> | null>(null);
+  const [suggestedMeta, setSuggestedMeta] = useState<{ totalActivities: number; lastVisitDate: string | null } | null>(null);
 
   useEffect(() => {
     api(`/patients/${id}`).then((d: any) => {
@@ -68,6 +70,10 @@ export default function SessionFlow() {
         }).catch(() => {});
       }
     });
+    api(`/patients/${id}/suggested-scores`).then((d: any) => {
+      setSuggestedScores(d.suggested);
+      setSuggestedMeta({ totalActivities: d.totalActivities, lastVisitDate: d.lastVisitDate });
+    }).catch(() => {});
   }, [id]);
 
   const { status: noteAutoStatus } = useAutoSave(async () => {}, [notes]);
@@ -170,16 +176,56 @@ export default function SessionFlow() {
                 <CardContent>
                   {s.id === "step1" && (
                     <div className="space-y-4">
+                      {suggestedScores && suggestedMeta && suggestedMeta.totalActivities > 0 && (
+                        <div className="rounded-lg border border-[hsl(var(--teal))]/30 bg-[hsl(var(--teal))]/5 p-3 flex items-start justify-between gap-3">
+                          <div className="flex items-start gap-2">
+                            <Lightbulb className="h-4 w-4 text-[hsl(var(--teal))] mt-0.5 shrink-0" />
+                            <div>
+                              <p className="text-xs font-semibold text-[hsl(var(--teal))]">
+                                Suggested scores available — {suggestedMeta.totalActivities} self-tracked {suggestedMeta.totalActivities === 1 ? "activity" : "activities"} since last visit
+                              </p>
+                              <p className="text-xs text-muted-foreground mt-0.5">Ghost values shown below each slider. Review with patient before applying.</p>
+                            </div>
+                          </div>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="shrink-0 h-7 text-xs border-[hsl(var(--teal))]/50 text-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/10"
+                            onClick={() => setScores((sc) => {
+                              const next = { ...sc };
+                              for (const key of Object.keys(next) as (keyof typeof sc)[]) {
+                                const s = suggestedScores[key];
+                                if (s !== null && s !== undefined) next[key] = s;
+                              }
+                              return next;
+                            })}
+                          >
+                            <Zap className="h-3 w-3 mr-1" /> Apply all
+                          </Button>
+                        </div>
+                      )}
                       <div className="grid lg:grid-cols-2 gap-6">
                         <div className="space-y-5">
                           {DOMAINS.map((d) => {
                             const score = (scores as any)[d.key];
                             const belowThreshold = score < SCORE_THRESHOLD;
+                            const ghost = suggestedScores?.[d.key];
                             return (
                               <div key={d.key}>
                                 <div className="flex items-center justify-between text-sm mb-2">
                                   <span className="font-semibold" style={{ color: d.hex }}>{d.label}</span>
-                                  <span className="font-bold tabular-nums text-base" style={{ color: d.hex }}>{score}</span>
+                                  <div className="flex items-center gap-2">
+                                    {ghost !== null && ghost !== undefined && ghost !== score && (
+                                      <button
+                                        className="text-xs text-[hsl(var(--teal))] underline underline-offset-2 hover:no-underline"
+                                        onClick={() => setScores((sc) => ({ ...sc, [d.key]: ghost }))}
+                                        title="Apply suggested score"
+                                      >
+                                        suggested: {ghost}
+                                      </button>
+                                    )}
+                                    <span className="font-bold tabular-nums text-base" style={{ color: d.hex }}>{score}</span>
+                                  </div>
                                 </div>
                                 <Slider
                                   color={d.hex}

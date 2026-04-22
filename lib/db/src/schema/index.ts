@@ -291,6 +291,18 @@ export const wellnessVisits = pgTable("wellness_visits", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+export const providerNotifications = pgTable("provider_notifications", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  providerId: uuid("provider_id").notNull().references(() => providers.id, { onDelete: "cascade" }),
+  patientId: uuid("patient_id").notNull().references(() => patients.id, { onDelete: "cascade" }),
+  type: text("type").notNull(),
+  message: text("message").notNull(),
+  patientFirstName: text("patient_first_name").notNull().default(""),
+  isRead: boolean("is_read").notNull().default(false),
+  celebrated: boolean("celebrated").notNull().default(false),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 export const patientActivities = pgTable("patient_activities", {
   id: uuid("id").primaryKey().defaultRandom(),
   patientId: uuid("patient_id").notNull().references(() => patients.id, { onDelete: "cascade" }),
@@ -326,3 +338,4 @@ export type DailyContent = typeof dailyContent.$inferSelect;
 export type PatientSavedContent = typeof patientSavedContent.$inferSelect;
 export type PatientJournalEntry = typeof patientJournal.$inferSelect;
 export type PatientNotification = typeof patientNotifications.$inferSelect;
+export type ProviderNotification = typeof providerNotifications.$inferSelect;

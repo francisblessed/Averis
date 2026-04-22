@@ -7,11 +7,155 @@ import { Badge } from "@/components/ui/badge";
 import { WellnessRadar } from "@/components/WellnessRadar";
 import { DailyContentCard } from "@/components/DailyContentCard";
 import { fmtDate, fmtRelative, DOMAINS } from "@/lib/domain";
-import { Calendar, MessageSquare, FileText, Heart, BookOpen, TrendingUp } from "lucide-react";
+import { Calendar, MessageSquare, FileText, Heart, BookOpen, TrendingUp, Target, Stethoscope, X, CheckCircle2 } from "lucide-react";
 
 const DOMAIN_EMOJI: Record<string, string> = {
   Mind: "🧠", Body: "💚", Nutrition: "🌿", Spirit: "✨", Community: "🤝",
 };
+
+const DOMAIN_SUGGESTIONS: Record<string, string[]> = {
+  Mind:      ["Meditation (10 min)", "Journaling", "Therapy or counseling session"],
+  Body:      ["Yoga or stretching", "Gym workout", "Walk or jog outside"],
+  Nutrition: ["Meal prep healthy lunches", "Hydration tracking", "Cook a new nourishing recipe"],
+  Spirit:    ["Prayer or devotional reading", "Gratitude practice", "Quiet reflection time"],
+  Community: ["Quality time with family", "Join a community group", "Call or text a friend"],
+};
+
+function getWeekKey() {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  const dow = d.getDay() === 0 ? 6 : d.getDay() - 1;
+  d.setDate(d.getDate() - dow);
+  return `quickwin-${d.toISOString().slice(0, 10)}`;
+}
+
+function QuickWinCard({ latest }: { latest: any }) {
+  const [done, setDone] = useState(() => localStorage.getItem(getWeekKey()) === "1");
+  const [dismissed, setDismissed] = useState(() => localStorage.getItem(getWeekKey() + "-d") === "1");
+
+  if (dismissed) return null;
+
+  const domainScores: Record<string, number> = {
+    Mind:      latest.mindScore,
+    Body:      latest.bodyScore,
+    Nutrition: latest.nutritionScore,
+    Spirit:    latest.spiritScore,
+    Community: latest.communityScore,
+  };
+
+  const lowest = Object.entries(domainScores).sort(([, a], [, b]) => a - b)[0];
+  if (!lowest) return null;
+  const [domain, score] = lowest;
+  const suggestions = DOMAIN_SUGGESTIONS[domain] ?? [];
+
+  const markDone = () => {
+    localStorage.setItem(getWeekKey(), "1");
+    setDone(true);
+  };
+  const dismiss = () => {
+    localStorage.setItem(getWeekKey() + "-d", "1");
+    setDismissed(true);
+  };
+
+  return (
+    <Card className="border-[hsl(var(--teal))]/40 bg-gradient-to-br from-[hsl(var(--teal))]/8 to-transparent">
+      <CardHeader className="pb-2">
+        <div className="flex items-start justify-between">
+          <div className="flex items-center gap-2">
+            <Target className="h-5 w-5 text-[hsl(var(--teal))]" />
+            <div>
+              <CardTitle className="text-base">Your Monday Quick Win</CardTitle>
+              <p className="text-xs text-muted-foreground mt-0.5">Personalized goal based on your latest wellness scores</p>
+            </div>
+          </div>
+          <button onClick={dismiss} className="text-muted-foreground hover:text-foreground transition-colors ml-2 mt-0.5">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        <div className="flex items-center gap-2">
+          <span className="text-xl">{DOMAIN_EMOJI[domain]}</span>
+          <div>
+            <p className="text-sm font-semibold text-navy">
+              Focus on <span style={{ color: DOMAINS.find((d) => d.label === domain)?.hex ?? undefined }}>{domain}</span> this week
+            </p>
+            <p className="text-xs text-muted-foreground">Current score: {score}/100 — your lowest domain right now</p>
+          </div>
+        </div>
+        <div className="space-y-1.5">
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">3 suggested activities:</p>
+          {suggestions.map((s) => (
+            <div key={s} className="flex items-center gap-2 text-sm">
+              <span className="h-1.5 w-1.5 rounded-full bg-[hsl(var(--teal))] shrink-0" />
+              {s}
+            </div>
+          ))}
+        </div>
+        {done ? (
+          <div className="flex items-center gap-2 text-sm text-[hsl(var(--teal))] font-medium">
+            <CheckCircle2 className="h-4 w-4" /> Goal marked complete — great work this week!
+          </div>
+        ) : (
+          <Button
+            size="sm"
+            className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90 text-white"
+            onClick={markDone}
+          >
+            <CheckCircle2 className="h-4 w-4 mr-1.5" /> Mark this week's goal complete
+          </Button>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+function ConsultationPromptCard({ daysSince, providerName }: { daysSince: number | null; providerName?: string }) {
+  const [dismissed, setDismissed] = useState(() => {
+    const key = "consult-prompt-" + new Date().toISOString().slice(0, 7);
+    return localStorage.getItem(key) === "1";
+  });
+
+  const dismiss = () => {
+    const key = "consult-prompt-" + new Date().toISOString().slice(0, 7);
+    localStorage.setItem(key, "1");
+    setDismissed(true);
+  };
+
+  if (dismissed) return null;
+
+  return (
+    <Card className="border-coral/30 bg-coral/5">
+      <CardContent className="p-5 flex items-start gap-4">
+        <div className="h-10 w-10 rounded-full bg-coral/15 text-coral flex items-center justify-center shrink-0">
+          <Stethoscope className="h-5 w-5" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="font-semibold text-navy">
+            {daysSince === null
+              ? "Ready for your first visit?"
+              : `It's been ${daysSince} days since your last clinical visit`}
+          </p>
+          <p className="text-sm text-muted-foreground mt-1">
+            {daysSince === null
+              ? "Booking a visit with your provider unlocks personalized care planning and wellness check-ins."
+              : `Regular check-ins with ${providerName ?? "your provider"} help keep your wellness plan on track.`}
+          </p>
+          <div className="flex items-center gap-3 mt-3">
+            <Link href="/book">
+              <Button size="sm" className="bg-coral hover:bg-coral/90 text-white h-8">
+                <Calendar className="h-3.5 w-3.5 mr-1.5" /> Book a visit
+              </Button>
+            </Link>
+            <button onClick={dismiss} className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-2">
+              Remind me later
+            </button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
 
 function WeeklyHighlightsCard() {
   const [highlights, setHighlights] = useState<any | null>(null);
@@ -58,11 +202,17 @@ function WeeklyHighlightsCard() {
 
 export default function PatientDashboard() {
   const [d, setD] = useState<any | null>(null);
+  const isMonday = new Date().getDay() === 1;
   const isSunday = new Date().getDay() === 0;
   useEffect(() => { api("/dashboard/patient").then(setD); }, []);
   if (!d) return <div className="p-8 text-muted-foreground">Loading…</div>;
   const latest = d.latestCheckin;
   const previous = d.checkins?.[1];
+
+  const daysSinceLastVisit = latest
+    ? Math.floor((Date.now() - new Date(latest.visitDate).getTime()) / 86_400_000)
+    : null;
+  const showConsultationPrompt = daysSinceLastVisit === null || daysSinceLastVisit >= 30;
 
   return (
     <div className="p-6 lg:p-8 space-y-6">
@@ -74,6 +224,12 @@ export default function PatientDashboard() {
       <DailyContentCard />
 
       {isSunday && <WeeklyHighlightsCard />}
+
+      {isMonday && latest && <QuickWinCard latest={latest} />}
+
+      {showConsultationPrompt && (
+        <ConsultationPromptCard daysSince={daysSinceLastVisit} providerName={d.provider?.name} />
+      )}
 
       {d.upcomingAppointment && (
         <Card className="border-teal/30 bg-teal/5">
