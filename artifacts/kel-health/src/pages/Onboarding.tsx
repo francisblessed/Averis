@@ -141,8 +141,8 @@ export default function Onboarding() {
                   Continue <ArrowRight className="h-4 w-4 ml-1" />
                 </Button>
               ) : (
-                <Button className="bg-coral hover:bg-coral/90" onClick={submit} disabled={loading}>
-                  {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : (<>Finish <Check className="h-4 w-4 ml-1" /></>)}
+                <Button className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90 text-white" onClick={submit} disabled={loading}>
+                  {loading ? <><Loader2 className="h-4 w-4 animate-spin mr-1" /> Saving…</> : (<>Finish <Check className="h-4 w-4 ml-1" /></>)}
                 </Button>
               )}
             </div>

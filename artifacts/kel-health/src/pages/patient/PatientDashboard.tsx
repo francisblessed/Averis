@@ -67,7 +67,7 @@ export default function PatientDashboard() {
           <Card>
             <CardContent className="p-5">
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-lg bg-coral/15 text-coral flex items-center justify-center"><FileText className="h-5 w-5" /></div>
+                <div className="h-10 w-10 rounded-lg bg-teal/10 text-[hsl(var(--teal))] flex items-center justify-center"><FileText className="h-5 w-5" /></div>
                 <div className="flex-1">
                   <div className="font-semibold text-navy">{d.activeRx.length} active Rx</div>
                   <Link href="/rx" className="text-xs text-teal hover:underline">View prescriptions →</Link>
@@ -86,7 +86,7 @@ export default function PatientDashboard() {
               </div>
             </CardContent>
           </Card>
-          <Link href="/book"><Button className="w-full bg-coral hover:bg-coral/90"><Calendar className="h-4 w-4 mr-1.5" /> Book a visit</Button></Link>
+          <Link href="/book"><Button className="w-full bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90 text-white"><Calendar className="h-4 w-4 mr-1.5" /> Book a visit</Button></Link>
           <Link href="/messages"><Button variant="outline" className="w-full"><MessageSquare className="h-4 w-4 mr-1.5" /> Message your provider</Button></Link>
         </div>
       </div>

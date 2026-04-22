@@ -4,25 +4,88 @@ export type DomainScores = {
   mind: number; body: number; nutrition: number; spirit: number; community: number;
 };
 
-export function WellnessRadar({ current, previous }: { current: DomainScores; previous?: DomainScores | null }) {
-  const data = [
-    { domain: "Mind", current: current.mind, previous: previous?.mind ?? 0 },
-    { domain: "Body", current: current.body, previous: previous?.body ?? 0 },
+type DataPoint = { domain: string; current: number; previous: number };
+
+function CustomTick({ payload, x, y, textAnchor, currentData }: any) {
+  const point = currentData?.find((d: DataPoint) => d.domain === payload.value);
+  const score = point?.current ?? 0;
+  return (
+    <g>
+      <text
+        x={x}
+        y={y - 6}
+        textAnchor={textAnchor}
+        fill="hsl(215 60% 14%)"
+        fontSize={13}
+        fontWeight={600}
+        fontFamily="Inter, sans-serif"
+      >
+        {payload.value}
+      </text>
+      <text
+        x={x}
+        y={y + 10}
+        textAnchor={textAnchor}
+        fill="hsl(175 100% 35%)"
+        fontSize={12}
+        fontWeight={700}
+        fontFamily="Inter, sans-serif"
+      >
+        {score}
+      </text>
+    </g>
+  );
+}
+
+export function WellnessRadar({
+  current,
+  previous,
+}: {
+  current: DomainScores;
+  previous?: DomainScores | null;
+}) {
+  const data: DataPoint[] = [
+    { domain: "Mind",      current: current.mind,      previous: previous?.mind      ?? 0 },
+    { domain: "Body",      current: current.body,      previous: previous?.body      ?? 0 },
     { domain: "Nutrition", current: current.nutrition, previous: previous?.nutrition ?? 0 },
-    { domain: "Spirit", current: current.spirit, previous: previous?.spirit ?? 0 },
+    { domain: "Spirit",    current: current.spirit,    previous: previous?.spirit    ?? 0 },
     { domain: "Community", current: current.community, previous: previous?.community ?? 0 },
   ];
+
   return (
-    <ResponsiveContainer width="100%" height={320}>
-      <RadarChart data={data} outerRadius="75%">
-        <PolarGrid stroke="hsl(var(--border))" />
-        <PolarAngleAxis dataKey="domain" tick={{ fill: "hsl(var(--navy))", fontSize: 13, fontWeight: 600 }} />
-        <PolarRadiusAxis angle={90} domain={[0, 100]} tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 10 }} />
+    <ResponsiveContainer width="100%" height={340}>
+      <RadarChart data={data} outerRadius="68%" margin={{ top: 24, right: 24, bottom: 24, left: 24 }}>
+        <PolarGrid stroke="hsl(210 20% 90%)" />
+        <PolarAngleAxis
+          dataKey="domain"
+          tick={(props) => <CustomTick {...props} currentData={data} />}
+        />
+        <PolarRadiusAxis
+          angle={90}
+          domain={[0, 100]}
+          tick={{ fill: "hsl(215 15% 40%)", fontSize: 9 }}
+          tickCount={5}
+        />
         {previous && (
-          <Radar name="Previous" dataKey="previous" stroke="hsl(var(--muted-foreground))" fill="hsl(var(--muted-foreground))" fillOpacity={0.12} strokeDasharray="4 4" />
+          <Radar
+            name="Previous"
+            dataKey="previous"
+            stroke="hsl(215 15% 60%)"
+            fill="hsl(215 15% 60%)"
+            fillOpacity={0.1}
+            strokeDasharray="4 4"
+            strokeWidth={1.5}
+          />
         )}
-        <Radar name="Current" dataKey="current" stroke="hsl(var(--teal))" fill="hsl(var(--teal))" fillOpacity={0.35} strokeWidth={2.5} />
-        <Legend wrapperStyle={{ fontSize: 12 }} />
+        <Radar
+          name="Current"
+          dataKey="current"
+          stroke="hsl(175 100% 35%)"
+          fill="hsl(175 100% 35%)"
+          fillOpacity={0.28}
+          strokeWidth={2.5}
+        />
+        <Legend wrapperStyle={{ fontSize: 12, paddingTop: 8 }} />
       </RadarChart>
     </ResponsiveContainer>
   );

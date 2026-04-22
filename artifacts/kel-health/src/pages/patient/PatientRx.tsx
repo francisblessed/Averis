@@ -42,7 +42,7 @@ export default function PatientRx() {
                     <Badge>{r.domain}</Badge>
                     <Badge variant="secondary" className="bg-teal/10 text-teal">Active</Badge>
                   </div>
-                  <CardTitle className="flex items-center gap-2"><FileText className="h-5 w-5 text-coral" /> {r.serviceType}</CardTitle>
+                  <CardTitle className="flex items-center gap-2"><FileText className="h-5 w-5 text-[hsl(var(--teal))]" /> {r.serviceType}</CardTitle>
                 </div>
                 <Button variant="outline" size="sm" onClick={() => downloadPdf(r.id)}>
                   <Download className="h-3.5 w-3.5 mr-1" /> PDF

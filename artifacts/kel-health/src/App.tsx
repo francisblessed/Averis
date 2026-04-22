@@ -4,18 +4,22 @@ import { AuthProvider, useAuth } from "@/lib/auth";
 import { AppLayout, type NavItem } from "@/components/AppLayout";
 import { Toaster } from "@/components/ui/toaster";
 import {
-  LayoutDashboard, Users, UserCog, FileText, ClipboardList, Calendar,
-  MessageSquare, Heart, Activity, Globe,
+  LayoutDashboard, Users, UserCog, BarChart3, Settings, ClipboardList,
+  AlertCircle, FileText, MessageSquare, Activity, Heart, Plus,
 } from "lucide-react";
 
 import Login from "@/pages/Login";
 import Onboarding from "@/pages/Onboarding";
 import AdminDashboard from "@/pages/admin/AdminDashboard";
 import AdminProviders from "@/pages/admin/AdminProviders";
+import AdminReports from "@/pages/admin/AdminReports";
+import SettingsPage from "@/pages/Settings";
 import ProviderDashboard from "@/pages/provider/ProviderDashboard";
 import ProviderPatients from "@/pages/provider/ProviderPatients";
 import PatientDetail from "@/pages/provider/PatientDetail";
 import SessionFlow from "@/pages/provider/SessionFlow";
+import NewSession from "@/pages/provider/NewSession";
+import ActionRequired from "@/pages/provider/ActionRequired";
 import IssueRx from "@/pages/provider/IssueRx";
 import PatientDashboard from "@/pages/patient/PatientDashboard";
 import PatientWellnessMap from "@/pages/patient/PatientWellnessMap";
@@ -29,29 +33,42 @@ import NotFound from "@/pages/not-found";
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000 } } });
 
 const ADMIN_NAV: NavItem[] = [
-  { label: "Dashboard", href: "/", icon: LayoutDashboard },
-  { label: "Patients", href: "/patients", icon: Users },
-  { label: "Providers", href: "/providers", icon: UserCog },
+  { label: "Dashboard",  href: "/",          icon: LayoutDashboard },
+  { label: "Patients",   href: "/patients",   icon: Users           },
+  { label: "Providers",  href: "/providers",  icon: UserCog         },
+  { label: "Reports",    href: "/reports",    icon: BarChart3       },
+  { label: "Settings",   href: "/settings",   icon: Settings        },
 ];
+
 const PROVIDER_NAV: NavItem[] = [
-  { label: "Today", href: "/", icon: LayoutDashboard },
-  { label: "Patients", href: "/patients", icon: Users },
+  { label: "Dashboard",       href: "/",               icon: LayoutDashboard },
+  { label: "My Patients",     href: "/patients",        icon: Users           },
+  { label: "New Session",     href: "/new-session",     icon: Plus            },
+  { label: "Action Required", href: "/action-required", icon: AlertCircle     },
+  { label: "Settings",        href: "/settings",        icon: Settings        },
 ];
+
 const PATIENT_NAV: NavItem[] = [
-  { label: "Dashboard", href: "/", icon: LayoutDashboard },
-  { label: "Wellness Map", href: "/wellness-map", icon: Activity },
-  { label: "Care Plan", href: "/care-plan", icon: Heart },
-  { label: "Wellness Rx", href: "/rx", icon: FileText },
-  { label: "Cultural Lens", href: "/cultural-lens", icon: Globe },
-  { label: "Messages", href: "/messages", icon: MessageSquare },
-  { label: "Book a visit", href: "/book", icon: Calendar },
+  { label: "My Wellness Map", href: "/wellness-map",   icon: Activity      },
+  { label: "My Care Plan",    href: "/care-plan",      icon: Heart         },
+  { label: "My Wellness Rx",  href: "/rx",             icon: FileText      },
+  { label: "Messages",        href: "/messages",       icon: MessageSquare },
 ];
 
 function ShellRoutes() {
   const { user, loading } = useAuth();
+
   if (loading) {
-    return <div className="min-h-screen grid place-items-center text-muted-foreground">Loading…</div>;
+    return (
+      <div className="min-h-screen grid place-items-center text-muted-foreground">
+        <div className="flex items-center gap-3">
+          <div className="h-8 w-8 rounded-full border-2 border-teal border-t-transparent animate-spin" />
+          Loading…
+        </div>
+      </div>
+    );
   }
+
   if (!user) {
     return (
       <Switch>
@@ -66,12 +83,14 @@ function ShellRoutes() {
     return (
       <AppLayout nav={ADMIN_NAV}>
         <Switch>
-          <Route path="/" component={AdminDashboard} />
-          <Route path="/patients" component={ProviderPatients} />
-          <Route path="/patients/:id" component={PatientDetail} />
-          <Route path="/providers" component={AdminProviders} />
-          <Route path="/session/:id" component={SessionFlow} />
-          <Route path="/rx/:id" component={IssueRx} />
+          <Route path="/"             component={AdminDashboard}  />
+          <Route path="/patients"     component={ProviderPatients} />
+          <Route path="/patients/:id" component={PatientDetail}    />
+          <Route path="/providers"    component={AdminProviders}   />
+          <Route path="/reports"      component={AdminReports}     />
+          <Route path="/settings"     component={SettingsPage}     />
+          <Route path="/session/:id"  component={SessionFlow}      />
+          <Route path="/rx/:id"       component={IssueRx}          />
           <Route component={NotFound} />
         </Switch>
       </AppLayout>
@@ -82,28 +101,30 @@ function ShellRoutes() {
     return (
       <AppLayout nav={PROVIDER_NAV}>
         <Switch>
-          <Route path="/" component={ProviderDashboard} />
-          <Route path="/patients" component={ProviderPatients} />
-          <Route path="/patients/:id" component={PatientDetail} />
-          <Route path="/session/:id" component={SessionFlow} />
-          <Route path="/rx/:id" component={IssueRx} />
+          <Route path="/"                component={ProviderDashboard} />
+          <Route path="/patients"        component={ProviderPatients}  />
+          <Route path="/patients/:id"    component={PatientDetail}     />
+          <Route path="/new-session"     component={NewSession}        />
+          <Route path="/action-required" component={ActionRequired}    />
+          <Route path="/settings"        component={SettingsPage}      />
+          <Route path="/session/:id"     component={SessionFlow}       />
+          <Route path="/rx/:id"          component={IssueRx}           />
           <Route component={NotFound} />
         </Switch>
       </AppLayout>
     );
   }
 
-  // patient
   return (
     <AppLayout nav={PATIENT_NAV}>
       <Switch>
-        <Route path="/" component={PatientDashboard} />
+        <Route path="/"            component={PatientWellnessMap}  />
         <Route path="/wellness-map" component={PatientWellnessMap} />
-        <Route path="/care-plan" component={PatientCarePlan} />
-        <Route path="/rx" component={PatientRx} />
+        <Route path="/care-plan"   component={PatientCarePlan}     />
+        <Route path="/rx"          component={PatientRx}           />
+        <Route path="/messages"    component={PatientMessages}     />
+        <Route path="/book"        component={PatientBook}         />
         <Route path="/cultural-lens" component={PatientCulturalLens} />
-        <Route path="/messages" component={PatientMessages} />
-        <Route path="/book" component={PatientBook} />
         <Route component={NotFound} />
       </Switch>
     </AppLayout>

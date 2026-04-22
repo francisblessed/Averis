@@ -14,7 +14,7 @@ export default function PatientBook() {
   const [reason, setReason] = useState("Follow-up");
   const [saving, setSaving] = useState(false);
   useEffect(() => { api("/dashboard/patient").then(setD); }, []);
-  if (!d) return <div className="p-8 text-muted-foreground">Loading…</div>;
+  if (!d) return <div className="p-8 flex items-center gap-2 text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin" /> Loading…</div>;
 
   const submit = async () => {
     if (!date) return;
@@ -24,7 +24,7 @@ export default function PatientBook() {
         method: "POST",
         body: JSON.stringify({ scheduledFor: new Date(date).toISOString(), reason }),
       });
-      navigate("/");
+      navigate("/wellness-map");
     } finally {
       setSaving(false);
     }
@@ -37,7 +37,11 @@ export default function PatientBook() {
         <p className="text-muted-foreground mt-1">Request time with {d.provider?.name ?? "your provider"}.</p>
       </div>
       <Card>
-        <CardHeader><CardTitle className="flex items-center gap-2"><Calendar className="h-5 w-5 text-teal" /> Choose a time</CardTitle></CardHeader>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Calendar className="h-5 w-5 text-[hsl(var(--teal))]" /> Choose a time
+          </CardTitle>
+        </CardHeader>
         <CardContent className="space-y-4">
           <div>
             <Label>Date & time</Label>
@@ -47,8 +51,14 @@ export default function PatientBook() {
             <Label>Reason</Label>
             <Input value={reason} onChange={(e) => setReason(e.target.value)} />
           </div>
-          <Button onClick={submit} disabled={!date || saving} className="bg-coral hover:bg-coral/90">
-            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Request appointment"}
+          <Button
+            onClick={submit}
+            disabled={!date || saving}
+            className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90"
+          >
+            {saving
+              ? <><Loader2 className="h-4 w-4 animate-spin mr-1.5" /> Requesting…</>
+              : "Request appointment"}
           </Button>
         </CardContent>
       </Card>

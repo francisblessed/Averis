@@ -37,7 +37,7 @@ export default function IssueRx() {
     }
   };
 
-  if (!pdata) return <div className="p-8 text-muted-foreground">Loading…</div>;
+  if (!pdata) return <div className="p-8 flex items-center gap-2 text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin" /> Loading…</div>;
 
   return (
     <div className="p-6 lg:p-8 max-w-2xl space-y-6">
@@ -49,7 +49,11 @@ export default function IssueRx() {
         <p className="text-muted-foreground mt-1">For {pdata.patient.name}.</p>
       </div>
       <Card>
-        <CardHeader><CardTitle className="flex items-center gap-2"><FileText className="h-5 w-5 text-coral" /> Prescription details</CardTitle></CardHeader>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <FileText className="h-5 w-5 text-[hsl(var(--teal))]" /> Prescription details
+          </CardTitle>
+        </CardHeader>
         <CardContent className="space-y-4">
           <div>
             <Label>Domain</Label>
@@ -75,14 +79,18 @@ export default function IssueRx() {
           </div>
           <div>
             <Label>Instructions for patient</Label>
-            <Textarea rows={3} value={instructions} onChange={(e) => setInstructions(e.target.value)} placeholder="Frequency, duration, what to expect, how to share back." />
+            <Textarea rows={3} value={instructions} onChange={(e) => setInstructions(e.target.value)} placeholder="Frequency, duration, what to expect." />
           </div>
           <div>
             <Label>Valid for (days)</Label>
             <Input type="number" min={7} max={180} value={validDays} onChange={(e) => setValidDays(Number(e.target.value))} className="max-w-[140px]" />
           </div>
-          <Button onClick={submit} disabled={saving || !serviceType || !rationale} className="bg-coral hover:bg-coral/90">
-            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Issue Wellness Rx"}
+          <Button
+            onClick={submit}
+            disabled={saving || !serviceType || !rationale}
+            className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90"
+          >
+            {saving ? <><Loader2 className="h-4 w-4 animate-spin mr-1.5" /> Issuing…</> : "Issue Wellness Rx"}
           </Button>
         </CardContent>
       </Card>

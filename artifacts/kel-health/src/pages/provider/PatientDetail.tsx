@@ -10,8 +10,10 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { WellnessRadar } from "@/components/WellnessRadar";
+import { AutoSaveIndicator } from "@/components/AutoSaveIndicator";
+import { useAutoSave } from "@/lib/useAutoSave";
 import { DOMAINS, fmtDate, fmtRelative } from "@/lib/domain";
-import { ArrowLeft, Save, FileText, Download, Plus, ClipboardList, History } from "lucide-react";
+import { ArrowLeft, Save, FileText, Download, Plus, ClipboardList, History, Loader2 } from "lucide-react";
 
 export default function PatientDetail() {
   const { id } = useParams<{ id: string }>();
@@ -19,7 +21,7 @@ export default function PatientDetail() {
   const [data, setData] = useState<any | null>(null);
   const reload = () => api(`/patients/${id}`).then(setData);
   useEffect(() => { reload(); }, [id]);
-  if (!data) return <div className="p-8 text-muted-foreground">Loading…</div>;
+  if (!data) return <div className="p-8 flex items-center gap-2 text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin" /> Loading…</div>;
 
   const p = data.patient;
   const latest = data.checkins?.[0];
@@ -34,7 +36,9 @@ export default function PatientDetail() {
 
       <div className="flex flex-wrap gap-4 items-start justify-between">
         <div className="flex items-center gap-4">
-          <div className="h-14 w-14 rounded-full bg-teal/15 text-teal flex items-center justify-center font-bold text-lg">{initials}</div>
+          <div className="h-14 w-14 rounded-full bg-teal/10 text-[hsl(var(--teal))] flex items-center justify-center font-bold text-lg shrink-0">
+            {initials}
+          </div>
           <div>
             <h1 className="text-2xl lg:text-3xl font-bold text-navy">{p.name}</h1>
             <div className="text-sm text-muted-foreground mt-0.5">
@@ -45,11 +49,11 @@ export default function PatientDetail() {
             <div className="text-xs text-muted-foreground mt-0.5">{p.email} · {p.phone || "no phone"}</div>
           </div>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 flex-wrap">
           <Button variant="outline" onClick={() => navigate(`/session/${p.id}`)}>
             <ClipboardList className="h-4 w-4 mr-1.5" /> Start session
           </Button>
-          <Button className="bg-coral hover:bg-coral/90" onClick={() => navigate(`/rx/${p.id}`)}>
+          <Button className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90" onClick={() => navigate(`/rx/${p.id}`)}>
             <Plus className="h-4 w-4 mr-1.5" /> Issue Wellness Rx
           </Button>
         </div>
@@ -79,18 +83,17 @@ export default function PatientDetail() {
                 )}
               </CardContent>
             </Card>
-
             <Card>
               <CardHeader><CardTitle>Care snapshot</CardTitle></CardHeader>
-              <CardContent className="space-y-3">
-                <Row label="Reason for visit" value={p.reasonForVisit ?? "—"} />
-                <Row label="Insurance" value={p.insuranceCarrier ? `${p.insuranceCarrier} · ${p.insuranceMemberId ?? "—"}` : "—"} />
-                <Row label="Languages" value={(p.languages || []).join(", ") || "—"} />
-                <Row label="Faith / spirituality" value={p.faithTradition ?? "—"} />
-                <Row label="Family structure" value={p.familyStructure ?? "—"} />
-                <Row label="Last check-in" value={latest ? fmtRelative(latest.visitDate) : "Never"} />
-                <Row label="Active Rx" value={String(data.wellnessRx.filter((r: any) => r.status === "active").length)} />
-                <Row label="Assigned provider" value={data.provider ? `${data.provider.name}, ${data.provider.credentials}` : "—"} />
+              <CardContent className="space-y-1">
+                <Row label="Reason for visit"  value={p.reasonForVisit ?? "—"} />
+                <Row label="Insurance"         value={p.insuranceCarrier ? `${p.insuranceCarrier} · ${p.insuranceMemberId ?? "—"}` : "—"} />
+                <Row label="Languages"         value={(p.languages || []).join(", ") || "—"} />
+                <Row label="Faith"             value={p.faithTradition ?? "—"} />
+                <Row label="Family structure"  value={p.familyStructure ?? "—"} />
+                <Row label="Last check-in"     value={latest ? fmtRelative(latest.visitDate) : "Never"} />
+                <Row label="Active Rx"         value={String(data.wellnessRx.filter((r: any) => r.status === "active").length)} />
+                <Row label="Provider"          value={data.provider ? `${data.provider.name}, ${data.provider.credentials}` : "—"} />
               </CardContent>
             </Card>
           </div>
@@ -99,15 +102,12 @@ export default function PatientDetail() {
         <TabsContent value="cultural">
           <CulturalLensPanel patient={p} onSaved={reload} />
         </TabsContent>
-
         <TabsContent value="careplan">
           <CarePlanPanel patientId={p.id} plan={data.carePlan} onSaved={reload} />
         </TabsContent>
-
         <TabsContent value="rx">
           <RxPanel patientId={p.id} list={data.wellnessRx} onChanged={reload} />
         </TabsContent>
-
         <TabsContent value="history">
           <HistoryPanel checkins={data.checkins} planId={data.carePlan?.id} patientId={p.id} />
         </TabsContent>
@@ -118,8 +118,8 @@ export default function PatientDetail() {
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex justify-between gap-4 text-sm py-1.5 border-b last:border-0">
-      <span className="text-muted-foreground">{label}</span>
+    <div className="flex justify-between gap-4 text-sm py-2 border-b last:border-0">
+      <span className="text-muted-foreground shrink-0">{label}</span>
       <span className="font-medium text-right text-navy">{value}</span>
     </div>
   );
@@ -137,7 +137,8 @@ function CulturalLensPanel({ patient, onSaved }: { patient: any; onSaved: () => 
     matchPreference: patient.matchPreference ?? "no_preference",
   });
   const [saving, setSaving] = useState(false);
-  const save = async () => {
+
+  const doSave = async () => {
     setSaving(true);
     await api(`/patients/${patient.id}/cultural-lens`, {
       method: "PUT",
@@ -149,11 +150,17 @@ function CulturalLensPanel({ patient, onSaved }: { patient: any; onSaved: () => 
     setSaving(false);
     onSaved();
   };
+
+  const { status: autoStatus } = useAutoSave(doSave, Object.values(form));
   const set = (k: string, v: string) => setForm((f) => ({ ...f, [k]: v }));
+
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Cultural Lens</CardTitle>
+        <div className="flex items-center justify-between">
+          <CardTitle>Cultural Lens</CardTitle>
+          <AutoSaveIndicator status={autoStatus} />
+        </div>
         <p className="text-sm text-muted-foreground">A holistic, narrative view of how culture, faith, language, and family shape this patient's care.</p>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -176,9 +183,9 @@ function CulturalLensPanel({ patient, onSaved }: { patient: any; onSaved: () => 
         </div>
         <div><Label>Immigration / generational history</Label><Textarea rows={2} value={form.immigrationHistory} onChange={(e) => set("immigrationHistory", e.target.value)} /></div>
         <div><Label>Cultural strengths and supports</Label><Textarea rows={2} value={form.culturalStrengths} onChange={(e) => set("culturalStrengths", e.target.value)} /></div>
-        <div><Label>Prior negative experiences with care</Label><Textarea rows={2} value={form.priorNegativeExperiences} onChange={(e) => set("priorNegativeExperiences", e.target.value)} /></div>
+        <div><Label>Prior negative care experiences</Label><Textarea rows={2} value={form.priorNegativeExperiences} onChange={(e) => set("priorNegativeExperiences", e.target.value)} /></div>
         <div>
-          <Label>Cultural / language match preference</Label>
+          <Label>Provider matching preference</Label>
           <Select value={form.matchPreference} onValueChange={(v) => set("matchPreference", v)}>
             <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
@@ -188,8 +195,8 @@ function CulturalLensPanel({ patient, onSaved }: { patient: any; onSaved: () => 
             </SelectContent>
           </Select>
         </div>
-        <Button onClick={save} disabled={saving} className="bg-teal hover:bg-teal/90">
-          <Save className="h-4 w-4 mr-1.5" /> {saving ? "Saving…" : "Save Cultural Lens"}
+        <Button onClick={doSave} disabled={saving} className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90">
+          {saving ? <><Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> Saving…</> : <><Save className="h-4 w-4 mr-1.5" /> Save</>}
         </Button>
       </CardContent>
     </Card>
@@ -205,29 +212,39 @@ function CarePlanPanel({ patientId, plan, onSaved }: { patientId: string; plan: 
     supportNetwork: plan?.supportNetwork ?? "",
   });
   const [saving, setSaving] = useState(false);
-  const save = async () => {
+
+  const doSave = async () => {
     setSaving(true);
     await api(`/patients/${patientId}/care-plan`, { method: "PUT", body: JSON.stringify(form) });
     setSaving(false);
     onSaved();
   };
+
+  const { status: autoStatus } = useAutoSave(doSave, Object.values(form));
+
   const sections: { key: keyof typeof form; label: string; color: string; placeholder: string }[] = [
-    { key: "clinicalGoals", label: "Mind — clinical goals", color: "hsl(var(--mind))", placeholder: "Target symptoms, therapy frequency, medication plan…" },
-    { key: "movementPlan", label: "Body — movement plan", color: "hsl(var(--body))", placeholder: "Daily movement, fitness, sleep practices…" },
-    { key: "nutritionGoals", label: "Nutrition — goals", color: "hsl(var(--nutrition))", placeholder: "Eating patterns honoring the patient's food culture…" },
-    { key: "spiritGrounding", label: "Spirit — grounding practices", color: "hsl(var(--spirit))", placeholder: "Faith practices, meditation, meaning…" },
-    { key: "supportNetwork", label: "Community — support network", color: "hsl(var(--community))", placeholder: "Family, peers, community connection…" },
+    { key: "clinicalGoals",  label: "Mind — clinical goals",        color: "hsl(var(--mind))",      placeholder: "Target symptoms, therapy frequency, medication plan…" },
+    { key: "movementPlan",   label: "Body — movement plan",         color: "hsl(var(--body))",      placeholder: "Daily movement, fitness, sleep practices…" },
+    { key: "nutritionGoals", label: "Nutrition — goals",            color: "hsl(var(--nutrition))", placeholder: "Eating patterns honoring the patient's food culture…" },
+    { key: "spiritGrounding",label: "Spirit — grounding practices", color: "hsl(var(--spirit))",    placeholder: "Faith practices, meditation, meaning…" },
+    { key: "supportNetwork", label: "Community — support network",  color: "hsl(var(--community))", placeholder: "Family, peers, community connection…" },
   ];
+
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Care Plan</CardTitle>
-        <p className="text-sm text-muted-foreground">Editable across all five Kel domains. Each save creates a versioned history entry.</p>
+        <div className="flex items-center justify-between">
+          <CardTitle>Care Plan</CardTitle>
+          <AutoSaveIndicator status={autoStatus} />
+        </div>
+        <p className="text-sm text-muted-foreground">Each save creates a versioned history entry.</p>
       </CardHeader>
       <CardContent className="space-y-4">
         {sections.map((s) => (
           <div key={s.key}>
-            <Label className="flex items-center gap-2"><span className="h-2 w-2 rounded-full" style={{ backgroundColor: s.color }} /> {s.label}</Label>
+            <Label className="flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full" style={{ backgroundColor: s.color }} /> {s.label}
+            </Label>
             <Textarea
               rows={3}
               value={form[s.key]}
@@ -237,9 +254,11 @@ function CarePlanPanel({ patientId, plan, onSaved }: { patientId: string; plan: 
           </div>
         ))}
         <div className="flex items-center justify-between pt-2">
-          <p className="text-xs text-muted-foreground">{plan?.updatedAt ? `Last updated ${fmtRelative(plan.updatedAt)}` : "Not yet started"}</p>
-          <Button onClick={save} disabled={saving} className="bg-teal hover:bg-teal/90">
-            <Save className="h-4 w-4 mr-1.5" /> {saving ? "Saving…" : "Save Care Plan"}
+          <p className="text-xs text-muted-foreground">
+            {plan?.updatedAt ? `Last updated ${fmtRelative(plan.updatedAt)}` : "Not yet started"}
+          </p>
+          <Button onClick={doSave} disabled={saving} className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90">
+            {saving ? <><Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> Saving…</> : <><Save className="h-4 w-4 mr-1.5" /> Save Care Plan</>}
           </Button>
         </div>
       </CardContent>
@@ -248,8 +267,12 @@ function CarePlanPanel({ patientId, plan, onSaved }: { patientId: string; plan: 
 }
 
 function RxPanel({ patientId, list, onChanged }: { patientId: string; list: any[]; onChanged: () => void }) {
+  const [loadingId, setLoadingId] = useState<string | null>(null);
+
   const setStatus = async (id: string, status: string) => {
+    setLoadingId(id);
     await api(`/wellness-rx/${id}`, { method: "PUT", body: JSON.stringify({ status }) });
+    setLoadingId(null);
     onChanged();
   };
   const downloadPdf = async (id: string) => {
@@ -263,6 +286,7 @@ function RxPanel({ patientId, list, onChanged }: { patientId: string; list: any[
     a.click();
     URL.revokeObjectURL(url);
   };
+
   return (
     <Card>
       <CardHeader><CardTitle>Wellness Rx</CardTitle></CardHeader>
@@ -279,18 +303,20 @@ function RxPanel({ patientId, list, onChanged }: { patientId: string; list: any[
                 <p className="text-sm text-muted-foreground mt-2">{r.rationale}</p>
                 {r.instructions && <p className="text-sm mt-1"><span className="text-muted-foreground">Instructions:</span> {r.instructions}</p>}
               </div>
-              <div className="flex flex-col gap-1.5 items-end">
-                <Badge variant={r.status === "active" ? "default" : "secondary"} className={r.status === "active" ? "bg-teal" : ""}>
-                  {r.status}
-                </Badge>
-              </div>
+              <Badge variant={r.status === "active" ? "default" : "secondary"} className={r.status === "active" ? "bg-[hsl(var(--teal))]" : ""}>
+                {r.status}
+              </Badge>
             </div>
             <div className="flex items-center justify-between pt-2 border-t">
               <span className="text-xs text-muted-foreground">Issued {fmtDate(r.issuedDate)} · valid {r.validDays} days</span>
               <div className="flex gap-2">
-                <Button size="sm" variant="outline" onClick={() => downloadPdf(r.id)}><Download className="h-3.5 w-3.5 mr-1" /> PDF</Button>
+                <Button size="sm" variant="outline" onClick={() => downloadPdf(r.id)}>
+                  <Download className="h-3.5 w-3.5 mr-1" /> PDF
+                </Button>
                 {r.status === "active" && (
-                  <Button size="sm" variant="outline" onClick={() => setStatus(r.id, "completed")}>Mark complete</Button>
+                  <Button size="sm" variant="outline" onClick={() => setStatus(r.id, "completed")} disabled={loadingId === r.id}>
+                    {loadingId === r.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Mark complete"}
+                  </Button>
                 )}
               </div>
             </div>
@@ -310,7 +336,9 @@ function HistoryPanel({ checkins, planId, patientId }: { checkins: any[]; planId
   return (
     <div className="grid lg:grid-cols-2 gap-4">
       <Card>
-        <CardHeader><CardTitle className="flex items-center gap-2"><FileText className="h-4 w-4 text-teal" /> Wellness check-ins</CardTitle></CardHeader>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2"><FileText className="h-4 w-4 text-[hsl(var(--teal))]" /> Wellness check-ins</CardTitle>
+        </CardHeader>
         <CardContent className="space-y-2">
           {checkins.length === 0 && <p className="text-sm text-muted-foreground">None yet.</p>}
           {checkins.map((c) => (
@@ -334,9 +362,10 @@ function HistoryPanel({ checkins, planId, patientId }: { checkins: any[]; planId
           ))}
         </CardContent>
       </Card>
-
       <Card>
-        <CardHeader><CardTitle className="flex items-center gap-2"><History className="h-4 w-4 text-teal" /> Care Plan revisions</CardTitle></CardHeader>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2"><History className="h-4 w-4 text-[hsl(var(--teal))]" /> Care Plan revisions</CardTitle>
+        </CardHeader>
         <CardContent className="space-y-2">
           {history.length === 0 && <p className="text-sm text-muted-foreground">No revisions yet.</p>}
           {history.map((h) => (
@@ -358,5 +387,5 @@ function domainColor(d: string) {
     Mind: "hsl(250 60% 55%)", Body: "hsl(175 100% 35%)", Nutrition: "hsl(95 55% 45%)",
     Spirit: "hsl(280 50% 55%)", Community: "hsl(6 88% 65%)",
   };
-  return m[d] ?? "hsl(var(--teal))";
+  return m[d] ?? "hsl(175 100% 35%)";
 }

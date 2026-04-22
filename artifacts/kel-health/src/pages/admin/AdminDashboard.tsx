@@ -49,7 +49,7 @@ export default function AdminDashboard() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <Stat label="Patients" value={d.totalPatients} sub={`+${d.newPatientsThisMonth} this month`} icon={Users} accent="bg-teal/10 text-teal" />
         <Stat label="Providers" value={d.providers.length} icon={UserCog} accent="bg-navy/10 text-navy" />
-        <Stat label="Sessions / 30d" value={d.sessionsThisMonth} sub={`Est. revenue $${d.revenueThisMonth.toLocaleString()}`} icon={TrendingUp} accent="bg-coral/10 text-coral" />
+        <Stat label="Sessions / 30d" value={d.sessionsThisMonth} sub={`Est. revenue $${d.revenueThisMonth.toLocaleString()}`} icon={TrendingUp} accent="bg-navy/10 text-navy" />
         <Stat label="Rx issuance rate" value={`${d.rxIssuanceRate}%`} sub="Sessions ending with Rx" icon={FileText} accent="bg-spirit/10 text-spirit" />
       </div>
 
