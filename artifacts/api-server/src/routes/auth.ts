@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { db, users, providers, patients, carePlans, practices, marketplaceProviders } from "@workspace/db";
+import { db, users, patients, carePlans, practices, marketplaceProviders } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import {
   hashPassword,
@@ -16,7 +16,7 @@ router.post("/auth/register", async (req, res) => {
     if (!email || !password || !name || !role) {
       return res.status(400).json({ error: "Missing required fields" });
     }
-    if (!["admin", "provider", "patient", "marketplace_provider"].includes(role)) {
+    if (!["patient", "marketplace_provider"].includes(role)) {
       return res.status(400).json({ error: "Invalid role" });
     }
     const [existing] = await db
@@ -45,17 +45,7 @@ router.post("/auth/register", async (req, res) => {
       })
       .returning();
 
-    if (role === "provider") {
-      await db.insert(providers).values({
-        userId: user.id,
-        practiceId: pid,
-        credentials: req.body.credentials ?? "MD",
-        languages: req.body.languages ?? ["English"],
-        culturalBackgrounds: req.body.culturalBackgrounds ?? [],
-        specializations: req.body.specializations ?? [],
-        bio: req.body.bio ?? null,
-      });
-    } else if (role === "patient") {
+    if (role === "patient") {
       const [p] = await db
         .insert(patients)
         .values({

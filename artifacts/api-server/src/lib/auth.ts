@@ -4,7 +4,13 @@ import bcrypt from "bcryptjs";
 import { db, users, type User } from "@workspace/db";
 import { eq } from "drizzle-orm";
 
-const JWT_SECRET = process.env.SESSION_SECRET || "kel-dev-secret-change-me";
+const rawSecret = process.env.SESSION_SECRET;
+if (!rawSecret) {
+  throw new Error(
+    "SESSION_SECRET environment variable is required but was not provided.",
+  );
+}
+const JWT_SECRET: string = rawSecret;
 const TOKEN_TTL = "30d";
 
 export interface AuthedUser {
