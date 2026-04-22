@@ -228,6 +228,25 @@ export const messages = pgTable("messages", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+export const wellnessVisits = pgTable("wellness_visits", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  patientId: uuid("patient_id")
+    .notNull()
+    .references(() => patients.id, { onDelete: "cascade" }),
+  practiceId: uuid("practice_id")
+    .notNull()
+    .references(() => practices.id, { onDelete: "cascade" }),
+  placeName: text("place_name").notNull(),
+  placeAddress: text("place_address").notNull().default(""),
+  placeType: text("place_type").notNull().default(""),
+  lat: text("lat"),
+  lng: text("lng"),
+  visitType: text("visit_type").notNull(),
+  notes: text("notes").notNull().default(""),
+  visitedAt: timestamp("visited_at").defaultNow().notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 export type Practice = typeof practices.$inferSelect;
 export type User = typeof users.$inferSelect;
 export type Provider = typeof providers.$inferSelect;
@@ -239,3 +258,4 @@ export type WellnessRxEntry = typeof wellnessRx.$inferSelect;
 export type SessionRecord = typeof sessions.$inferSelect;
 export type Appointment = typeof appointments.$inferSelect;
 export type Message = typeof messages.$inferSelect;
+export type WellnessVisit = typeof wellnessVisits.$inferSelect;

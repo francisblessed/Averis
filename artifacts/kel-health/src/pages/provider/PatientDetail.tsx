@@ -18,7 +18,7 @@ import { WellnessRadar } from "@/components/WellnessRadar";
 import { AutoSaveIndicator } from "@/components/AutoSaveIndicator";
 import { useAutoSave } from "@/lib/useAutoSave";
 import { DOMAINS, fmtDate, fmtRelative } from "@/lib/domain";
-import { ArrowLeft, Save, FileText, Download, Plus, ClipboardList, History, Loader2, Eye, Clock } from "lucide-react";
+import { ArrowLeft, Save, FileText, Download, Plus, ClipboardList, History, Loader2, Eye, Clock, MapPin, Calendar } from "lucide-react";
 import { toast } from "@/components/ui/sonner";
 
 export default function PatientDetail() {
@@ -66,11 +66,12 @@ export default function PatientDetail() {
       </div>
 
       <Tabs defaultValue="overview" className="space-y-4">
-        <TabsList className="grid grid-cols-5 w-full max-w-2xl">
+        <TabsList className="grid grid-cols-6 w-full max-w-3xl">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="cultural">Cultural Lens</TabsTrigger>
           <TabsTrigger value="careplan">Care Plan</TabsTrigger>
           <TabsTrigger value="rx">Rx</TabsTrigger>
+          <TabsTrigger value="visits">Visits</TabsTrigger>
           <TabsTrigger value="history">History</TabsTrigger>
         </TabsList>
 
@@ -114,6 +115,9 @@ export default function PatientDetail() {
         </TabsContent>
         <TabsContent value="rx">
           <RxPanel patientId={p.id} list={data.wellnessRx} onChanged={reload} />
+        </TabsContent>
+        <TabsContent value="visits">
+          <VisitHistoryPanel patientId={p.id} />
         </TabsContent>
         <TabsContent value="history">
           <HistoryPanel checkins={data.checkins} planId={data.carePlan?.id} patientId={p.id} />
@@ -507,6 +511,73 @@ function HistoryPanel({ checkins, planId, patientId }: { checkins: any[]; planId
         </CardContent>
       </Card>
     </div>
+  );
+}
+
+function VisitHistoryPanel({ patientId }: { patientId: string }) {
+  const [visits, setVisits] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    api(`/patients/${patientId}/visits`)
+      .then(setVisits)
+      .finally(() => setLoading(false));
+  }, [patientId]);
+
+  const visitTypeIcon = (t: string) => {
+    if (t.includes("Therapy") || t.includes("Mental")) return "🧠";
+    if (t.includes("Gym") || t.includes("Fitness")) return "🏋️";
+    if (t.includes("Yoga") || t.includes("Pilates")) return "🧘";
+    if (t.includes("Nutrition")) return "🥦";
+    if (t.includes("Community") || t.includes("Group")) return "🤝";
+    if (t.includes("Spiritual")) return "✨";
+    if (t.includes("Medical") || t.includes("Clinical")) return "🏥";
+    if (t.includes("Meditation")) return "🌿";
+    return "📍";
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <MapPin className="h-4 w-4 text-[hsl(var(--teal))]" aria-hidden="true" /> Visit History
+        </CardTitle>
+        <CardDescription>All wellness visits the patient has logged across gyms, clinics, therapists, and more.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        {loading ? (
+          <div className="flex items-center gap-2 text-muted-foreground py-6" role="status">
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Loading…
+          </div>
+        ) : visits.length === 0 ? (
+          <p className="text-sm text-muted-foreground py-6 text-center">No visits logged yet by this patient.</p>
+        ) : (
+          <div className="space-y-2" role="list" aria-label="Visit history">
+            {visits.map((v) => (
+              <div key={v.id} className="flex items-start gap-3 rounded-lg border p-3" role="listitem">
+                <span className="text-xl shrink-0 mt-0.5" aria-hidden="true">{visitTypeIcon(v.visitType)}</span>
+                <div className="flex-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-medium text-navy text-sm">{v.placeName}</span>
+                    <Badge variant="secondary" className="text-xs">{v.visitType}</Badge>
+                  </div>
+                  {v.placeAddress && (
+                    <div className="text-xs text-muted-foreground mt-0.5 flex items-center gap-1">
+                      <MapPin className="h-3 w-3" aria-hidden="true" /> {v.placeAddress}
+                    </div>
+                  )}
+                  {v.notes && <p className="text-xs text-muted-foreground mt-1 italic">"{v.notes}"</p>}
+                </div>
+                <div className="text-xs text-muted-foreground shrink-0 flex items-center gap-1">
+                  <Calendar className="h-3 w-3" aria-hidden="true" />
+                  <time dateTime={v.visitedAt}>{fmtDate(v.visitedAt)}</time>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 

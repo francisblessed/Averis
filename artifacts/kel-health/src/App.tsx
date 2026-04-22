@@ -5,7 +5,7 @@ import { AppLayout, type NavItem } from "@/components/AppLayout";
 import { Toaster } from "@/components/ui/sonner";
 import {
   LayoutDashboard, Users, UserCog, BarChart3, Settings, ClipboardList,
-  AlertCircle, FileText, MessageSquare, Activity, Heart, Plus,
+  AlertCircle, FileText, MessageSquare, Activity, Heart, Plus, MapPin,
 } from "lucide-react";
 
 import Login from "@/pages/Login";
@@ -28,6 +28,7 @@ import PatientRx from "@/pages/patient/PatientRx";
 import PatientCulturalLens from "@/pages/patient/PatientCulturalLens";
 import PatientBook from "@/pages/patient/PatientBook";
 import PatientMessages from "@/pages/Messages";
+import PatientVisits from "@/pages/patient/PatientVisits";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000 } } });
@@ -52,6 +53,7 @@ const PATIENT_NAV: NavItem[] = [
   { label: "My Wellness Map", href: "/wellness-map",   icon: Activity      },
   { label: "My Care Plan",    href: "/care-plan",      icon: Heart         },
   { label: "My Wellness Rx",  href: "/rx",             icon: FileText      },
+  { label: "My Visits",       href: "/visits",         icon: MapPin        },
   { label: "Messages",        href: "/messages",       icon: MessageSquare },
 ];
 
@@ -125,6 +127,7 @@ function ShellRoutes() {
         <Route path="/messages"    component={PatientMessages}     />
         <Route path="/book"        component={PatientBook}         />
         <Route path="/cultural-lens" component={PatientCulturalLens} />
+        <Route path="/visits"      component={PatientVisits}       />
         <Route component={NotFound} />
       </Switch>
     </AppLayout>

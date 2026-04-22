@@ -35,6 +35,16 @@ practices, users, providers, patients, wellness_checkins, care_plans, care_plan_
 - **Global search bar**: Sticky top-bar (admin/provider only); real-time client-side patient filter; dropdown navigates to patient detail.
 - **Accessibility**: `htmlFor`/`id` on all inputs, `aria-label` on icon buttons, `aria-current` on nav, `role="status"` on loaders, `role="alert"` on errors, focus-visible rings throughout.
 
+## Wellness Visit Tracker (April 2026)
+- **New `wellness_visits` DB table**: patientId, practiceId, placeName, placeAddress, placeType, lat, lng, visitType, notes, visitedAt.
+- **Backend**: `GET /patients/:id/visits` + `POST /patients/:id/visits` in `artifacts/api-server/src/routes/visits.ts`.
+- **Patient "My Visits" page** (`/visits`): chronological list of all logged visits with emoji type icons; "Log a Visit" button opens a 3-step modal dialog.
+  - **Step 1** — Location: request browser geolocation or skip to manual entry.
+  - **Step 2** — Map (Leaflet.js + OpenStreetMap, no API key): shows user's location + nearby wellness places from Overpass API as clickable pins; text search via Nominatim geocoding.
+  - **Step 3** — Form: place name/address (auto-filled from map selection), visit type dropdown (11 types), notes, confirm.
+- **Provider "Visit History" tab** on PatientDetail: full chronological list of the patient's self-logged visits visible to all providers.
+- Visit types: Therapy, Medical, Gym/Fitness, Yoga/Pilates, Nutritionist, Community Group, Spiritual Practice, Meditation, Acupuncture/Alt Care, Support Group, Other.
+
 ## Key features
 - 5-domain wellness check-ins with radar + trendline visualization
 - Versioned Care Plan (history on every save)
