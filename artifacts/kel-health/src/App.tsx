@@ -5,7 +5,7 @@ import { AppLayout, type NavItem } from "@/components/AppLayout";
 import { Toaster } from "@/components/ui/sonner";
 import {
   LayoutDashboard, Users, UserCog, BarChart3, Settings, ClipboardList,
-  AlertCircle, FileText, MessageSquare, Activity, Heart, Plus, MapPin,
+  AlertCircle, FileText, MessageSquare, Activity, Heart, Plus, MapPin, BookOpen,
 } from "lucide-react";
 
 import Login from "@/pages/Login";
@@ -29,6 +29,8 @@ import PatientCulturalLens from "@/pages/patient/PatientCulturalLens";
 import PatientBook from "@/pages/patient/PatientBook";
 import PatientMessages from "@/pages/Messages";
 import PatientVisits from "@/pages/patient/PatientVisits";
+import PatientJournal from "@/pages/patient/PatientJournal";
+import PatientSettings from "@/pages/patient/PatientSettings";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000 } } });
@@ -50,11 +52,14 @@ const PROVIDER_NAV: NavItem[] = [
 ];
 
 const PATIENT_NAV: NavItem[] = [
+  { label: "Dashboard",       href: "/",               icon: LayoutDashboard },
   { label: "My Wellness Map", href: "/wellness-map",   icon: Activity      },
   { label: "My Care Plan",    href: "/care-plan",      icon: Heart         },
   { label: "My Wellness Rx",  href: "/rx",             icon: FileText      },
+  { label: "My Journal",      href: "/journal",        icon: BookOpen      },
   { label: "My Visits",       href: "/visits",         icon: MapPin        },
   { label: "Messages",        href: "/messages",       icon: MessageSquare },
+  { label: "Settings",        href: "/settings",       icon: Settings      },
 ];
 
 function ShellRoutes() {
@@ -85,6 +90,7 @@ function ShellRoutes() {
     return (
       <AppLayout nav={ADMIN_NAV}>
         <Switch>
+          <Route path="/login"><Redirect to="/" /></Route>
           <Route path="/"             component={AdminDashboard}  />
           <Route path="/patients"     component={ProviderPatients} />
           <Route path="/patients/:id" component={PatientDetail}    />
@@ -103,6 +109,7 @@ function ShellRoutes() {
     return (
       <AppLayout nav={PROVIDER_NAV}>
         <Switch>
+          <Route path="/login"><Redirect to="/" /></Route>
           <Route path="/"                component={ProviderDashboard} />
           <Route path="/patients"        component={ProviderPatients}  />
           <Route path="/patients/:id"    component={PatientDetail}     />
@@ -120,7 +127,8 @@ function ShellRoutes() {
   return (
     <AppLayout nav={PATIENT_NAV}>
       <Switch>
-        <Route path="/"            component={PatientWellnessMap}  />
+        <Route path="/login"><Redirect to="/" /></Route>
+        <Route path="/"            component={PatientDashboard}    />
         <Route path="/wellness-map" component={PatientWellnessMap} />
         <Route path="/care-plan"   component={PatientCarePlan}     />
         <Route path="/rx"          component={PatientRx}           />
@@ -128,6 +136,8 @@ function ShellRoutes() {
         <Route path="/book"        component={PatientBook}         />
         <Route path="/cultural-lens" component={PatientCulturalLens} />
         <Route path="/visits"      component={PatientVisits}       />
+        <Route path="/journal"     component={PatientJournal}      />
+        <Route path="/settings"    component={PatientSettings}     />
         <Route component={NotFound} />
       </Switch>
     </AppLayout>

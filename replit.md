@@ -10,7 +10,7 @@ A full-stack production SaaS for whole-person, culturally-affirmed clinical care
 ## Roles
 - **Admin** — Practice dashboard, providers, patients
 - **Provider** — Today queue, panel, patient detail (5 tabs), 5-step session flow, Wellness Rx
-- **Patient** — Dashboard, Wellness Map, Care Plan, Wellness Rx, Cultural Lens, Messages, Booking
+- **Patient** — Dashboard, Wellness Map, Care Plan, Wellness Rx, Cultural Lens, Messages, Booking, Journal, Settings
 
 ## Demo accounts (password: `password`)
 - `admin@kel.health` (admin)
@@ -20,11 +20,10 @@ A full-stack production SaaS for whole-person, culturally-affirmed clinical care
 ## Run
 - API: `pnpm --filter @workspace/api-server dev`
 - Web: `pnpm --filter @workspace/kel-health dev`
-- Seed (idempotent): `pnpm exec tsx artifacts/api-server/src/seed.ts`
 - Schema push: `pnpm --filter @workspace/db push`
 
-## Database (11 tables)
-practices, users, providers, patients, wellness_checkins, care_plans, care_plan_history, wellness_rx, sessions, appointments, messages.
+## Database (15 tables)
+practices, users, providers, patients, wellness_checkins, care_plans, care_plan_history, wellness_rx, sessions, appointments, messages, wellness_visits, daily_content, patient_saved_content, patient_journal, patient_notifications.
 
 ## Polish Pass (April 2026)
 - **Confirmation modals** (AlertDialog): Delete Patient (admin), Remove Provider (admin), Mark Rx Complete, Submit Session — all with destructive red confirm button.
@@ -43,11 +42,21 @@ practices, users, providers, patients, wellness_checkins, care_plans, care_plan_
   - **Step 2** — Map (Leaflet.js + OpenStreetMap, no API key): shows user's location + nearby wellness places from Overpass API as clickable pins; text search via Nominatim geocoding.
   - **Step 3** — Form: place name/address (auto-filled from map selection), visit type dropdown (11 types), notes, confirm.
 - **Provider "Visit History" tab** on PatientDetail: full chronological list of the patient's self-logged visits visible to all providers.
-- Visit types: Therapy, Medical, Gym/Fitness, Yoga/Pilates, Nutritionist, Community Group, Spiritual Practice, Meditation, Acupuncture/Alt Care, Support Group, Other.
+
+## Daily Wellness & Spiritual Content (April 2026)
+- **810-entry content library** (`seed-content.ts`): 18 entries × 5 wellness domains × 9 faith traditions (Christianity, Catholic, Islam, Judaism, Buddhism, Hinduism, Mindfulness, Indigenous, Secular).
+- **4 new DB tables**: `daily_content`, `patient_saved_content`, `patient_journal`, `patient_notifications`.
+- **4 new patient preference columns**: `daily_content_enabled`, `weekly_challenge_enabled`, `content_tradition_override`, `content_notification_time`.
+- **Daily content engine** (`GET /daily-content`): deterministic daily pick, 60% toward patient's lowest wellness domain, tradition-aware via `faithTradition` or patient override, weekly challenge on Mondays.
+- **DailyContentCard component**: domain-colored card with Save/Share/Reflect buttons, inline reflection textarea posting to journal, weekly challenge banner on Mondays.
+- **Patient Dashboard** (new root `/` route): shows `DailyContentCard` at top + wellness radar + upcoming appointment + care plan preview + journal quick-link card.
+- **Patient Journal** (`/journal`): create/edit/delete entries with mood slider (1–5 emoji), domain tag, share-with-provider toggle; private by default.
+- **Patient Content Settings** (`/settings`): toggles for daily card + weekly challenge, tradition override dropdown (9 options), preferred reflection time input.
+- **Backend routes**: `wellness-content.ts` + `journal.ts` registered in `routes/index.ts`.
+- **Auth fix**: `/login` route now redirects to `/` in all authenticated role layouts.
 
 ## Key features
 - 5-domain wellness check-ins with radar + trendline visualization
-- Versioned Care Plan (history on every save)
 - Wellness Rx with PDF download via pdfkit
 - 5-step session flow with required-step gating (check-in / clinical discussion / care plan)
 - Cultural Lens (identity, language, faith, family, history, strengths, match preference)

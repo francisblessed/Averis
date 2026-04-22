@@ -5,8 +5,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { WellnessRadar } from "@/components/WellnessRadar";
+import { DailyContentCard } from "@/components/DailyContentCard";
 import { fmtDate, fmtRelative, DOMAINS } from "@/lib/domain";
-import { Calendar, MessageSquare, FileText, Heart } from "lucide-react";
+import { Calendar, MessageSquare, FileText, Heart, BookOpen } from "lucide-react";
 
 export default function PatientDashboard() {
   const [d, setD] = useState<any | null>(null);
@@ -21,6 +22,8 @@ export default function PatientDashboard() {
         <h1 className="text-3xl font-bold text-navy">Hi, {d.patient.name?.split(" ")[0]}.</h1>
         <p className="text-muted-foreground mt-1">Your whole-person care, in one place.</p>
       </div>
+
+      <DailyContentCard />
 
       {d.upcomingAppointment && (
         <Card className="border-teal/30 bg-teal/5">
@@ -82,6 +85,17 @@ export default function PatientDashboard() {
                 <div className="flex-1">
                   <div className="font-semibold text-navy">Care Plan</div>
                   <Link href="/care-plan" className="text-xs text-teal hover:underline">Review your plan →</Link>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-5">
+              <div className="flex items-center gap-3">
+                <div className="h-10 w-10 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center"><BookOpen className="h-5 w-5" /></div>
+                <div className="flex-1">
+                  <div className="font-semibold text-navy">My Journal</div>
+                  <Link href="/journal" className="text-xs text-teal hover:underline">Write a new entry →</Link>
                 </div>
               </div>
             </CardContent>

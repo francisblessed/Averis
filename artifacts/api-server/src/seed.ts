@@ -10,6 +10,7 @@ import {
   appointments,
 } from "@workspace/db";
 import { hashPassword } from "./lib/auth";
+import { seedContent } from "./seed-content";
 
 const daysAgo = (n: number) => new Date(Date.now() - n * 86400000);
 const daysAhead = (n: number) => new Date(Date.now() + n * 86400000);
@@ -464,7 +465,12 @@ async function seed() {
   console.log("Seed complete.");
 }
 
-seed()
+async function main() {
+  await seed();
+  await seedContent();
+}
+
+main()
   .then(() => process.exit(0))
   .catch((err) => {
     console.error(err);

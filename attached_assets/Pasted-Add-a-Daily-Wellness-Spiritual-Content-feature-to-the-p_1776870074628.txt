@@ -1,0 +1,65 @@
+Add a Daily Wellness & Spiritual Content feature to the patient dashboard. This shows personalized daily content — Bible passages, Quran verses, affirmations, mindfulness quotes, or motivational wellness quotes — based on the patient's spiritual preference set in their Cultural Lens profile.
+Where it appears:
+
+As a full-width card at the top of the patient dashboard, above everything else
+It changes every day at midnight (based on the patient's local timezone)
+It also appears as a soft push notification reminder if the patient has notifications enabled: "Your daily wellness message is ready" — tapping it opens the app to their dashboard
+
+Content personalization — based on the patient's Cultural Lens "faith or spiritual tradition" field:
+Map each tradition to a content category:
+
+Christianity / Non-denominational Christian → Bible verse (KJV or NIV) + short reflection
+Catholic → Bible verse + short Catholic reflection or saint quote
+Islam → Quran verse (English translation) + short reflection
+Judaism → Torah/Talmud wisdom quote + short reflection
+Buddhism → Buddhist teaching or mindfulness quote
+Hinduism → Bhagavad Gita verse or Sanskrit wisdom quote
+Secular / None / Prefer not to say → Wellness affirmation or motivational quote (no religious content)
+Meditation / Mindfulness → Mindfulness quote or breathing prompt
+Indigenous / Traditional → Nature-based wisdom or healing quote
+Other (text field) → Default to wellness affirmation
+
+The daily content card should show:
+
+A soft background color matching the domain it addresses (teal for Mind, amber for Spirit, etc.)
+The quote or verse in large readable text
+Source attribution below (e.g., "Philippians 4:13" or "Rumi" or "Thich Nhat Hanh")
+A short 1–2 sentence reflection or context beneath the quote
+Three action buttons:
+
+"Save this" — saves it to a personal collection the patient can scroll back through
+"Share" — copies the quote text to clipboard so they can share it
+"Reflect" — opens a small private journal text box where they can write their thoughts on today's message. This saves as a timestamped journal entry only visible to the patient.
+
+
+
+The content itself — build a content library:
+Preload at least 90 entries per tradition (enough for 3 months without repeats). For each entry store: tradition, quote_text, source, reflection, domain_tag, created_at.
+For the secular/wellness category, use real wellness affirmations and motivational quotes from public domain sources. For religious traditions, use public domain translations (KJV Bible, Sahih International Quran translation, etc.).
+Organize the content so it rotates meaningfully — not just random. Weight the content toward the patient's current lowest-scoring wellness domain. If a patient's Spirit domain scored 42 last visit, show them more Spirit-focused content this week. If their Community domain is low, show them content about connection and belonging.
+Additional content features:
+Weekly Wellness Challenge: Every Monday, show a small challenge card below the daily quote:
+
+"This week's challenge: Take a 10-minute walk outside 3 times"
+"This week's challenge: Call one person you haven't spoken to in a while"
+"This week's challenge: Write down 3 things you're grateful for before bed tonight"
+Challenges are also mapped to the patient's lowest-scoring domain
+
+Patient Journal: Build a simple private journal accessible from the patient dashboard sidebar:
+
+Each entry has: date, title (optional), content (text), mood tag (1–5), domain tag (which area of life does this relate to?)
+Entries are private — providers cannot read them unless the patient explicitly shares one by clicking "Share with my provider"
+Show a monthly calendar view where days with journal entries are highlighted — gives the patient a visual of their consistency
+
+Database — add these tables:
+daily_content (id, tradition, quote_text, source, reflection, domain_tag, created_at)
+patient_saved_content (id, patient_id, content_id, saved_at)
+patient_journal (id, patient_id, title, content, mood_tag, domain_tag, is_shared, shared_with_provider_id, created_at)
+patient_notifications (id, patient_id, type, message, is_read, created_at)
+Settings the patient can control (add to their Settings page):
+
+Toggle daily content on/off
+Change their spiritual/tradition preference (updates Cultural Lens)
+Set preferred delivery time for daily notification (e.g., 8am, 12pm, 9pm)
+Choose notification method: in-app only, or browser push notification
+Toggle weekly wellness challenge on/off

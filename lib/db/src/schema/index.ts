@@ -99,6 +99,10 @@ export const patients = pgTable("patients", {
   priorNegativeExperiences: text("prior_negative_experiences"),
   culturalStrengths: text("cultural_strengths"),
   matchPreference: matchPrefEnum("match_preference").default("no_preference"),
+  dailyContentEnabled: boolean("daily_content_enabled").notNull().default(true),
+  weeklyChallengeEnabled: boolean("weekly_challenge_enabled").notNull().default(true),
+  contentTraditionOverride: text("content_tradition_override"),
+  contentNotificationTime: text("content_notification_time"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -228,6 +232,44 @@ export const messages = pgTable("messages", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+export const dailyContent = pgTable("daily_content", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  tradition: text("tradition").notNull(),
+  quoteText: text("quote_text").notNull(),
+  source: text("source").notNull(),
+  reflection: text("reflection").notNull(),
+  domainTag: text("domain_tag").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const patientSavedContent = pgTable("patient_saved_content", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  patientId: uuid("patient_id").notNull().references(() => patients.id, { onDelete: "cascade" }),
+  contentId: uuid("content_id").notNull().references(() => dailyContent.id, { onDelete: "cascade" }),
+  savedAt: timestamp("saved_at").defaultNow().notNull(),
+});
+
+export const patientJournal = pgTable("patient_journal", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  patientId: uuid("patient_id").notNull().references(() => patients.id, { onDelete: "cascade" }),
+  title: text("title").notNull().default(""),
+  content: text("content").notNull(),
+  moodTag: integer("mood_tag").notNull().default(3),
+  domainTag: text("domain_tag").notNull().default("Mind"),
+  isShared: boolean("is_shared").notNull().default(false),
+  sharedWithProviderId: uuid("shared_with_provider_id").references(() => providers.id),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const patientNotifications = pgTable("patient_notifications", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  patientId: uuid("patient_id").notNull().references(() => patients.id, { onDelete: "cascade" }),
+  type: text("type").notNull(),
+  message: text("message").notNull(),
+  isRead: boolean("is_read").notNull().default(false),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 export const wellnessVisits = pgTable("wellness_visits", {
   id: uuid("id").primaryKey().defaultRandom(),
   patientId: uuid("patient_id")
@@ -259,3 +301,7 @@ export type SessionRecord = typeof sessions.$inferSelect;
 export type Appointment = typeof appointments.$inferSelect;
 export type Message = typeof messages.$inferSelect;
 export type WellnessVisit = typeof wellnessVisits.$inferSelect;
+export type DailyContent = typeof dailyContent.$inferSelect;
+export type PatientSavedContent = typeof patientSavedContent.$inferSelect;
+export type PatientJournalEntry = typeof patientJournal.$inferSelect;
+export type PatientNotification = typeof patientNotifications.$inferSelect;
