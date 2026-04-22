@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { useState, useEffect } from 'react';
-import { elementAnimations, charVariants, charContainerVariants, sceneTransitions } from '../../lib/video/animations';
+import { elementAnimations, charVariants, charContainerVariants, sceneTransitions } from '../../../lib/video/animations';
 
 export function Scene1() {
   const [phase, setPhase] = useState(0);
