@@ -171,7 +171,7 @@ export default function PatientVisits() {
 }
 
 function CheckInModal({ patientId, onClose, onSaved }: { patientId: string; onClose: () => void; onSaved: () => void }) {
-  const [step, setStep] = useState<"location" | "map" | "form">("location");
+  const [step, setStep] = useState<"location" | "map" | "form" | "congrats">("location");
   const [userPos, setUserPos] = useState<[number, number] | null>(null);
   const [geoError, setGeoError] = useState<string | null>(null);
   const [geoLoading, setGeoLoading] = useState(false);
@@ -180,6 +180,7 @@ function CheckInModal({ patientId, onClose, onSaved }: { patientId: string; onCl
   const [visitType, setVisitType] = useState("");
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
+  const [congratsMessage, setCongratsMessage] = useState<string | null>(null);
 
   const requestLocation = () => {
     if (!navigator.geolocation) {
@@ -208,25 +209,32 @@ function CheckInModal({ patientId, onClose, onSaved }: { patientId: string; onCl
     setStep("form");
   };
 
-  const submit = async () => {
-    if (!selectedPlace || !visitType) return;
+  const submit = async (manualName?: string, manualAddress?: string) => {
+    const name = manualName ?? selectedPlace?.name;
+    const address = manualAddress ?? selectedPlace?.address ?? "";
+    if (!name || !visitType) return;
     setSaving(true);
     try {
-      await api(`/patients/${patientId}/visits`, {
+      const result: any = await api(`/patients/${patientId}/visits`, {
         method: "POST",
         body: JSON.stringify({
-          placeName: selectedPlace.name,
-          placeAddress: selectedPlace.address,
-          placeType: selectedPlace.type ?? "",
-          lat: selectedPlace.lat,
-          lng: selectedPlace.lng,
+          placeName: name,
+          placeAddress: address,
+          placeType: selectedPlace?.type ?? "",
+          lat: selectedPlace?.lat,
+          lng: selectedPlace?.lng,
           visitType,
           notes,
         }),
       });
-      toast.success("Visit logged successfully.", { style: { background: "#00B4A0", color: "#fff" } });
       onSaved();
-      onClose();
+      if (result?.congratsMessage) {
+        setCongratsMessage(result.congratsMessage);
+        setStep("congrats");
+      } else {
+        toast.success("Visit logged successfully.", { style: { background: "#00B4A0", color: "#fff" } });
+        onClose();
+      }
     } catch (err: any) {
       toast.error("Failed to log visit.", { style: { background: "#E8593C", color: "#fff" } });
     } finally {
@@ -287,6 +295,18 @@ function CheckInModal({ patientId, onClose, onSaved }: { patientId: string; onCl
               saving={saving}
               onCancel={onClose}
             />
+          )}
+          {step === "congrats" && congratsMessage && (
+            <div className="flex flex-col items-center gap-5 py-6 text-center">
+              <div className="h-16 w-16 rounded-full bg-teal/10 flex items-center justify-center text-3xl" aria-hidden="true">🎉</div>
+              <div>
+                <h2 className="text-xl font-bold text-navy">Visit Logged!</h2>
+                <p className="text-sm text-muted-foreground mt-2 max-w-xs leading-relaxed">{congratsMessage}</p>
+              </div>
+              <Button className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90" onClick={onClose}>
+                <Check className="h-4 w-4 mr-1.5" aria-hidden="true" /> Done
+              </Button>
+            </div>
           )}
         </div>
       </DialogContent>
@@ -515,7 +535,7 @@ function FormStep({
   onVisitTypeChange: (v: string) => void;
   notes: string;
   onNotesChange: (v: string) => void;
-  onSubmit: () => void;
+  onSubmit: (manualName?: string, manualAddress?: string) => void;
   saving: boolean;
   onCancel: () => void;
 }) {
@@ -591,7 +611,7 @@ function FormStep({
         <Button variant="ghost" onClick={onCancel}>Cancel</Button>
         <Button
           className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90"
-          onClick={() => onSubmit()}
+          onClick={() => selectedPlace?.name ? onSubmit() : onSubmit(placeName, placeAddress)}
           disabled={!canSubmit || saving}
         >
           {saving

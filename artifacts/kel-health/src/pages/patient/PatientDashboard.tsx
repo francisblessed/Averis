@@ -7,10 +7,58 @@ import { Badge } from "@/components/ui/badge";
 import { WellnessRadar } from "@/components/WellnessRadar";
 import { DailyContentCard } from "@/components/DailyContentCard";
 import { fmtDate, fmtRelative, DOMAINS } from "@/lib/domain";
-import { Calendar, MessageSquare, FileText, Heart, BookOpen } from "lucide-react";
+import { Calendar, MessageSquare, FileText, Heart, BookOpen, TrendingUp } from "lucide-react";
+
+const DOMAIN_EMOJI: Record<string, string> = {
+  Mind: "🧠", Body: "💚", Nutrition: "🌿", Spirit: "✨", Community: "🤝",
+};
+
+function WeeklyHighlightsCard() {
+  const [highlights, setHighlights] = useState<any | null>(null);
+  useEffect(() => {
+    api("/wellness/highlights").then(setHighlights).catch(() => {});
+  }, []);
+  if (!highlights) return null;
+  const { visits, journalEntries, savedContent, topDomain } = highlights;
+  if (visits === 0 && journalEntries === 0 && savedContent === 0) return null;
+
+  return (
+    <Card className="border-teal/30 bg-gradient-to-br from-teal/5 to-transparent">
+      <CardHeader className="pb-3">
+        <div className="flex items-center gap-2">
+          <TrendingUp className="h-5 w-5 text-[hsl(var(--teal))]" aria-hidden="true" />
+          <CardTitle className="text-base">Your Week at a Glance</CardTitle>
+          <Badge variant="outline" className="text-xs ml-auto">This Week</Badge>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <div className="grid grid-cols-3 gap-4 text-center mb-3">
+          <div>
+            <div className="text-2xl font-bold text-navy">{visits}</div>
+            <div className="text-xs text-muted-foreground">Wellness visit{visits !== 1 ? "s" : ""}</div>
+          </div>
+          <div>
+            <div className="text-2xl font-bold text-navy">{journalEntries}</div>
+            <div className="text-xs text-muted-foreground">Journal {journalEntries !== 1 ? "entries" : "entry"}</div>
+          </div>
+          <div>
+            <div className="text-2xl font-bold text-navy">{savedContent}</div>
+            <div className="text-xs text-muted-foreground">Content saved</div>
+          </div>
+        </div>
+        {topDomain && (
+          <div className="text-xs text-center text-muted-foreground border-t pt-2">
+            {DOMAIN_EMOJI[topDomain] ?? "⭐"} Most active domain this week: <strong className="text-navy">{topDomain}</strong>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
 
 export default function PatientDashboard() {
   const [d, setD] = useState<any | null>(null);
+  const isSunday = new Date().getDay() === 0;
   useEffect(() => { api("/dashboard/patient").then(setD); }, []);
   if (!d) return <div className="p-8 text-muted-foreground">Loading…</div>;
   const latest = d.latestCheckin;
@@ -24,6 +72,8 @@ export default function PatientDashboard() {
       </div>
 
       <DailyContentCard />
+
+      {isSunday && <WeeklyHighlightsCard />}
 
       {d.upcomingAppointment && (
         <Card className="border-teal/30 bg-teal/5">

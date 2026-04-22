@@ -32,15 +32,28 @@ export function DailyContentCard() {
   const [reflectText, setReflectText] = useState("");
   const [savingReflect, setSavingReflect] = useState(false);
 
+  const cacheKey = `kel-daily-content-${new Date().toISOString().slice(0, 10)}`;
+
   const load = useCallback(async () => {
+    try {
+      const cached = localStorage.getItem(cacheKey);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        setData(parsed);
+        if (parsed?.content) setIsSaved(parsed.savedIds?.includes(parsed.content.id));
+        setLoading(false);
+      }
+    } catch {
+    }
     try {
       const d = await api("/daily-content");
       setData(d);
       if (d?.content) {
         setIsSaved(d.savedIds?.includes(d.content.id));
+        try { localStorage.setItem(cacheKey, JSON.stringify(d)); } catch {}
       }
     } catch {
-      setData(null);
+      if (!localStorage.getItem(cacheKey)) setData(null);
     } finally {
       setLoading(false);
     }

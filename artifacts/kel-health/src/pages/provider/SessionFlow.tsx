@@ -52,6 +52,7 @@ export default function SessionFlow() {
   const [checkinId, setCheckinId] = useState<string | null>(null);
   const [sessionResult, setSessionResult] = useState<SessionResult | null>(null);
   const [confirmSubmit, setConfirmSubmit] = useState(false);
+  const [recentVisits, setRecentVisits] = useState<any[]>([]);
 
   useEffect(() => {
     api(`/patients/${id}`).then((d: any) => {
@@ -60,6 +61,12 @@ export default function SessionFlow() {
       const prev2 = d.checkins?.[1];
       if (last) setScores({ mind: last.mindScore, body: last.bodyScore, nutrition: last.nutritionScore, spirit: last.spiritScore, community: last.communityScore });
       if (prev2) setPrevScores({ mind: prev2.mindScore, body: prev2.bodyScore, nutrition: prev2.nutritionScore, spirit: prev2.spiritScore, community: prev2.communityScore });
+      if (last?.visitDate) {
+        api(`/patients/${id}/visits`).then((visits: any[]) => {
+          const since = new Date(last.visitDate);
+          setRecentVisits(visits.filter((v) => new Date(v.visitedAt) >= since));
+        }).catch(() => {});
+      }
     });
   }, [id]);
 
@@ -209,6 +216,26 @@ export default function SessionFlow() {
                       <div className="text-xs text-muted-foreground">
                         Last check-in: {pdata.checkins?.[0] ? fmtRelative(pdata.checkins[0].visitDate) : "never"}
                       </div>
+                      {recentVisits.length > 0 && (
+                        <div className="rounded-md border bg-teal/5 border-teal/20 p-3">
+                          <p className="text-xs font-semibold uppercase tracking-wider text-[hsl(var(--teal))] mb-2">
+                            Wellness visits since last check-in ({recentVisits.length})
+                          </p>
+                          <div className="space-y-1.5">
+                            {recentVisits.slice(0, 5).map((v) => (
+                              <div key={v.id} className="flex items-center gap-2 text-xs text-muted-foreground">
+                                <Calendar className="h-3 w-3 shrink-0" aria-hidden="true" />
+                                <span className="font-medium text-navy truncate">{v.placeName}</span>
+                                <span className="shrink-0">·</span>
+                                <span className="shrink-0">{v.visitType}</span>
+                              </div>
+                            ))}
+                            {recentVisits.length > 5 && (
+                              <p className="text-xs text-muted-foreground">+ {recentVisits.length - 5} more</p>
+                            )}
+                          </div>
+                        </div>
+                      )}
                       <Button onClick={saveCheckin} disabled={savingCheckin} className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90">
                         {savingCheckin ? <><Loader2 className="h-4 w-4 animate-spin mr-1.5" /> Saving…</> : "Save check-in"}
                       </Button>

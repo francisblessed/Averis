@@ -25,8 +25,12 @@ export default function PatientDetail() {
   const { id } = useParams<{ id: string }>();
   const [, navigate] = useLocation();
   const [data, setData] = useState<any | null>(null);
+  const [engagement, setEngagement] = useState<any | null>(null);
   const reload = () => api(`/patients/${id}`).then(setData);
-  useEffect(() => { reload(); }, [id]);
+  useEffect(() => {
+    reload();
+    api(`/patients/${id}/engagement`).then(setEngagement).catch(() => {});
+  }, [id]);
   if (!data) return <div className="p-8 flex items-center gap-2 text-muted-foreground" role="status"><Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> Loading…</div>;
 
   const p = data.patient;
@@ -92,7 +96,24 @@ export default function PatientDetail() {
               </CardContent>
             </Card>
             <Card>
-              <CardHeader><CardTitle>Care snapshot</CardTitle></CardHeader>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <CardTitle>Care snapshot</CardTitle>
+                  {engagement && (
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${
+                        engagement.color === "green" ? "bg-emerald-100 text-emerald-700" :
+                        engagement.color === "yellow" ? "bg-amber-100 text-amber-700" :
+                        "bg-red-100 text-red-600"
+                      }`}
+                      title={`Engagement score: ${engagement.score}/100`}
+                    >
+                      {engagement.color === "green" ? "🟢" : engagement.color === "yellow" ? "🟡" : "🔴"}
+                      {engagement.score}/100 · {engagement.label}
+                    </span>
+                  )}
+                </div>
+              </CardHeader>
               <CardContent className="space-y-1">
                 <Row label="Reason for visit"  value={p.reasonForVisit ?? "—"} />
                 <Row label="Insurance"         value={p.insuranceCarrier ? `${p.insuranceCarrier} · ${p.insuranceMemberId ?? "—"}` : "—"} />
@@ -102,6 +123,13 @@ export default function PatientDetail() {
                 <Row label="Last check-in"     value={latest ? fmtRelative(latest.visitDate) : "Never"} />
                 <Row label="Active Rx"         value={String(data.wellnessRx.filter((r: any) => r.status === "active").length)} />
                 <Row label="Provider"          value={data.provider ? `${data.provider.name}, ${data.provider.credentials}` : "—"} />
+                {engagement && (
+                  <div className="pt-1 text-xs text-muted-foreground">
+                    {engagement.visitsThisMonth} visit{engagement.visitsThisMonth !== 1 ? "s" : ""} this month ·{" "}
+                    {engagement.journalThisMonth} journal {engagement.journalThisMonth !== 1 ? "entries" : "entry"} ·{" "}
+                    {engagement.savedThisWeek} saved this week
+                  </div>
+                )}
               </CardContent>
             </Card>
           </div>
