@@ -395,6 +395,8 @@ export const marketplaceProviders = pgTable("marketplace_providers", {
   agreementWellnessRxSigned: boolean("agreement_wellness_rx_signed").notNull().default(false),
   agreementTosSigned: boolean("agreement_tos_signed").notNull().default(false),
   agreementPrivacySigned: boolean("agreement_privacy_signed").notNull().default(false),
+  // Availability
+  availabilityStatus: text("availability_status").notNull().default("accepting"),
   // Verification status & tier
   status: text("status").notNull().default("draft"),
   verificationTier: text("verification_tier").notNull().default("pending"),
@@ -419,9 +421,26 @@ export const marketplacePatientSelections = pgTable("marketplace_patient_selecti
   id: uuid("id").primaryKey().defaultRandom(),
   patientId: uuid("patient_id").notNull().references(() => patients.id, { onDelete: "cascade" }),
   marketplaceProviderId: uuid("marketplace_provider_id").notNull().references(() => marketplaceProviders.id, { onDelete: "cascade" }),
+  connectionType: text("connection_type").notNull().default("care_team"),
+  status: text("status").notNull().default("accepted"),
+  requestMessage: text("request_message"),
+  respondedAt: timestamp("responded_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const marketplaceProviderReviews = pgTable("marketplace_provider_reviews", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  patientId: uuid("patient_id").notNull().references(() => patients.id, { onDelete: "cascade" }),
+  marketplaceProviderId: uuid("marketplace_provider_id").notNull().references(() => marketplaceProviders.id, { onDelete: "cascade" }),
+  overallRating: integer("overall_rating").notNull(),
+  culturalRating: integer("cultural_rating").notNull(),
+  wouldRecommend: boolean("would_recommend").notNull(),
+  reviewText: text("review_text"),
+  isPublic: boolean("is_public").notNull().default(false),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
 export type MarketplaceProvider = typeof marketplaceProviders.$inferSelect;
 export type MarketplaceProviderPhoto = typeof marketplaceProviderPhotos.$inferSelect;
 export type MarketplacePatientSelection = typeof marketplacePatientSelections.$inferSelect;
+export type MarketplaceProviderReview = typeof marketplaceProviderReviews.$inferSelect;

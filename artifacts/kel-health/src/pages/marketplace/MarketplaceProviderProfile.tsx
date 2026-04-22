@@ -5,9 +5,10 @@ import { useAuth } from "@/lib/auth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/sonner";
 import {
-  MapPin, Globe, Heart, HeartOff, ArrowLeft, Clock, Loader2, ExternalLink,
+  MapPin, Globe, Heart, HeartOff, ArrowLeft, Clock, Loader2, ExternalLink, Star, CheckCircle2, XCircle,
 } from "lucide-react";
 import { VerificationBadge, VerificationTierLegend } from "@/components/VerificationBadge";
 
@@ -16,20 +17,46 @@ const SESSION_FORMAT_ICONS: Record<string, string> = {
   "Home visits": "🏠", "Group sessions": "👥",
 };
 
+const AVAILABILITY_CONFIG: Record<string, { label: string; dot: string; color: string; bg: string }> = {
+  accepting:     { label: "Accepting new clients", dot: "bg-green-500",  color: "text-green-700", bg: "bg-green-50 border-green-200"  },
+  waitlist:      { label: "Waitlist",               dot: "bg-amber-400",  color: "text-amber-700", bg: "bg-amber-50 border-amber-200"  },
+  not_accepting: { label: "Not accepting new clients", dot: "bg-gray-400", color: "text-gray-600", bg: "bg-gray-50 border-gray-200"   },
+};
+
+function StarRow({ value, label, teal }: { value: number; label: string; teal?: boolean }) {
+  return (
+    <div className="flex items-center gap-2">
+      <span className="text-xs text-muted-foreground w-28 shrink-0">{label}</span>
+      <div className="flex gap-0.5">
+        {[1,2,3,4,5].map((i) => (
+          <Star key={i} className={`h-4 w-4 ${i <= Math.round(value) ? (teal ? "fill-[hsl(var(--teal))] text-[hsl(var(--teal))]" : "fill-amber-400 text-amber-400") : "text-gray-200"}`} />
+        ))}
+      </div>
+      <span className="text-sm font-semibold text-navy">{value.toFixed(1)}</span>
+    </div>
+  );
+}
+
 export default function MarketplaceProviderProfile() {
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
   const [provider, setProvider] = useState<any | null>(null);
+  const [reviews, setReviews] = useState<any[]>([]);
+  const [reviewStats, setReviewStats] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [toggling, setToggling] = useState(false);
 
+  // Review form state
+  const [showReviewForm, setShowReviewForm] = useState(false);
+  const [reviewForm, setReviewForm] = useState({ overallRating: 5, culturalRating: 5, wouldRecommend: true, reviewText: "", isPublic: false });
+  const [submittingReview, setSubmittingReview] = useState(false);
+
   useEffect(() => {
-    if (id) {
-      api(`/marketplace/providers/${id}`)
-        .then(setProvider)
-        .catch(() => setProvider(null))
-        .finally(() => setLoading(false));
-    }
+    if (!id) return;
+    Promise.all([
+      api(`/marketplace/providers/${id}`).then(setProvider).catch(() => setProvider(null)),
+      api(`/marketplace/providers/${id}/reviews`).then((r: any) => { setReviews(r.reviews ?? []); setReviewStats(r.stats); }).catch(() => {}),
+    ]).finally(() => setLoading(false));
   }, [id]);
 
   const toggle = async () => {
@@ -42,7 +69,7 @@ export default function MarketplaceProviderProfile() {
         setProvider((p: any) => ({ ...p, isSelected: false }));
       } else {
         await api(`/marketplace/select/${provider.id}`, { method: "POST" });
-        toast.success("Connected! This provider can now see your profile.", { style: { background: "#00B4A0", color: "#fff" } });
+        toast.success("Request sent! The provider will be notified.", { style: { background: "#00B4A0", color: "#fff" } });
         setProvider((p: any) => ({ ...p, isSelected: true }));
       }
     } catch (e: any) {
@@ -52,8 +79,27 @@ export default function MarketplaceProviderProfile() {
     }
   };
 
+  const submitReview = async () => {
+    setSubmittingReview(true);
+    try {
+      const newReview = await api(`/marketplace/providers/${id}/reviews`, {
+        method: "POST",
+        body: JSON.stringify(reviewForm),
+      });
+      setReviews((prev) => [newReview, ...prev]);
+      toast.success("Review submitted — thank you!", { style: { background: "#00B4A0", color: "#fff" } });
+      setShowReviewForm(false);
+    } catch (e: any) {
+      toast.error(e.message || "Could not submit review.");
+    } finally {
+      setSubmittingReview(false);
+    }
+  };
+
   if (loading) return <div className="p-8 flex items-center gap-2 text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin" /> Loading profile…</div>;
   if (!provider) return <div className="p-8"><p className="text-muted-foreground">Provider not found.</p><Link href="/marketplace"><Button variant="outline" className="mt-4">Back to Marketplace</Button></Link></div>;
+
+  const avail = AVAILABILITY_CONFIG[provider.availabilityStatus ?? "accepting"];
 
   return (
     <div className="p-6 lg:p-8 space-y-6 max-w-4xl">
@@ -88,9 +134,15 @@ export default function MarketplaceProviderProfile() {
                   : "bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90 text-white"}
               >
                 {toggling ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : provider.isSelected ? <HeartOff className="h-4 w-4 mr-2" /> : <Heart className="h-4 w-4 mr-2" />}
-                {provider.isSelected ? "Disconnect" : "Connect with Provider"}
+                {provider.isSelected ? "Disconnect" : "Request to Connect"}
               </Button>
             )}
+          </div>
+
+          {/* Availability badge */}
+          <div className={`inline-flex items-center gap-1.5 mt-2 px-2.5 py-1 rounded-full border text-xs font-semibold ${avail.bg} ${avail.color}`}>
+            <span className={`h-2 w-2 rounded-full ${avail.dot}`} />
+            {avail.label}
           </div>
 
           <div className="flex flex-wrap gap-3 mt-2 text-sm text-muted-foreground">
@@ -135,6 +187,136 @@ export default function MarketplaceProviderProfile() {
               <CardHeader><CardTitle className="text-base">Cultural approach to care</CardTitle></CardHeader>
               <CardContent><p className="text-sm leading-relaxed text-muted-foreground whitespace-pre-wrap">{provider.culturalApproach}</p></CardContent>
             </Card>
+          )}
+
+          {/* Ratings summary */}
+          {reviewStats && reviewStats.reviewCount > 0 && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base flex items-center gap-2">
+                  <Star className="h-4 w-4 text-amber-400" />
+                  Ratings & Reviews
+                  <span className="text-sm font-normal text-muted-foreground">({reviewStats.reviewCount} review{reviewStats.reviewCount !== 1 ? "s" : ""})</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {reviewStats.avgRating != null && <StarRow value={reviewStats.avgRating} label="Overall rating" />}
+                {reviewStats.avgCulturalRating != null && <StarRow value={reviewStats.avgCulturalRating} label="Cultural competency" teal />}
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Review submission form */}
+          {user?.role === "patient" && provider.isSelected && (
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-base">Leave a review</CardTitle>
+                  {!showReviewForm && (
+                    <Button size="sm" variant="outline" onClick={() => setShowReviewForm(true)} className="text-xs">Write a review</Button>
+                  )}
+                </div>
+              </CardHeader>
+              {showReviewForm && (
+                <CardContent className="space-y-4">
+                  <div>
+                    <p className="text-xs font-semibold text-muted-foreground mb-1.5">Overall rating</p>
+                    <div className="flex gap-1">
+                      {[1,2,3,4,5].map((i) => (
+                        <button key={i} onClick={() => setReviewForm((f) => ({ ...f, overallRating: i }))}>
+                          <Star className={`h-6 w-6 transition-colors ${i <= reviewForm.overallRating ? "fill-amber-400 text-amber-400" : "text-gray-200 hover:text-amber-200"}`} />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold text-muted-foreground mb-1.5">Cultural competency rating</p>
+                    <div className="flex gap-1">
+                      {[1,2,3,4,5].map((i) => (
+                        <button key={i} onClick={() => setReviewForm((f) => ({ ...f, culturalRating: i }))}>
+                          <Star className={`h-6 w-6 transition-colors ${i <= reviewForm.culturalRating ? "fill-[hsl(var(--teal))] text-[hsl(var(--teal))]" : "text-gray-200 hover:text-[hsl(var(--teal))]/30"}`} />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold text-muted-foreground mb-1.5">Would you recommend this provider?</p>
+                    <div className="flex gap-2">
+                      <Button size="sm" variant={reviewForm.wouldRecommend ? "default" : "outline"}
+                        className={reviewForm.wouldRecommend ? "bg-green-600 hover:bg-green-700 text-white h-7 text-xs" : "h-7 text-xs"}
+                        onClick={() => setReviewForm((f) => ({ ...f, wouldRecommend: true }))}>Yes</Button>
+                      <Button size="sm" variant={!reviewForm.wouldRecommend ? "default" : "outline"}
+                        className={!reviewForm.wouldRecommend ? "bg-red-600 hover:bg-red-700 text-white h-7 text-xs" : "h-7 text-xs"}
+                        onClick={() => setReviewForm((f) => ({ ...f, wouldRecommend: false }))}>No</Button>
+                    </div>
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold text-muted-foreground mb-1.5">Share your experience (optional)</p>
+                    <Textarea
+                      placeholder="What stood out about working with this provider?"
+                      value={reviewForm.reviewText}
+                      onChange={(e) => setReviewForm((f) => ({ ...f, reviewText: e.target.value }))}
+                      rows={3}
+                      className="text-sm"
+                    />
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <input type="checkbox" id="isPublic" checked={reviewForm.isPublic} onChange={(e) => setReviewForm((f) => ({ ...f, isPublic: e.target.checked }))} className="h-3.5 w-3.5" />
+                    <label htmlFor="isPublic" className="text-xs text-muted-foreground cursor-pointer">
+                      Show my name with this review (unchecked = anonymous)
+                    </label>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button size="sm" className="bg-[hsl(var(--teal))] text-white hover:bg-[hsl(var(--teal))]/90 text-xs" disabled={submittingReview} onClick={submitReview}>
+                      {submittingReview ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : null}
+                      Submit review
+                    </Button>
+                    <Button size="sm" variant="ghost" className="text-xs" onClick={() => setShowReviewForm(false)}>Cancel</Button>
+                  </div>
+                </CardContent>
+              )}
+            </Card>
+          )}
+
+          {/* Reviews list */}
+          {reviews.length > 0 && (
+            <div className="space-y-3">
+              <h3 className="font-semibold text-navy text-sm">What patients say</h3>
+              {reviews.map((r: any) => (
+                <Card key={r.id}>
+                  <CardContent className="p-4 space-y-2">
+                    <div className="flex items-start justify-between gap-2 flex-wrap">
+                      <div className="flex gap-3">
+                        <div>
+                          <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">Overall</p>
+                          <div className="flex gap-0.5">
+                            {[1,2,3,4,5].map((i) => <Star key={i} className={`h-3.5 w-3.5 ${i <= r.overallRating ? "fill-amber-400 text-amber-400" : "text-gray-200"}`} />)}
+                          </div>
+                        </div>
+                        <div>
+                          <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">Cultural</p>
+                          <div className="flex gap-0.5">
+                            {[1,2,3,4,5].map((i) => <Star key={i} className={`h-3.5 w-3.5 ${i <= r.culturalRating ? "fill-[hsl(var(--teal))] text-[hsl(var(--teal))]" : "text-gray-200"}`} />)}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        {r.wouldRecommend
+                          ? <Badge className="bg-green-100 text-green-700 text-[10px]"><CheckCircle2 className="h-2.5 w-2.5 mr-0.5" />Would recommend</Badge>
+                          : <Badge className="bg-red-50 text-red-600 text-[10px]"><XCircle className="h-2.5 w-2.5 mr-0.5" />Would not recommend</Badge>
+                        }
+                        <span className="text-[10px] text-muted-foreground">
+                          {new Date(r.createdAt).toLocaleDateString("en-US", { month: "short", year: "numeric" })}
+                        </span>
+                      </div>
+                    </div>
+                    {r.reviewText && <p className="text-sm text-muted-foreground italic">"{r.reviewText}"</p>}
+                    {r.isPublic && r.reviewerName && <p className="text-[10px] text-muted-foreground">— {r.reviewerName}</p>}
+                    {!r.isPublic && <p className="text-[10px] text-muted-foreground">Anonymous patient</p>}
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
           )}
         </div>
 

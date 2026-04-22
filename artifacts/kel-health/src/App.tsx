@@ -5,7 +5,7 @@ import { AppLayout, type NavItem } from "@/components/AppLayout";
 import { Toaster } from "@/components/ui/sonner";
 import {
   LayoutDashboard, Users, UserCog, BarChart3, Settings, ClipboardList,
-  AlertCircle, FileText, MessageSquare, Activity, Heart, Plus, MapPin, BookOpen, TrendingUp, Trophy, Store,
+  AlertCircle, FileText, MessageSquare, Activity, Heart, Plus, MapPin, BookOpen, TrendingUp, Trophy, Store, HeartHandshake,
 } from "lucide-react";
 
 import Login from "@/pages/Login";
@@ -39,6 +39,7 @@ import MarketplaceBrowse from "@/pages/marketplace/MarketplaceBrowse";
 import MarketplaceDashboard from "@/pages/marketplace/MarketplaceDashboard";
 import MarketplaceProviderProfile from "@/pages/marketplace/MarketplaceProviderProfile";
 import MarketplaceAdminQueue from "@/pages/marketplace/MarketplaceAdminQueue";
+import MyCareTeam from "@/pages/marketplace/MyCareTeam";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000 } } });
@@ -70,6 +71,7 @@ const PATIENT_NAV: NavItem[] = [
   { label: "My Journal",      href: "/journal",        icon: BookOpen        },
   { label: "My Visits",       href: "/visits",         icon: MapPin          },
   { label: "Marketplace",     href: "/marketplace",    icon: Store           },
+  { label: "My Care Team",    href: "/my-care-team",   icon: HeartHandshake  },
   { label: "Messages",        href: "/messages",       icon: MessageSquare   },
   { label: "Settings",        href: "/settings",       icon: Settings        },
 ];
@@ -77,6 +79,7 @@ const PATIENT_NAV: NavItem[] = [
 const MARKETPLACE_PROVIDER_NAV: NavItem[] = [
   { label: "My Dashboard",    href: "/",               icon: LayoutDashboard },
   { label: "My Application",  href: "/onboarding",     icon: ClipboardList   },
+  { label: "Marketplace",     href: "/marketplace",    icon: Store           },
   { label: "Settings",        href: "/settings",       icon: Settings        },
 ];
 
@@ -155,6 +158,8 @@ function ShellRoutes() {
           <AppLayout nav={MARKETPLACE_PROVIDER_NAV}>
             <Switch>
               <Route path="/" component={MarketplaceDashboard} />
+              <Route path="/marketplace" component={MarketplaceBrowse} />
+              <Route path="/marketplace/:id" component={MarketplaceProviderProfile} />
               <Route path="/settings" component={SettingsPage} />
               <Route><Redirect to="/" /></Route>
             </Switch>
@@ -182,6 +187,7 @@ function ShellRoutes() {
         <Route path="/journal"      component={PatientJournal}      />
         <Route path="/marketplace"  component={MarketplaceBrowse}   />
         <Route path="/marketplace/:id" component={MarketplaceProviderProfile} />
+        <Route path="/my-care-team" component={MyCareTeam}         />
         <Route path="/settings"    component={PatientSettings}     />
         <Route component={NotFound} />
       </Switch>

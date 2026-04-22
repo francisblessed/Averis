@@ -1,0 +1,163 @@
+PROVIDER PROFILE — PUBLIC VIEW
+Every approved provider gets a public profile page patients can visit.
+Show:
+
+Professional headshot (large, round crop)
+Display name and credentials after name (e.g., "Dr. Sarah M., PMHNP-BC")
+Provider type badge (e.g., "Psychiatric Nurse Practitioner")
+Verification badge (green checkmark + "Fully Verified by Kel Platform")
+Cultural match indicators (language dots, community experience tags)
+Star rating (from patient reviews — see below)
+Services offered (tag pills)
+Specializations (tag pills)
+Age groups served
+Session formats (in-person / telehealth / hybrid icons)
+Fee range (if provided)
+Insurance accepted (if clinical)
+Wellness Rx Accepted badge (if they opted in — shows as teal Kel badge)
+Professional bio
+Why I do this work
+Cultural competency statement
+Practice/space photos (for wellness providers — carousel)
+Availability (simple: "Accepting new clients" / "Waitlist" / "Not accepting new clients")
+A "Request Appointment" or "Send Message" button
+
+
+PATIENT-FACING PROVIDER DISCOVERY
+Build a provider discovery page — the main place patients go to find providers.
+Search and filter:
+
+Search bar (name, specialty, condition, or location)
+Filter by: Provider type, Specialty/condition, Cultural background of provider, Language, Age group served, Session format, Insurance accepted, Wellness Rx accepted, Verification level, Rating (4+ stars / 3+ stars), Distance (for in-person)
+
+Default sort order:
+
+Fully Verified providers first
+Within verified: sorted by cultural match score to the patient's own Cultural Lens profile
+Then by rating
+Then by profile completeness
+
+Provider cards in search results show:
+
+Headshot (round)
+Name + credentials
+Provider type
+Verification badge (prominent)
+Top 3 specialties as pill tags
+Cultural match indicator (a small colored bar showing how well they match the patient's Cultural Lens — language match, cultural background match, community experience match)
+Star rating + review count
+Session format icons
+"Accepting New Clients" green dot or "Waitlist" amber dot
+"Wellness Rx Partner" badge if applicable
+
+Featured section at top of discovery page:
+"Providers who match your profile" — the top 3 providers whose Cultural Lens data best matches the patient's own profile. These rotate based on availability.
+
+PATIENT-PROVIDER CONNECTION — HOW IT WORKS
+This is the privacy model: providers only see patients who have selected them.
+How a patient selects a provider:
+
+Patient browses the provider marketplace and taps "Request Appointment" or "Add to My Care Team"
+If "Add to My Care Team" — the provider receives a connection request notification
+Provider can Accept or Decline
+If accepted: provider can now see that patient's profile (Wellness Map, Cultural Lens, Care Plan, visit history — based on what the patient has set to share)
+If patient requests appointment: provider sees a booking request with basic info only (name, reason for visit, preferred time) — no clinical data until they formally accept the patient
+
+Privacy controls the patient sees:
+Show a clear "Who can see my profile?" section in patient settings:
+
+My assigned Kel Health provider: Full access
+Providers I've added to my care team: Access to what I've set to share
+Providers I've requested appointments with: Name + reason for visit only (until accepted)
+All other providers: Not visible
+
+The patient's "My Care Team" section:
+A dedicated tab on the patient dashboard showing all providers they've connected with — Kel Health clinical providers AND external wellness/community providers. Each card shows: provider name, type, last visit date, next appointment (if any), and a message button.
+
+PROVIDER DASHBOARD — EXTERNAL PROVIDERS
+External providers (not employed by Kel Health) get their own dashboard. It is simpler than the Kel internal provider dashboard.
+They see:
+
+My Patients panel — only patients who have selected them. Shows: patient first name + last initial, connection date, last visit, next appointment, any shared Wellness Map data (if patient has enabled sharing)
+Incoming Requests — appointment requests and care team connection requests
+My Profile — edit their public profile, update availability
+Wellness Rx Inbox — if they accept Wellness Rx referrals, they see incoming prescriptions from Kel Health providers (patient name, domain, service requested, provider notes)
+Reviews — patient reviews of their practice
+Verification Status — current badge level and any outstanding requirements
+
+What external providers can do:
+
+Accept or decline patient connections
+View shared patient Wellness Map scores (read-only)
+Log a visit (adds to the patient's Cross-Provider Journey Tracker — with patient permission)
+Send messages to connected patients
+Respond to Wellness Rx referrals
+Update their profile and availability
+
+What external providers CANNOT do:
+
+Edit the Kel Care Plan
+See clinical session notes from Kel Health visits
+See any data from patients who haven't selected them
+Issue a Wellness Rx (only Kel Health clinical providers can issue Rx)
+
+
+REVIEWS AND RATINGS
+After each visit logged through the platform (either by the patient in their Journey Tracker, or by the provider), the patient receives a review prompt:
+
+Overall rating (1–5 stars)
+Cultural competency rating (1–5 stars — "Did this provider make you feel culturally seen and respected?")
+Would you recommend this provider? (yes/no)
+Free text review (optional — 300 word max)
+Is this review public or anonymous? (patient chooses — default: anonymous)
+
+Show on provider profile:
+
+Overall star rating (average)
+Cultural competency star rating (separate, labeled — this is Kel's unique differentiator)
+Total review count
+Recent reviews (anonymized unless patient chose public)
+
+
+PROVIDER NOTIFICATIONS
+Providers receive notifications for:
+
+New patient connection request
+New appointment request
+New Wellness Rx referral received
+Patient has logged a visit with them (via Journey Tracker)
+New review posted on their profile
+Verification status update
+Profile incomplete reminder (if they haven't finished onboarding)
+
+
+DATABASE — add these tables:
+external_providers (id, user_id, display_name, legal_name, provider_type, license_number, npi_number, issuing_org, states_licensed, years_practice, location_city, location_state, telehealth_only, verification_status, verification_tier, cultural_identity, languages, faith_traditions, communities_served, bio, why_i_do_this, cultural_competency_statement, headshot_url, accepts_wellness_rx, availability_status, fee_range, created_at, verified_at)
+provider_credentials (id, provider_id, credential_type, document_url, verified, verified_by, verified_at)
+provider_specializations (id, provider_id, specialization_type, age_groups, session_formats)
+provider_insurance (id, provider_id, insurance_name)
+patient_provider_connections (id, patient_id, provider_id, connection_type, status, connected_at, sharing_level)
+provider_reviews (id, patient_id, provider_id, overall_rating, cultural_rating, would_recommend, review_text, is_public, created_at)
+provider_availability (id, provider_id, accepting_new_clients, waitlist, next_available_date, updated_at)
+wellness_rx_responses (id, wellness_rx_id, external_provider_id, response_status, response_notes, responded_at)
+
+ADMIN VERIFICATION DASHBOARD
+Add a dedicated admin section for managing provider verification:
+
+Pending Applications list (sortable by submission date, provider type, completeness score)
+Each application: view all submitted info, documents, automated check results
+Actions: Approve (with tier), Request More Info (with message), Reject (with reason)
+Bulk actions: approve multiple at once
+Search and filter pending applications
+Verification metrics: total verified providers, pending queue count, average time to verification, rejection rate by category
+
+
+IMPORTANT DESIGN NOTES
+The provider marketplace should feel like a premium professional directory — not a gig economy app. Design cues:
+
+Clean white cards with subtle borders
+Verification badge is prominent and clearly labeled
+Cultural match score is shown with a small progress bar or color indicator — it is a Kel-unique feature and should be visually distinct
+Provider headshots are large and professional
+The "Wellness Rx Partner" badge uses the Kel teal color and is immediately recognizable
+Never show a provider's clinical notes, patient list size, or any patient-identifying information anywhere public

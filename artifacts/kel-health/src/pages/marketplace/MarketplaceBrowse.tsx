@@ -6,8 +6,14 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/sonner";
-import { Search, MapPin, Globe, Heart, HeartOff, Filter, X } from "lucide-react";
+import { Search, MapPin, Globe, Heart, HeartOff, Filter, X, Star } from "lucide-react";
 import { VerificationBadge } from "@/components/VerificationBadge";
+
+const AVAILABILITY_CONFIG: Record<string, { label: string; dot: string; color: string }> = {
+  accepting:     { label: "Accepting new clients", dot: "bg-green-500",  color: "text-green-700" },
+  waitlist:      { label: "Waitlist",               dot: "bg-amber-400",  color: "text-amber-700" },
+  not_accepting: { label: "Not accepting",          dot: "bg-gray-400",   color: "text-gray-500"  },
+};
 
 const SESSION_FORMAT_ICONS: Record<string, string> = {
   "In-person": "🏢", "Telehealth": "💻", "Hybrid (both)": "🔄",
@@ -49,6 +55,8 @@ function ProviderCard({ p, onConnect }: { p: any; onConnect: (id: string, connec
     }
   };
 
+  const avail = AVAILABILITY_CONFIG[p.availabilityStatus ?? "accepting"];
+
   return (
     <Card className="hover:shadow-md transition-shadow">
       <CardContent className="p-5">
@@ -60,19 +68,56 @@ function ProviderCard({ p, onConnect }: { p: any; onConnect: (id: string, connec
               {p.displayName?.[0] ?? "?"}
             </div>
           )}
-          <div className="flex-1 min-w-0 space-y-1">
+          <div className="flex-1 min-w-0 space-y-1.5">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <div className="font-semibold text-navy">{p.displayName}</div>
-                <div className="flex items-center gap-1.5 flex-wrap">
+                <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
                   <p className="text-xs text-[hsl(var(--teal))] font-medium">{p.providerType}</p>
                   <VerificationBadge tier={p.verificationTier ?? "pending"} size="sm" showLabel={true} />
                 </div>
               </div>
-              {p.acceptsWellnessRx && (
-                <Badge className="bg-navy/10 text-navy text-[10px] shrink-0">Wellness Rx</Badge>
-              )}
+              <div className="flex flex-col items-end gap-1">
+                {p.acceptsWellnessRx && (
+                  <Badge className="bg-navy/10 text-navy text-[10px] shrink-0">Wellness Rx</Badge>
+                )}
+                <div className="flex items-center gap-1">
+                  <span className={`h-2 w-2 rounded-full shrink-0 ${avail.dot}`} />
+                  <span className={`text-[10px] font-medium ${avail.color} whitespace-nowrap`}>{avail.label}</span>
+                </div>
+              </div>
             </div>
+
+            {/* Star rating */}
+            {p.avgRating != null && (
+              <div className="flex items-center gap-1.5">
+                <div className="flex">
+                  {[1, 2, 3, 4, 5].map((i) => (
+                    <Star key={i} className={`h-3 w-3 ${i <= Math.round(p.avgRating) ? "fill-amber-400 text-amber-400" : "text-gray-200"}`} />
+                  ))}
+                </div>
+                <span className="text-[10px] text-muted-foreground">{p.avgRating.toFixed(1)} ({p.reviewCount})</span>
+              </div>
+            )}
+
+            {/* Cultural match bar */}
+            {p.culturalMatchScore > 0 && (
+              <div className="space-y-0.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] text-muted-foreground font-semibold">Cultural match</span>
+                  <span className="text-[10px] font-semibold" style={{ color: p.culturalMatchScore >= 70 ? "#00B4A0" : p.culturalMatchScore >= 40 ? "#d97706" : "#6b7280" }}>{p.culturalMatchScore}%</span>
+                </div>
+                <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
+                  <div
+                    className="h-full rounded-full transition-all"
+                    style={{
+                      width: `${p.culturalMatchScore}%`,
+                      background: p.culturalMatchScore >= 70 ? "#00B4A0" : p.culturalMatchScore >= 40 ? "#f59e0b" : "#9ca3af",
+                    }}
+                  />
+                </div>
+              </div>
+            )}
 
             {p.practiceLocation && (
               <div className="flex items-center gap-1 text-xs text-muted-foreground">
@@ -98,19 +143,15 @@ function ProviderCard({ p, onConnect }: { p: any; onConnect: (id: string, connec
             )}
 
             {p.specializations?.length > 0 && (
-              <div className="flex flex-wrap gap-1 mt-1">
-                {p.specializations.slice(0, 4).map((s: string) => (
+              <div className="flex flex-wrap gap-1">
+                {p.specializations.slice(0, 3).map((s: string) => (
                   <Badge key={s} variant="secondary" className="text-[10px] py-0">{s}</Badge>
                 ))}
-                {p.specializations.length > 4 && <Badge variant="secondary" className="text-[10px] py-0">+{p.specializations.length - 4} more</Badge>}
+                {p.specializations.length > 3 && <Badge variant="secondary" className="text-[10px] py-0">+{p.specializations.length - 3} more</Badge>}
               </div>
             )}
 
-            {p.bio && (
-              <p className="text-xs text-muted-foreground line-clamp-2 mt-1">{p.bio}</p>
-            )}
-
-            <div className="flex gap-2 pt-2">
+            <div className="flex gap-2 pt-1">
               <Link href={`/marketplace/${p.id}`}>
                 <Button variant="outline" size="sm" className="h-7 text-xs">View profile</Button>
               </Link>

@@ -1,9 +1,9 @@
 import { Router, type IRouter } from "express";
 import {
   db, users, patients, marketplaceProviders, marketplaceProviderPhotos,
-  marketplacePatientSelections,
+  marketplacePatientSelections, marketplaceProviderReviews,
 } from "@workspace/db";
-import { eq, and, ne } from "drizzle-orm";
+import { eq, and, ne, avg, count, sql } from "drizzle-orm";
 import { requireAuth, requireRole } from "../lib/auth";
 import { getPatientForUser } from "../lib/scope";
 
@@ -20,6 +20,40 @@ export function computeVerificationTier(profile: any): string {
     return "self_reported";
   }
   return "pending";
+}
+
+// ── Cultural match score ──────────────────────────────────────────────────────
+function computeCulturalMatchScore(patient: any, provider: any): number {
+  if (!patient) return 0;
+  let score = 0;
+  const pLangs = (patient.languages ?? []).map((l: string) => l.toLowerCase());
+  const pvLangs = (provider.languagesSpoken ?? []).map((l: string) => l.toLowerCase());
+  const pComm  = (patient.communities ?? []).map((c: string) => c.toLowerCase());
+  const pvComm = (provider.communitiesServed ?? []).map((c: string) => c.toLowerCase());
+
+  const langOverlap = pLangs.filter((l: string) => pvLangs.includes(l)).length;
+  const commOverlap = pComm.filter((c: string) => pvComm.some((pc: string) => pc.includes(c) || c.includes(pc))).length;
+
+  if (pvLangs.includes("english")) score += 10;
+  score += Math.min(langOverlap * 30, 40);
+  score += Math.min(commOverlap * 25, 50);
+  return Math.min(score, 100);
+}
+
+// ── Review aggregation helper ─────────────────────────────────────────────────
+async function getReviewStats(providerId: string) {
+  const reviews = await db
+    .select({
+      overallRating: marketplaceProviderReviews.overallRating,
+      culturalRating: marketplaceProviderReviews.culturalRating,
+    })
+    .from(marketplaceProviderReviews)
+    .where(eq(marketplaceProviderReviews.marketplaceProviderId, providerId));
+
+  if (reviews.length === 0) return { avgRating: null, avgCulturalRating: null, reviewCount: 0 };
+  const avgRating = Math.round((reviews.reduce((s, r) => s + r.overallRating, 0) / reviews.length) * 10) / 10;
+  const avgCulturalRating = Math.round((reviews.reduce((s, r) => s + r.culturalRating, 0) / reviews.length) * 10) / 10;
+  return { avgRating, avgCulturalRating, reviewCount: reviews.length };
 }
 
 // ── NPI Registry validation ───────────────────────────────────────────────────
@@ -211,6 +245,7 @@ router.get("/marketplace/providers", requireAuth, async (req, res) => {
       status: marketplaceProviders.status,
       verificationTier: marketplaceProviders.verificationTier,
       verifiedAt: marketplaceProviders.verifiedAt,
+      availabilityStatus: marketplaceProviders.availabilityStatus,
       publicProfileLinks: marketplaceProviders.publicProfileLinks,
     })
     .from(marketplaceProviders)
@@ -233,6 +268,7 @@ router.get("/marketplace/providers", requireAuth, async (req, res) => {
   }
 
   let selectedIds: string[] = [];
+  let patientData: any = null;
   if (req.user!.role === "patient") {
     const patient = await getPatientForUser(req.user!);
     if (patient) {
@@ -241,10 +277,28 @@ router.get("/marketplace/providers", requireAuth, async (req, res) => {
         .from(marketplacePatientSelections)
         .where(eq(marketplacePatientSelections.patientId, patient.id));
       selectedIds = sels.map((s) => s.marketplaceProviderId);
+      patientData = patient;
     }
   }
 
-  return res.json(rows.map((r) => ({ ...r, isSelected: selectedIds.includes(r.id) })));
+  // Attach review stats and cultural match score
+  const enriched = await Promise.all(rows.map(async (r) => {
+    const stats = await getReviewStats(r.id);
+    const culturalMatchScore = computeCulturalMatchScore(patientData, r);
+    return { ...r, ...stats, culturalMatchScore, isSelected: selectedIds.includes(r.id) };
+  }));
+
+  // Sort: fully_verified first → culturalMatch → rating
+  const tierOrder: Record<string, number> = { fully_verified: 0, credential_verified: 1, self_reported: 2, pending: 3 };
+  enriched.sort((a, b) => {
+    const ta = tierOrder[a.verificationTier] ?? 3;
+    const tb = tierOrder[b.verificationTier] ?? 3;
+    if (ta !== tb) return ta - tb;
+    if (b.culturalMatchScore !== a.culturalMatchScore) return b.culturalMatchScore - a.culturalMatchScore;
+    return (b.avgRating ?? 0) - (a.avgRating ?? 0);
+  });
+
+  return res.json(enriched);
 });
 
 // ── GET /marketplace/providers/:id ───────────────────────────────────────────
@@ -333,6 +387,172 @@ router.delete("/marketplace/select/:id", requireAuth, requireRole("patient"), as
       eq(marketplacePatientSelections.marketplaceProviderId, req.params.id),
     ));
   return res.json({ ok: true });
+});
+
+// ── GET /marketplace/providers/:id/reviews ────────────────────────────────────
+router.get("/marketplace/providers/:id/reviews", requireAuth, async (req, res) => {
+  const reviews = await db
+    .select({
+      id: marketplaceProviderReviews.id,
+      overallRating: marketplaceProviderReviews.overallRating,
+      culturalRating: marketplaceProviderReviews.culturalRating,
+      wouldRecommend: marketplaceProviderReviews.wouldRecommend,
+      reviewText: marketplaceProviderReviews.reviewText,
+      isPublic: marketplaceProviderReviews.isPublic,
+      createdAt: marketplaceProviderReviews.createdAt,
+      patientId: marketplaceProviderReviews.patientId,
+    })
+    .from(marketplaceProviderReviews)
+    .where(eq(marketplaceProviderReviews.marketplaceProviderId, req.params.id))
+    .orderBy(sql`${marketplaceProviderReviews.createdAt} DESC`);
+
+  const enriched = await Promise.all(reviews.map(async (r) => {
+    let reviewerName = "Anonymous";
+    if (r.isPublic) {
+      const [p] = await db
+        .select({ name: users.name })
+        .from(patients)
+        .innerJoin(users, eq(users.id, patients.userId))
+        .where(eq(patients.id, r.patientId))
+        .limit(1);
+      if (p?.name) {
+        const parts = p.name.split(" ");
+        reviewerName = parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1][0]}.` : parts[0];
+      }
+    }
+    return { ...r, reviewerName };
+  }));
+
+  const stats = await getReviewStats(req.params.id);
+  return res.json({ reviews: enriched, stats });
+});
+
+// ── POST /marketplace/providers/:id/reviews ───────────────────────────────────
+router.post("/marketplace/providers/:id/reviews", requireAuth, requireRole("patient"), async (req, res) => {
+  const { overallRating, culturalRating, wouldRecommend, reviewText, isPublic } = req.body ?? {};
+  if (!overallRating || !culturalRating || typeof wouldRecommend !== "boolean") {
+    return res.status(400).json({ error: "overallRating, culturalRating, and wouldRecommend are required" });
+  }
+  if (overallRating < 1 || overallRating > 5 || culturalRating < 1 || culturalRating > 5) {
+    return res.status(400).json({ error: "Ratings must be between 1 and 5" });
+  }
+
+  const patient = await getPatientForUser(req.user!);
+  if (!patient) return res.status(404).json({ error: "Patient not found" });
+
+  const [existing] = await db
+    .select()
+    .from(marketplaceProviderReviews)
+    .where(and(
+      eq(marketplaceProviderReviews.patientId, patient.id),
+      eq(marketplaceProviderReviews.marketplaceProviderId, req.params.id),
+    ))
+    .limit(1);
+  if (existing) return res.status(409).json({ error: "You have already reviewed this provider" });
+
+  const [review] = await db.insert(marketplaceProviderReviews).values({
+    patientId: patient.id,
+    marketplaceProviderId: req.params.id,
+    overallRating: Number(overallRating),
+    culturalRating: Number(culturalRating),
+    wouldRecommend,
+    reviewText: reviewText ?? null,
+    isPublic: isPublic ?? false,
+  }).returning();
+
+  return res.status(201).json(review);
+});
+
+// ── GET /marketplace/my-care-team ─────────────────────────────────────────────
+router.get("/marketplace/my-care-team", requireAuth, requireRole("patient"), async (req, res) => {
+  const patient = await getPatientForUser(req.user!);
+  if (!patient) return res.status(404).json({ error: "Patient not found" });
+
+  const sels = await db
+    .select({
+      selectionId: marketplacePatientSelections.id,
+      connectionType: marketplacePatientSelections.connectionType,
+      status: marketplacePatientSelections.status,
+      createdAt: marketplacePatientSelections.createdAt,
+      respondedAt: marketplacePatientSelections.respondedAt,
+      id: marketplaceProviders.id,
+      displayName: marketplaceProviders.displayName,
+      providerType: marketplaceProviders.providerType,
+      headshot: marketplaceProviders.headshot,
+      verificationTier: marketplaceProviders.verificationTier,
+      availabilityStatus: marketplaceProviders.availabilityStatus,
+      practiceLocation: marketplaceProviders.practiceLocation,
+      sessionFormats: marketplaceProviders.sessionFormats,
+      specializations: marketplaceProviders.specializations,
+      acceptsWellnessRx: marketplaceProviders.acceptsWellnessRx,
+    })
+    .from(marketplacePatientSelections)
+    .innerJoin(marketplaceProviders, eq(marketplaceProviders.id, marketplacePatientSelections.marketplaceProviderId))
+    .where(eq(marketplacePatientSelections.patientId, patient.id))
+    .orderBy(marketplacePatientSelections.createdAt);
+
+  const enriched = await Promise.all(sels.map(async (s) => {
+    const stats = await getReviewStats(s.id);
+    return { ...s, ...stats };
+  }));
+
+  return res.json(enriched);
+});
+
+// ── PUT /marketplace/my-profile/availability ──────────────────────────────────
+router.put("/marketplace/my-profile/availability", requireAuth, requireRole("marketplace_provider"), async (req, res) => {
+  const { availabilityStatus } = req.body ?? {};
+  if (!["accepting", "waitlist", "not_accepting"].includes(availabilityStatus)) {
+    return res.status(400).json({ error: "Invalid availability status" });
+  }
+  const [updated] = await db
+    .update(marketplaceProviders)
+    .set({ availabilityStatus, updatedAt: new Date() })
+    .where(eq(marketplaceProviders.userId, req.user!.id))
+    .returning({ availabilityStatus: marketplaceProviders.availabilityStatus });
+  if (!updated) return res.status(404).json({ error: "Profile not found" });
+  return res.json(updated);
+});
+
+// ── GET /marketplace/my-profile ───────────────────────────────────────────────
+router.get("/marketplace/my-profile", requireAuth, requireRole("marketplace_provider"), async (req, res) => {
+  const [profile] = await db
+    .select()
+    .from(marketplaceProviders)
+    .where(eq(marketplaceProviders.userId, req.user!.id))
+    .limit(1);
+  if (!profile) return res.status(404).json({ error: "No marketplace profile found" });
+  return res.json(profile);
+});
+
+// ── GET /marketplace/my-reviews ───────────────────────────────────────────────
+router.get("/marketplace/my-reviews", requireAuth, requireRole("marketplace_provider"), async (req, res) => {
+  const [profile] = await db
+    .select({ id: marketplaceProviders.id })
+    .from(marketplaceProviders)
+    .where(eq(marketplaceProviders.userId, req.user!.id))
+    .limit(1);
+  if (!profile) return res.status(404).json({ error: "Profile not found" });
+
+  const { reviews, stats } = await (async () => {
+    const reviews = await db
+      .select({
+        id: marketplaceProviderReviews.id,
+        overallRating: marketplaceProviderReviews.overallRating,
+        culturalRating: marketplaceProviderReviews.culturalRating,
+        wouldRecommend: marketplaceProviderReviews.wouldRecommend,
+        reviewText: marketplaceProviderReviews.reviewText,
+        isPublic: marketplaceProviderReviews.isPublic,
+        createdAt: marketplaceProviderReviews.createdAt,
+      })
+      .from(marketplaceProviderReviews)
+      .where(eq(marketplaceProviderReviews.marketplaceProviderId, profile.id))
+      .orderBy(sql`${marketplaceProviderReviews.createdAt} DESC`);
+    const stats = await getReviewStats(profile.id);
+    return { reviews, stats };
+  })();
+
+  return res.json({ reviews, stats });
 });
 
 // ── GET /marketplace/my-patients ─────────────────────────────────────────────

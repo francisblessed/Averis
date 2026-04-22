@@ -25,8 +25,14 @@ The platform is built with a monorepo structure.
       - **4-Tier Verification Badge System**: 🟢 Fully Verified (ID + credential doc + admin reviewed) | 🔵 Credential Verified (credential doc confirmed) | 🟡 Self-Reported (no doc required) | 🔴 Pending. `VerificationBadge` component used on browse cards, profile pages.
       - **Admin Queue**: Displays auto-check results with ✓/✗ icons per check, uploaded document links (credential, liability, gov ID), references, public profiles, agreements, "Re-run checks" button, tier selector dropdown, and Verify/Reject/Request-more-info actions.
       - **Browse Filters**: Filter by type, language, specialization, session format, Wellness Rx acceptance, and verification tier.
-      - **Provider Profile Page**: Badge beside provider type, public profile links card ("Find me elsewhere"), `VerificationTierLegend` in sidebar.
-      - **Demo Data**: 5 verified providers (2× fully_verified, 2× credential_verified, 1× self_reported) + 2 pending applications in admin queue.
+      - **Provider Profile Page**: Badge beside provider type, public profile links card ("Find me elsewhere"), `VerificationTierLegend` in sidebar. Includes availability badge (colored pill), dual star ratings (Overall + Cultural), reviews list with anonymous/public display, and review submission form for connected patients.
+      - **Reviews & Ratings**: `providerReviews` table with overall_rating, cultural_rating, would_recommend, review_text, is_public. GET/POST `/providers/:id/reviews`. Provider stats: avgRating, avgCulturalRating, reviewCount.
+      - **Availability Status**: `availabilityStatus` column on `marketplaceProviders` (accepting/waitlist/not_accepting). Shown as colored dot+label on browse cards and header badge on profile page. PUT `/marketplace/my-profile/availability` for external providers.
+      - **Cultural Match Score**: Computed server-side from patient↔provider language and community overlap. Shown as a progress bar on browse cards. Sort order: tier → cultural match desc → avg rating desc.
+      - **My Care Team (Patient)**: `/my-care-team` page showing accepted + pending connections with availability indicators, star ratings, message & disconnect actions. Link in patient sidebar.
+      - **External Provider Dashboard**: `/` for marketplace_provider role — 4-tab layout (Overview/Patients/Reviews/Settings) with quick stats, patient list, review cards with dual stars, and availability selector.
+      - **Demo Data**: 5 verified providers (2× fully_verified, 2× credential_verified, 1× self_reported) + 2 pending applications + 12 seeded reviews across providers.
+      - **Login Demo**: 4th demo button "Login as Marketplace Provider" (marcus@demo.provider). All demo passwords: "password".
 - **Cross-Feature Integrations**: Seamless connections between self-tracking, gamification, and clinical workflows, including provider notifications for patient milestones, "Celebrate with Patient" functionality, ghost suggested scores in session flows, and personalized patient prompts.
 
 ## External Dependencies

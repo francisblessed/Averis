@@ -8,9 +8,10 @@ import { useAuth } from "@/lib/auth";
 import { ArrowRight, Loader2, ShieldCheck, Users, Stethoscope, Store } from "lucide-react";
 
 const DEMO_ACCOUNTS = [
-  { label: "Login as Admin",    email: "admin@kel.health",       icon: ShieldCheck, color: "#00B4A0" },
-  { label: "Login as Provider", email: "ferdinand@kel.health",   icon: Stethoscope, color: "#7F77DD" },
-  { label: "Login as Patient",  email: "maya@example.com",        icon: Users,        color: "#378ADD" },
+  { label: "Login as Admin",               email: "admin@kel.health",      icon: ShieldCheck, color: "#00B4A0" },
+  { label: "Login as Provider",            email: "ferdinand@kel.health",  icon: Stethoscope, color: "#7F77DD" },
+  { label: "Login as Patient",             email: "maya@example.com",       icon: Users,        color: "#378ADD" },
+  { label: "Login as Marketplace Provider",email: "marcus@demo.provider",   icon: Store,        color: "#E87040" },
 ];
 
 export default function Login() {

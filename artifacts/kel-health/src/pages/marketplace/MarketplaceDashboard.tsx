@@ -4,229 +4,326 @@ import { api } from "@/lib/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { fmtRelative } from "@/lib/domain";
+import { toast } from "@/components/ui/sonner";
+import { VerificationBadge } from "@/components/VerificationBadge";
 import {
-  ShieldCheck, Clock, XCircle, Edit, Users, Eye, AlertCircle, ArrowRight, CheckCircle2,
+  Star, Users, MessageSquare, ShieldCheck, Settings2, TrendingUp, CheckCircle2, XCircle,
 } from "lucide-react";
 
-function StatusBadge({ status }: { status: string }) {
-  const map: Record<string, { label: string; className: string; Icon: any }> = {
-    draft:        { label: "Draft",         className: "bg-gray-100 text-gray-600",    Icon: Edit        },
-    pending:      { label: "Under Review",  className: "bg-amber-100 text-amber-700",  Icon: Clock       },
-    under_review: { label: "Under Review",  className: "bg-amber-100 text-amber-700",  Icon: Clock       },
-    verified:     { label: "Verified",      className: "bg-teal/10 text-[hsl(var(--teal))]", Icon: ShieldCheck },
-    rejected:     { label: "Not Approved",  className: "bg-red-100 text-red-600",      Icon: XCircle     },
-  };
-  const { label, className, Icon } = map[status] ?? map.draft;
+const AVAILABILITY_OPTIONS = [
+  { value: "accepting",     label: "Accepting new clients",  color: "bg-green-100 text-green-700 border-green-300" },
+  { value: "waitlist",      label: "Waitlist only",           color: "bg-amber-100 text-amber-700 border-amber-300" },
+  { value: "not_accepting", label: "Not accepting clients",   color: "bg-gray-100 text-gray-600 border-gray-300"  },
+];
+
+function StarBar({ rating, label, teal }: { rating: number | null; label: string; teal?: boolean }) {
   return (
-    <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${className}`}>
-      <Icon className="h-3.5 w-3.5" /> {label}
-    </span>
+    <div className="space-y-1">
+      <div className="flex items-center justify-between text-xs">
+        <span className="text-muted-foreground">{label}</span>
+        <span className="font-semibold text-navy">{rating != null ? rating.toFixed(1) : "—"}</span>
+      </div>
+      <div className="flex gap-0.5">
+        {[1, 2, 3, 4, 5].map((i) => (
+          <Star key={i} className={`h-4 w-4 ${rating != null && i <= Math.round(rating) ? (teal ? "fill-[hsl(var(--teal))] text-[hsl(var(--teal))]" : "fill-amber-400 text-amber-400") : "text-gray-200"}`} />
+        ))}
+      </div>
+    </div>
   );
 }
 
 export default function MarketplaceDashboard() {
-  const [profile, setProfile] = useState<any | null>(null);
-  const [patients, setPatients] = useState<any[]>([]);
+  const [profile, setProfile] = useState<any>(null);
+  const [patientsData, setPatientsData] = useState<any[]>([]);
+  const [reviews, setReviews] = useState<any[]>([]);
+  const [stats, setStats] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [availSaving, setAvailSaving] = useState(false);
+  const [activeTab, setActiveTab] = useState<"overview" | "patients" | "reviews" | "settings">("overview");
 
   useEffect(() => {
     Promise.all([
-      api("/marketplace/me"),
-      api("/marketplace/my-patients"),
-    ]).then(([p, pts]: any[]) => {
-      setProfile(p);
-      setPatients(pts);
-    }).catch(() => {}).finally(() => setLoading(false));
+      api("/marketplace/my-profile").then(setProfile).catch(() => {}),
+      api("/marketplace/my-patients").then(setPatientsData).catch(() => {}),
+      api("/marketplace/my-reviews").then((r: any) => { setReviews(r.reviews ?? []); setStats(r.stats); }).catch(() => {}),
+    ]).finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <div className="p-8 text-muted-foreground">Loading…</div>;
-  if (!profile) return <div className="p-8 text-muted-foreground">Profile not found. Try refreshing.</div>;
+  const updateAvailability = async (status: string) => {
+    setAvailSaving(true);
+    try {
+      await api("/marketplace/my-profile/availability", { method: "PUT", body: JSON.stringify({ availabilityStatus: status }) });
+      setProfile((p: any) => ({ ...p, availabilityStatus: status }));
+      toast.success("Availability updated.", { style: { background: "#00B4A0", color: "#fff" } });
+    } catch (e: any) {
+      toast.error(e.message || "Could not update.");
+    } finally {
+      setAvailSaving(false);
+    }
+  };
 
-  const isVerified = profile.status === "verified";
-  const isPending = profile.status === "pending" || profile.status === "under_review";
-  const isDraft = profile.status === "draft";
-  const isRejected = profile.status === "rejected";
+  if (loading) return <div className="p-8 text-muted-foreground">Loading your dashboard…</div>;
+
+  if (!profile || profile.status !== "verified") {
+    return (
+      <div className="p-6 lg:p-8 space-y-4">
+        <h1 className="text-2xl font-bold text-navy">Provider Dashboard</h1>
+        <Card className="border-amber-200 bg-amber-50">
+          <CardContent className="p-6">
+            <p className="font-semibold text-amber-800">Your profile is not yet verified</p>
+            <p className="text-sm text-amber-700 mt-1">Complete your application to be listed in the marketplace.</p>
+            <Link href="/marketplace/join">
+              <Button className="mt-3 bg-[hsl(var(--teal))] text-white">Complete application</Button>
+            </Link>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  const TABS = [
+    { id: "overview",  label: "Overview",            icon: TrendingUp },
+    { id: "patients",  label: `Patients (${patientsData.length})`, icon: Users },
+    { id: "reviews",   label: `Reviews (${reviews.length})`,       icon: Star },
+    { id: "settings",  label: "Settings",            icon: Settings2 },
+  ] as const;
 
   return (
     <div className="p-6 lg:p-8 space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-3xl font-bold text-navy">
-            {profile.displayName || "Your Provider Profile"}
-          </h1>
-          <p className="text-muted-foreground mt-1 flex items-center gap-2">
-            {profile.providerType || "Marketplace Provider"}
-            <StatusBadge status={profile.status} />
-          </p>
+      {/* Header */}
+      <div className="flex items-start gap-4 flex-wrap">
+        <div className="flex-1 min-w-0">
+          <h1 className="text-2xl font-bold text-navy">{profile.displayName}</h1>
+          <div className="flex items-center gap-2 mt-1 flex-wrap">
+            <span className="text-sm text-[hsl(var(--teal))] font-medium">{profile.providerType}</span>
+            <VerificationBadge tier={profile.verificationTier ?? "pending"} size="sm" showLabel={true} />
+          </div>
         </div>
-        <Link href="/onboarding">
-          <Button variant="outline">
-            <Edit className="h-4 w-4 mr-1.5" />
-            {isDraft ? "Complete Application" : "Edit Profile"}
-          </Button>
+        <Link href={`/marketplace/${profile.id}`}>
+          <Button variant="outline" size="sm" className="text-xs">View public profile</Button>
         </Link>
       </div>
 
-      {/* Status alerts */}
-      {isDraft && (
-        <Card className="border-amber-300 bg-amber-50">
-          <CardContent className="p-5 flex items-start gap-3">
-            <AlertCircle className="h-5 w-5 text-amber-600 mt-0.5 shrink-0" />
-            <div className="flex-1">
-              <p className="font-semibold text-amber-900">Your profile is incomplete</p>
-              <p className="text-sm text-amber-700 mt-1">Complete all 5 steps of your application and submit for verification to appear in the marketplace.</p>
-              <Link href="/onboarding">
-                <Button size="sm" className="mt-3 bg-amber-600 hover:bg-amber-700 text-white">
-                  Continue application <ArrowRight className="h-3.5 w-3.5 ml-1" />
-                </Button>
-              </Link>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {isPending && (
-        <Card className="border-[hsl(var(--teal))]/30 bg-[hsl(var(--teal))]/5">
-          <CardContent className="p-5 flex items-start gap-3">
-            <Clock className="h-5 w-5 text-[hsl(var(--teal))] mt-0.5 shrink-0" />
-            <div>
-              <p className="font-semibold text-navy">Application under review</p>
-              <p className="text-sm text-muted-foreground mt-1">
-                Submitted {profile.submittedAt ? fmtRelative(profile.submittedAt) : "recently"}. We'll notify you by email within 3–5 business days.
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {isRejected && (
-        <Card className="border-red-300 bg-red-50">
-          <CardContent className="p-5 flex items-start gap-3">
-            <XCircle className="h-5 w-5 text-red-600 mt-0.5 shrink-0" />
-            <div className="flex-1">
-              <p className="font-semibold text-red-900">Application not approved</p>
-              {profile.verificationNotes && (
-                <p className="text-sm text-red-700 mt-1">{profile.verificationNotes}</p>
-              )}
-              <Link href="/onboarding">
-                <Button size="sm" className="mt-3 bg-red-600 hover:bg-red-700 text-white">
-                  Update and resubmit <ArrowRight className="h-3.5 w-3.5 ml-1" />
-                </Button>
-              </Link>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {isVerified && (
-        <div className="grid sm:grid-cols-3 gap-4">
-          <Card>
-            <CardContent className="p-5 flex items-center justify-between">
-              <div>
-                <div className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Connected patients</div>
-                <div className="text-3xl font-bold text-navy mt-1">{patients.length}</div>
-              </div>
-              <div className="h-10 w-10 rounded-lg bg-teal/10 text-[hsl(var(--teal))] flex items-center justify-center">
-                <Users className="h-5 w-5" />
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-5 flex items-center justify-between">
-              <div>
-                <div className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Profile status</div>
-                <div className="mt-1"><StatusBadge status={profile.status} /></div>
-              </div>
-              <div className="h-10 w-10 rounded-lg bg-teal/10 text-[hsl(var(--teal))] flex items-center justify-center">
-                <ShieldCheck className="h-5 w-5" />
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-5 flex items-center justify-between">
-              <div>
-                <div className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Wellness Rx</div>
-                <div className="mt-2">{profile.acceptsWellnessRx
-                  ? <span className="flex items-center gap-1 text-sm text-[hsl(var(--teal))] font-medium"><CheckCircle2 className="h-4 w-4" /> Accepting</span>
-                  : <span className="text-sm text-muted-foreground">Not enrolled</span>}
+      {/* Quick stats */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        {[
+          { label: "Connected patients", value: patientsData.length, icon: Users, color: "text-[hsl(var(--teal))]" },
+          { label: "Total reviews", value: stats?.reviewCount ?? 0, icon: Star, color: "text-amber-500" },
+          { label: "Overall rating", value: stats?.avgRating != null ? `${stats.avgRating.toFixed(1)}★` : "—", icon: Star, color: "text-amber-500" },
+          { label: "Cultural rating", value: stats?.avgCulturalRating != null ? `${stats.avgCulturalRating.toFixed(1)}★` : "—", icon: ShieldCheck, color: "text-[hsl(var(--teal))]" },
+        ].map(({ label, value, icon: Icon, color }) => (
+          <Card key={label}>
+            <CardContent className="p-4">
+              <div className="flex items-center gap-2">
+                <Icon className={`h-4 w-4 ${color} shrink-0`} />
+                <div>
+                  <p className="text-lg font-bold text-navy leading-none">{value}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{label}</p>
                 </div>
               </div>
-              <div className="h-10 w-10 rounded-lg bg-navy/10 text-navy flex items-center justify-center">
-                <Eye className="h-5 w-5" />
-              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      {/* Tab nav */}
+      <div className="flex gap-1 border-b overflow-x-auto">
+        {TABS.map((t) => (
+          <button
+            key={t.id}
+            onClick={() => setActiveTab(t.id as any)}
+            className={`flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
+              activeTab === t.id ? "border-[hsl(var(--teal))] text-[hsl(var(--teal))]" : "border-transparent text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <t.icon className="h-3.5 w-3.5" />
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Overview tab */}
+      {activeTab === "overview" && (
+        <div className="grid gap-4 lg:grid-cols-2">
+          <Card>
+            <CardHeader><CardTitle className="text-sm">Ratings summary</CardTitle></CardHeader>
+            <CardContent className="space-y-4">
+              <StarBar rating={stats?.avgRating ?? null} label="Overall rating" />
+              <StarBar rating={stats?.avgCulturalRating ?? null} label="Cultural competency" teal />
+              {stats?.reviewCount > 0 && (
+                <p className="text-xs text-muted-foreground">{stats.reviewCount} review{stats.reviewCount !== 1 ? "s" : ""} total</p>
+              )}
+              {(stats?.reviewCount ?? 0) === 0 && (
+                <p className="text-xs text-muted-foreground italic">No reviews yet. Reviews appear after patients log visits.</p>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader><CardTitle className="text-sm">Recent patients</CardTitle></CardHeader>
+            <CardContent>
+              {patientsData.length === 0 ? (
+                <p className="text-xs text-muted-foreground italic">No connected patients yet.</p>
+              ) : (
+                <div className="space-y-2">
+                  {patientsData.slice(0, 4).map((p: any) => (
+                    <div key={p.id} className="flex items-center gap-2 text-sm">
+                      <div className="h-7 w-7 rounded-full bg-[hsl(var(--teal))]/10 text-[hsl(var(--teal))] flex items-center justify-center text-xs font-bold shrink-0">
+                        {p.name?.[0] ?? "?"}
+                      </div>
+                      <span className="text-navy font-medium">
+                        {p.name?.split(" ")[0]} {p.name?.split(" ").slice(-1)[0]?.[0]}.
+                      </span>
+                      <span className="text-xs text-muted-foreground ml-auto">
+                        {new Date(p.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                      </span>
+                    </div>
+                  ))}
+                  {patientsData.length > 4 && (
+                    <button onClick={() => setActiveTab("patients")} className="text-xs text-[hsl(var(--teal))] hover:underline">
+                      View all {patientsData.length} →
+                    </button>
+                  )}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader><CardTitle className="text-sm">Verification status</CardTitle></CardHeader>
+            <CardContent className="space-y-2">
+              <VerificationBadge tier={profile.verificationTier ?? "pending"} size="md" showLabel={true} />
+              <p className="text-xs text-muted-foreground mt-1">
+                {profile.verificationTier === "fully_verified" && "Your license and identity have been confirmed by the Kel team. You carry our highest verification badge."}
+                {profile.verificationTier === "credential_verified" && "Your credential document has been confirmed. Identity verification may still be in progress."}
+                {profile.verificationTier === "self_reported" && "Your profile is complete and listed. No credential upload was required for your provider type."}
+                {profile.verificationTier === "pending" && "Your application is under review."}
+              </p>
             </CardContent>
           </Card>
         </div>
       )}
 
-      {/* Profile preview card */}
-      {(isVerified || isDraft) && (
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-base">Your Public Profile</CardTitle>
-              {isVerified && (
-                <Link href={`/marketplace/${profile.id}`}>
-                  <Button variant="outline" size="sm"><Eye className="h-3.5 w-3.5 mr-1.5" /> Preview</Button>
-                </Link>
-              )}
+      {/* Patients tab */}
+      {activeTab === "patients" && (
+        <div className="space-y-3">
+          {patientsData.length === 0 ? (
+            <div className="py-12 text-center space-y-2">
+              <Users className="h-10 w-10 text-muted-foreground/30 mx-auto" />
+              <p className="text-sm text-muted-foreground">No patients have connected with you yet.</p>
             </div>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="flex gap-4">
-              {profile.headshot ? (
-                <img src={profile.headshot} alt={profile.displayName} className="h-14 w-14 rounded-full object-cover shrink-0 border-2 border-[hsl(var(--teal))]/20" onError={(e) => { e.currentTarget.style.display = "none"; }} />
-              ) : (
-                <div className="h-14 w-14 rounded-full bg-[hsl(var(--teal))]/10 text-[hsl(var(--teal))] flex items-center justify-center text-xl font-bold shrink-0">
-                  {profile.displayName?.[0] ?? "?"}
+          ) : patientsData.map((p: any) => (
+            <Card key={p.id}>
+              <CardContent className="p-4">
+                <div className="flex items-center gap-3">
+                  <div className="h-10 w-10 rounded-full bg-[hsl(var(--teal))]/10 text-[hsl(var(--teal))] flex items-center justify-center font-bold shrink-0">
+                    {p.name?.[0] ?? "?"}
+                  </div>
+                  <div className="flex-1">
+                    <p className="font-semibold text-navy text-sm">
+                      {p.name?.split(" ")[0]} {p.name?.split(" ").slice(-1)[0]?.[0]}.
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Connected {new Date(p.createdAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
+                    </p>
+                  </div>
+                  <Link href="/messages">
+                    <Button variant="outline" size="sm" className="h-7 text-xs">
+                      <MessageSquare className="h-3 w-3 mr-1" /> Message
+                    </Button>
+                  </Link>
                 </div>
-              )}
-              <div>
-                <p className="font-semibold text-navy">{profile.displayName}</p>
-                <p className="text-sm text-[hsl(var(--teal))]">{profile.providerType}</p>
-                {profile.practiceLocation && <p className="text-xs text-muted-foreground">{profile.practiceLocation}</p>}
-              </div>
-            </div>
-            {profile.bio && <p className="text-sm text-muted-foreground line-clamp-3">{profile.bio}</p>}
-            {profile.specializations?.length > 0 && (
-              <div className="flex flex-wrap gap-1">
-                {profile.specializations.slice(0, 5).map((s: string) => (
-                  <Badge key={s} variant="secondary" className="text-xs">{s}</Badge>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
       )}
 
-      {/* Connected patients */}
-      {isVerified && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Users className="h-5 w-5 text-[hsl(var(--teal))]" />
-              Connected Patients
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            {patients.length === 0 ? (
-              <p className="text-sm text-muted-foreground py-4 text-center">No patients have connected with you yet. Once your profile is live, patients can discover and connect with you through the marketplace.</p>
-            ) : (
-              <div className="space-y-3">
-                {patients.map((p) => (
-                  <div key={p.id} className="flex items-center justify-between p-3 rounded-md bg-muted/50">
+      {/* Reviews tab */}
+      {activeTab === "reviews" && (
+        <div className="space-y-4">
+          <div className="grid sm:grid-cols-2 gap-4 border rounded-lg p-4 bg-muted/20">
+            <StarBar rating={stats?.avgRating ?? null} label="Overall rating" />
+            <StarBar rating={stats?.avgCulturalRating ?? null} label="Cultural competency" teal />
+          </div>
+          {reviews.length === 0 ? (
+            <div className="py-10 text-center">
+              <Star className="h-10 w-10 text-muted-foreground/30 mx-auto" />
+              <p className="text-sm text-muted-foreground mt-2">No reviews yet.</p>
+            </div>
+          ) : reviews.map((r: any) => (
+            <Card key={r.id}>
+              <CardContent className="p-4 space-y-2">
+                <div className="flex items-center justify-between flex-wrap gap-2">
+                  <div className="flex gap-4">
                     <div>
-                      <div className="font-medium text-navy">{p.name}</div>
-                      <div className="text-xs text-muted-foreground">{p.email}</div>
+                      <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">Overall</p>
+                      <div className="flex">
+                        {[1,2,3,4,5].map((i) => <Star key={i} className={`h-3.5 w-3.5 ${i <= r.overallRating ? "fill-amber-400 text-amber-400" : "text-gray-200"}`} />)}
+                      </div>
                     </div>
-                    <div className="text-xs text-muted-foreground">Connected {fmtRelative(p.createdAt)}</div>
+                    <div>
+                      <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">Cultural</p>
+                      <div className="flex">
+                        {[1,2,3,4,5].map((i) => <Star key={i} className={`h-3.5 w-3.5 ${i <= r.culturalRating ? "fill-[hsl(var(--teal))] text-[hsl(var(--teal))]" : "text-gray-200"}`} />)}
+                      </div>
+                    </div>
                   </div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    {r.wouldRecommend
+                      ? <Badge className="bg-green-100 text-green-700 text-[10px]"><CheckCircle2 className="h-2.5 w-2.5 mr-0.5" />Would recommend</Badge>
+                      : <Badge className="bg-red-50 text-red-600 text-[10px]"><XCircle className="h-2.5 w-2.5 mr-0.5" />Would not recommend</Badge>
+                    }
+                    <span className="text-[10px] text-muted-foreground">
+                      {new Date(r.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                    </span>
+                  </div>
+                </div>
+                {r.reviewText && <p className="text-sm text-muted-foreground italic">"{r.reviewText}"</p>}
+                <p className="text-[10px] text-muted-foreground">{r.isPublic ? "Public review" : "Anonymous review"}</p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      {/* Settings tab */}
+      {activeTab === "settings" && (
+        <div className="space-y-4 max-w-lg">
+          <Card>
+            <CardHeader><CardTitle className="text-sm flex items-center gap-2"><Settings2 className="h-4 w-4" />Availability</CardTitle></CardHeader>
+            <CardContent className="space-y-2">
+              <p className="text-xs text-muted-foreground">This appears on your public profile and in search results.</p>
+              <div className="space-y-2 pt-1">
+                {AVAILABILITY_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.value}
+                    disabled={availSaving}
+                    onClick={() => updateAvailability(opt.value)}
+                    className={`w-full text-left px-3 py-2.5 rounded-lg border text-sm font-medium transition-all ${
+                      profile.availabilityStatus === opt.value
+                        ? opt.color + " shadow-sm"
+                        : "border-muted bg-white text-muted-foreground hover:border-gray-300"
+                    }`}
+                  >
+                    {profile.availabilityStatus === opt.value && <span className="mr-1.5">✓</span>}
+                    {opt.label}
+                  </button>
                 ))}
               </div>
-            )}
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader><CardTitle className="text-sm">Edit profile</CardTitle></CardHeader>
+            <CardContent>
+              <p className="text-xs text-muted-foreground mb-3">Update your bio, services, credentials and public-facing information.</p>
+              <Link href="/marketplace/join">
+                <Button variant="outline" size="sm" className="text-xs">Edit my profile</Button>
+              </Link>
+            </CardContent>
+          </Card>
+        </div>
       )}
     </div>
   );
