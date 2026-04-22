@@ -1,0 +1,39 @@
+GAMIFICATION AND REWARDS SYSTEM
+Build a full points and rewards system:
+Points system:
+
+Every logged activity earns domain-specific points (as listed above)
+Points accumulate into a total Wellness Score
+Points reset monthly but lifetime totals are tracked and shown on profile
+
+Star Level System — 5 tiers:
+LevelPoints RequiredBadgeColorWellness Starter0–1991 starGrayWellness Explorer200–4992 starsBronze #CD7F32Wellness Builder500–9993 starsSilver #C0C0C0Wellness Champion1000–19994 starsGold #FFD700Wellness Legend2000+5 starsPlatinum #E5E4E2
+When a patient levels up, show a full-screen celebration animation (confetti, their new badge, a congratulations message). Play a subtle chime sound. The new badge appears on their profile permanently.
+Domain Medals — earned separately per domain:
+Each domain has its own medal that unlocks at 100 points in that domain for the month:
+
+Mind medal: 🧠 "Mental Wellness Medal" — navy background, purple star
+Body medal: 💪 "Body Strong Medal" — navy background, teal star
+Nutrition medal: 🥗 "Nourished Medal" — navy background, green star
+Spirit medal: ✨ "Spirit Alive Medal" — navy background, amber star
+Community medal: 🤝 "Connected Medal" — navy background, blue star
+
+Show medals on the patient's profile as a trophy shelf. Each medal shows the month it was earned. Providers can see the patient's medal history on the patient profile page.
+Streak Rewards:
+
+7-day streak: "Week Warrior" badge — teal ribbon on profile
+30-day streak: "Month Strong" badge — coral ribbon
+90-day streak: "Unstoppable" badge — gold animated ribbon
+If streak breaks: show a gentle message: "You missed a day — that's okay. Every day is a fresh start. Your streak restarts today." Never shame language.
+
+Achievement Unlocks — specific milestones:
+
+First log ever: "Welcome to your journey" — unlocks the app
+Log all 5 domains in one day: "Whole Life Day" achievement
+10 spiritual activities in a month: "Spiritually Grounded" badge
+Attend 5 external wellness visits: "Out in the World" badge
+Share a journal entry with your provider: "Opening Up" badge — meaningful, rewards vulnerability
+Log a Mind activity every day for 2 weeks: "Mind Matters" badge
+Complete a full Kel session AND log 3 self-activities in the same week: "All In" badge
+
+Show all achievements in a dedicated "My Achievements" tab on the patient dashboard. Locked achievements show as grayed-out silhouettes with a hint of what's needed to unlock them — motivates without revealing everything.

@@ -63,6 +63,26 @@ practices, users, providers, patients, wellness_checkins, care_plans, care_plan_
 - **Offline Daily Content Cache**: DailyContentCard caches today's response in `localStorage` under `kel-daily-content-YYYY-MM-DD`; shows cached content instantly on load.
 - **Visit manual entry bug fix**: FormStep now correctly passes typed place names to the parent submit handler.
 
+## Gamification & Rewards System (April 2026)
+- **5-Level system based on lifetime points**: Wellness Starter (0+, ⬜ gray), Wellness Explorer (200+, 🥉 bronze), Wellness Builder (500+, 🥈 silver), Wellness Champion (1000+, 🥇 gold), Wellness Legend (2000+, 💎 platinum). Level-up triggers full-screen celebration modal with confetti (canvas-confetti) + Web Audio chime.
+- **Level banner on My Progress page**: badge emoji, level name, stars, lifetime points, progress bar to next level.
+- **Domain rings now show MONTHLY points** (progress toward 100-pt domain medal) instead of 7-day scores.
+- **Domain Medals**: Awarded when any domain reaches 100+ points in a calendar month — computed dynamically. Trophy shelf shown on /progress (current month) and full month-by-month history on /achievements.
+- **Streak Badges**: Week Warrior (7d), Month Strong (30d), Unstoppable (90d) — earned and displayed on both pages.
+- **7 Milestone Achievements** (computed dynamically from DB):
+  - `first_log` — first activity ever
+  - `whole_life_day` — all 5 domains in one day
+  - `spiritually_grounded` — 10 Spirit activities in one month
+  - `out_in_world` — 5 external wellness visits
+  - `opening_up` — shared journal entry with provider
+  - `mind_matters` — Mind activity every day for 14 consecutive days
+  - `all_in` — Kel session + 3 self-activities in the same calendar week
+- **My Achievements page** (`/achievements`): all achievements, streak badges, domain medals with full history, locked achievements shown as grayed silhouettes with hint text. Progress-toward-unlock stats shown at bottom.
+- **New achievement notifications**: POST /activities returns `newAchievements` array; earned achievements trigger dark navy toast pop-ups.
+- **Level-up detection**: POST /activities computes level before/after insert; returns `levelUp: { from, to }` if changed.
+- **New API route**: `GET /achievements` — returns full achievement status, streak badges, domain medal history, and stats.
+- **No new DB table needed**: all achievements computed dynamically from existing `patient_activities`, `wellness_visits`, `patient_journal`, and `sessions` tables.
+
 ## Patient Self-Tracking System (April 2026)
 - **New `patient_activities` DB table**: domain, activityType, duration, intensity, mood, presenceFeeling, oneWord, notes, privateNote, extraData (jsonb), pointsEarned, loggedAt.
 - **Backend routes** (`activities.ts`): POST /activities (patient only, calculates points + streak + bonuses), GET /activities (providers see list without privateNote), GET /activities/summary (domain scores, streak, weekly stats).

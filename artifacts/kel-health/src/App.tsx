@@ -5,7 +5,7 @@ import { AppLayout, type NavItem } from "@/components/AppLayout";
 import { Toaster } from "@/components/ui/sonner";
 import {
   LayoutDashboard, Users, UserCog, BarChart3, Settings, ClipboardList,
-  AlertCircle, FileText, MessageSquare, Activity, Heart, Plus, MapPin, BookOpen, TrendingUp,
+  AlertCircle, FileText, MessageSquare, Activity, Heart, Plus, MapPin, BookOpen, TrendingUp, Trophy,
 } from "lucide-react";
 
 import Login from "@/pages/Login";
@@ -32,6 +32,7 @@ import PatientVisits from "@/pages/patient/PatientVisits";
 import PatientJournal from "@/pages/patient/PatientJournal";
 import PatientSettings from "@/pages/patient/PatientSettings";
 import PatientSelfTracking from "@/pages/patient/PatientSelfTracking";
+import PatientAchievements from "@/pages/patient/PatientAchievements";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000 } } });
@@ -54,14 +55,15 @@ const PROVIDER_NAV: NavItem[] = [
 
 const PATIENT_NAV: NavItem[] = [
   { label: "Dashboard",       href: "/",               icon: LayoutDashboard },
-  { label: "My Progress",     href: "/progress",       icon: TrendingUp    },
-  { label: "My Wellness Map", href: "/wellness-map",   icon: Activity      },
-  { label: "My Care Plan",    href: "/care-plan",      icon: Heart         },
-  { label: "My Wellness Rx",  href: "/rx",             icon: FileText      },
-  { label: "My Journal",      href: "/journal",        icon: BookOpen      },
-  { label: "My Visits",       href: "/visits",         icon: MapPin        },
-  { label: "Messages",        href: "/messages",       icon: MessageSquare },
-  { label: "Settings",        href: "/settings",       icon: Settings      },
+  { label: "My Progress",     href: "/progress",       icon: TrendingUp      },
+  { label: "Achievements",    href: "/achievements",   icon: Trophy          },
+  { label: "My Wellness Map", href: "/wellness-map",   icon: Activity        },
+  { label: "My Care Plan",    href: "/care-plan",      icon: Heart           },
+  { label: "My Wellness Rx",  href: "/rx",             icon: FileText        },
+  { label: "My Journal",      href: "/journal",        icon: BookOpen        },
+  { label: "My Visits",       href: "/visits",         icon: MapPin          },
+  { label: "Messages",        href: "/messages",       icon: MessageSquare   },
+  { label: "Settings",        href: "/settings",       icon: Settings        },
 ];
 
 function ShellRoutes() {
@@ -137,8 +139,9 @@ function ShellRoutes() {
         <Route path="/messages"    component={PatientMessages}     />
         <Route path="/book"        component={PatientBook}         />
         <Route path="/cultural-lens" component={PatientCulturalLens} />
-        <Route path="/progress"    component={PatientSelfTracking} />
-        <Route path="/visits"      component={PatientVisits}       />
+        <Route path="/progress"      component={PatientSelfTracking}  />
+        <Route path="/achievements" component={PatientAchievements} />
+        <Route path="/visits"       component={PatientVisits}        />
         <Route path="/journal"     component={PatientJournal}      />
         <Route path="/settings"    component={PatientSettings}     />
         <Route component={NotFound} />
