@@ -1,0 +1,187 @@
+Here’s a complete, detailed prompt you can paste directly into Replit Agent. This is written to give the AI everything it needs to build a working MVP without you having to explain yourself twice.
+
+Copy and paste this entire prompt into Replit Agent:
+
+Build me a full-stack web application called Kel Holistic Care Platform — a SaaS clinical management tool for mental health practices. This is a real product being built for Kel Health & Wellness Med Corp.
+TECH STACK
+	•	Frontend: React with Tailwind CSS
+	•	Backend: Node.js with Express
+	•	Database: PostgreSQL (use Prisma as ORM)
+	•	Auth: JWT-based authentication with role-based access
+	•	File storage: Local for MVP
+	•	Deploy-ready on Replit
+
+COLOR SCHEME & BRANDING
+	•	Navy: #0A1628 (primary background)
+	•	Teal: #00B4A0 (primary accent, buttons, highlights)
+	•	Coral: #E8593C (alerts, secondary accent)
+	•	Off-white: #F4F6F8 (page backgrounds)
+	•	Muted: #8DA0B0 (secondary text)
+	•	Font: Inter or system sans-serif
+
+USER ROLES
+Build three distinct user roles with separate dashboards:
+	1.	Admin (practice owner / medical director) — sees everything, manages providers, settings, billing, reports
+	2.	Provider (PMHNP, MD, therapist) — sees their own patient caseload, conducts sessions, updates Care Plans
+	3.	Patient — sees their own Care Plan, Wellness Map scores, upcoming appointments, Wellness Rx history
+
+CORE FEATURES TO BUILD
+1. Authentication & Onboarding
+	•	Login / signup with role selection
+	•	Practice onboarding flow: practice name, logo upload, primary contact, license number, state
+	•	Provider onboarding: name, credentials (MD / PMHNP-BC / LCSW / MFT), cultural backgrounds, languages spoken, specializations
+	•	Patient onboarding: demographics, insurance info, preferred language, cultural background, reason for visit
+2. The 5-Domain Wellness Check-In
+This is the core clinical tool. Build it as a structured intake form and recurring visit form.
+The five domains are:
+	•	Mind (mental health, mood, sleep, anxiety)
+	•	Body (movement, energy, physical pain, rest)
+	•	Nutrition (eating patterns, appetite, relationship with food)
+	•	Spirit (cultural identity, faith, sense of purpose, grounding practices)
+	•	Community (social support, isolation vs connection, family dynamics)
+For each domain, the provider scores the patient 0-100 using a slider. There is also a free-text notes field per domain. The form auto-saves as a draft. On submit it creates a timestamped Wellness Check-In record linked to the patient and the visit.
+Show the 5 scores as a pentagon/radar chart (use Recharts) so the provider can see the wellness profile visually. Track scores over time and show a trend line chart.
+3. Kel Care Plan
+Every patient has one living Care Plan document. It contains:
+	•	Clinical goals (text field, editable)
+	•	Movement plan (text field)
+	•	Nutrition goals (text field)
+	•	Spirit & grounding practices (text field)
+	•	Support network notes (text field)
+	•	Active Wellness Rx (list, see below)
+	•	Last updated timestamp and provider name
+The Care Plan is shared — all providers on the patient’s care team can view it. Only the assigned provider can edit it. Show a full version history / audit trail of every change with who made it and when.
+4. Wellness Rx (Wellness Prescription)
+The Wellness Rx is a formal clinical referral issued from within the platform.
+Build a Wellness Rx form with:
+	•	Domain selector (which of the 5 domains this addresses)
+	•	Service type dropdown: Nutritionist/Dietitian, Fitness Program, Yoga/Breathwork, Life Coach, Peer Support Group, Recovery Spa, Spiritual Care, Other
+	•	Clinical rationale (free text — why is this being issued?)
+	•	Instructions for patient (free text)
+	•	Valid for: 30 / 60 / 90 days (dropdown)
+	•	Issue date (auto-filled)
+	•	Provider signature (name auto-filled from logged-in user)
+When issued, the Wellness Rx appears in the patient’s Care Plan and in the patient’s own dashboard. It also generates a printable/downloadable PDF version the patient can bring to the wellness partner.
+Track Wellness Rx status: Active, Completed, Expired, Follow-up Needed. At 30 days, auto-flag any Active Wellness Rx for provider review.
+5. Cultural Lens Profile
+Each patient has a Cultural Lens section in their profile:
+Fields:
+	•	Primary cultural/ethnic identity (text + dropdown with common options)
+	•	Languages spoken (multi-select)
+	•	Faith or spiritual tradition (optional, text)
+	•	Family structure (individual / couple / multigenerational household / other)
+	•	Immigration history (optional — first generation / second generation / established / prefer not to say)
+	•	Prior negative healthcare experiences (optional free text — safe, confidential)
+	•	Cultural strengths (text — what the patient identifies as their cultural protective factors)
+	•	Provider matching preferences (do they want a provider who shares their background? yes/no/no preference)
+Providers see a Cultural Lens summary card at the top of every patient visit — a persistent banner that reminds them of the patient’s cultural context before they begin the session.
+6. Session Flow Tool
+Build a session timer and checklist that guides providers through the Kel 6-step session flow:
+Step 1 — Kel Wellness Check-In (0–5 min): opens the 5-domain form
+Step 2 — Apply Cultural Lens (prompt): shows the Cultural Lens summary card
+Step 3 — Core clinical work (5–40 min): free notes field for session content
+Step 4 — Update Care Plan (40–47 min): opens the Care Plan editor
+Step 5 — Issue Wellness Rx if indicated (prompt with button): opens Wellness Rx form
+Step 6 — Close with community (47–50 min): reminder prompt + next appointment scheduler
+Show a session timer running in the corner. Each step has a checkbox. The provider cannot submit the session without completing steps 1, 3, and 4.
+7. Patient Dashboard
+The patient sees:
+	•	Their current Wellness Map (radar chart of their latest 5 domain scores)
+	•	Their Care Plan (read-only view)
+	•	Their active Wellness Rx cards (with instructions and validity period)
+	•	Upcoming appointment
+	•	A simple message to their provider (secure messaging, text only)
+	•	Their score history over time (line chart, one line per domain)
+8. Admin Dashboard
+The admin sees:
+	•	Total active patients
+	•	Provider utilization (patients per provider)
+	•	Average domain scores across the whole practice (to identify population-level trends)
+	•	Wellness Rx issuance rate (% of visits where a Wellness Rx was issued)
+	•	Care Plan update rate (% of sessions with a Care Plan update)
+	•	30-day Wellness Rx follow-up rate
+	•	New patients this month
+	•	Revenue metrics placeholder (visits billed this month — just a number field for now)
+Show all metrics as stat cards with a simple bar or line chart where relevant. Use Recharts for all charts.
+9. Provider Matching
+Simple matching logic: when a new patient signs up and indicates cultural matching preferences, the system suggests providers whose cultural background, languages, and specializations align with the patient profile. Show this as a ranked list with match percentage. Admin can override and assign manually.
+10. 30-Day & 90-Day Review Prompts
+The system automatically flags:
+	•	Any patient whose last Wellness Check-In was more than 28 days ago → “30-Day Review Due” badge
+	•	Any patient who hasn’t had a full Wellness Map refresh in 85+ days → “90-Day Kel Review Due” badge
+	•	Any active Wellness Rx older than 28 days → “Wellness Rx Follow-Up Needed”
+Show these flags as a notification bell and a dedicated “Action Required” panel on the provider dashboard.
+
+DATABASE SCHEMA
+Build tables for:
+	•	users (id, name, email, password_hash, role, practice_id, created_at)
+	•	practices (id, name, logo, address, phone, license_number, state)
+	•	patients (id, user_id, practice_id, assigned_provider_id, insurance_info, demographics, cultural_lens, created_at)
+	•	providers (id, user_id, practice_id, credentials, languages, cultural_backgrounds, specializations)
+	•	wellness_checkins (id, patient_id, provider_id, visit_date, mind_score, body_score, nutrition_score, spirit_score, community_score, notes_per_domain, created_at)
+	•	care_plans (id, patient_id, clinical_goals, movement_plan, nutrition_goals, spirit_grounding, support_network, updated_by, updated_at)
+	•	care_plan_history (id, care_plan_id, snapshot, changed_by, changed_at)
+	•	wellness_rx (id, patient_id, provider_id, domain, service_type, rationale, instructions, valid_days, issued_date, status, created_at)
+	•	sessions (id, patient_id, provider_id, session_date, steps_completed, clinical_notes, duration_minutes, created_at)
+
+UI/UX REQUIREMENTS
+	•	Clean, clinical design — not consumer health app style
+	•	Sidebar navigation with role-based menu items
+	•	Mobile responsive (providers may use tablets during sessions)
+	•	Navy sidebar, white/off-white main content area
+	•	Teal for primary action buttons
+	•	Coral for alerts, warnings, urgent flags
+	•	All forms auto-save as drafts
+	•	Confirmation modals before any destructive action
+	•	Loading states on all async operations
+	•	Empty states with helpful prompts (e.g., “No patients yet — add your first patient”)
+
+SEED DATA
+Create realistic seed data including:
+	•	1 practice (Kel Health & Wellness Med Corp)
+	•	3 providers with different specializations and cultural backgrounds
+	•	10 patients with varied profiles, cultural backgrounds, and wellness scores
+	•	Sample Care Plans, Wellness Check-Ins, and Wellness Rx records
+	•	Enough data to make all charts and dashboards meaningful on first load
+
+PAGES TO BUILD
+	1.	Login / Register
+	2.	Admin Dashboard
+	3.	Provider Dashboard (with Action Required panel)
+	4.	Patient List (with search, filter by provider, filter by review status)
+	5.	Patient Profile (full view — Wellness Map, Care Plan, Rx history, Cultural Lens)
+	6.	New Session (the 6-step session flow)
+	7.	Wellness Check-In Form
+	8.	Care Plan Editor
+	9.	Wellness Rx Form + History
+	10.	Patient Dashboard (separate view for the patient role)
+	11.	Settings (practice settings, provider profile)
+	12.	Reports (admin only — population health view)
+
+WHAT TO BUILD FIRST (MVP PRIORITY ORDER)
+If you need to prioritize, build in this order:
+	1.	Auth + roles + basic navigation
+	2.	Patient profile + Cultural Lens
+	3.	Wellness Check-In form + radar chart
+	4.	Care Plan editor + history
+	5.	Wellness Rx form + PDF export
+	6.	Session Flow tool
+	7.	Provider dashboard + flags
+	8.	Admin dashboard + metrics
+	9.	Patient dashboard
+	10.	Provider matching
+
+NOTES FOR THE BUILD
+	•	Use environment variables for all secrets
+	•	Add basic error handling on all API routes
+	•	All dates should display in US format
+	•	The platform should feel like a clinical tool — professional, clean, no gamification elements
+	•	This will eventually be a multi-tenant SaaS product — structure the database with practice_id on all relevant tables from the start so multi-tenancy can be added later without a schema rewrite
+
+That’s the full prompt. A few things to know about how to use it:
+Paste the entire thing into Replit Agent as one message. Don’t break it into pieces — Agent works best when it has the full picture from the start.
+When it asks clarifying questions, answer them specifically. The two most common questions will be about authentication (tell it to use JWT with bcrypt for passwords) and about the PDF export for Wellness Rx (tell it to use the pdfkit npm package).
+Expect the first build to take 10–20 minutes. It won’t be perfect — Replit Agent typically gets the structure right but needs 2–3 rounds of corrections for styling and edge cases. After the initial build, your follow-up prompts should be specific, like “fix the radar chart — it’s not rendering the domain scores correctly” or “the Care Plan editor isn’t saving — check the PUT route.”
+The seed data instruction is important — don’t skip it. Without seed data the dashboards look empty and it’s hard to test whether the charts and metrics are working.
+Once it’s built and running, the next step would be showing it to 3–5 mental health practice owners and asking them to use it for one week and give you feedback. That feedback shapes version 2, and version 2 is what you raise money to scale.
+Want me to also write the follow-up correction prompts you’ll need for the most common things Replit Agent gets wrong on a build like this?​​​​​​​​​​​​​​​​
