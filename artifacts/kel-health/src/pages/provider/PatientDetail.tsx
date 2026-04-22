@@ -9,11 +9,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { WellnessRadar } from "@/components/WellnessRadar";
 import { AutoSaveIndicator } from "@/components/AutoSaveIndicator";
 import { useAutoSave } from "@/lib/useAutoSave";
 import { DOMAINS, fmtDate, fmtRelative } from "@/lib/domain";
-import { ArrowLeft, Save, FileText, Download, Plus, ClipboardList, History, Loader2 } from "lucide-react";
+import { ArrowLeft, Save, FileText, Download, Plus, ClipboardList, History, Loader2, Eye, Clock } from "lucide-react";
 
 export default function PatientDetail() {
   const { id } = useParams<{ id: string }>();
@@ -203,6 +204,14 @@ function CulturalLensPanel({ patient, onSaved }: { patient: any; onSaved: () => 
   );
 }
 
+const CARE_PLAN_SECTIONS = [
+  { key: "clinicalGoals",   label: "Mind — clinical goals",        color: "hsl(var(--mind))",      placeholder: "Target symptoms, therapy frequency, medication plan…" },
+  { key: "movementPlan",    label: "Body — movement plan",         color: "hsl(var(--body))",      placeholder: "Daily movement, fitness, sleep practices…" },
+  { key: "nutritionGoals",  label: "Nutrition — goals",            color: "hsl(var(--nutrition))", placeholder: "Eating patterns honoring the patient's food culture…" },
+  { key: "spiritGrounding", label: "Spirit — grounding practices", color: "hsl(var(--spirit))",    placeholder: "Faith practices, meditation, meaning…" },
+  { key: "supportNetwork",  label: "Community — support network",  color: "hsl(var(--community))", placeholder: "Family, peers, community connection…" },
+] as const;
+
 function CarePlanPanel({ patientId, plan, onSaved }: { patientId: string; plan: any; onSaved: () => void }) {
   const [form, setForm] = useState({
     clinicalGoals: plan?.clinicalGoals ?? "",
@@ -212,57 +221,131 @@ function CarePlanPanel({ patientId, plan, onSaved }: { patientId: string; plan: 
     supportNetwork: plan?.supportNetwork ?? "",
   });
   const [saving, setSaving] = useState(false);
+  const [history, setHistory] = useState<any[]>([]);
+  const [historyLoading, setHistoryLoading] = useState(true);
+  const [viewSnapshot, setViewSnapshot] = useState<any | null>(null);
+
+  useEffect(() => {
+    setHistoryLoading(true);
+    api(`/patients/${patientId}/care-plan/history`)
+      .then((h: any) => setHistory(h))
+      .finally(() => setHistoryLoading(false));
+  }, [patientId]);
 
   const doSave = async () => {
     setSaving(true);
     await api(`/patients/${patientId}/care-plan`, { method: "PUT", body: JSON.stringify(form) });
     setSaving(false);
     onSaved();
+    api(`/patients/${patientId}/care-plan/history`).then((h: any) => setHistory(h));
   };
 
   const { status: autoStatus } = useAutoSave(doSave, Object.values(form));
 
-  const sections: { key: keyof typeof form; label: string; color: string; placeholder: string }[] = [
-    { key: "clinicalGoals",  label: "Mind — clinical goals",        color: "hsl(var(--mind))",      placeholder: "Target symptoms, therapy frequency, medication plan…" },
-    { key: "movementPlan",   label: "Body — movement plan",         color: "hsl(var(--body))",      placeholder: "Daily movement, fitness, sleep practices…" },
-    { key: "nutritionGoals", label: "Nutrition — goals",            color: "hsl(var(--nutrition))", placeholder: "Eating patterns honoring the patient's food culture…" },
-    { key: "spiritGrounding",label: "Spirit — grounding practices", color: "hsl(var(--spirit))",    placeholder: "Faith practices, meditation, meaning…" },
-    { key: "supportNetwork", label: "Community — support network",  color: "hsl(var(--community))", placeholder: "Family, peers, community connection…" },
-  ];
-
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-center justify-between">
-          <CardTitle>Care Plan</CardTitle>
-          <AutoSaveIndicator status={autoStatus} />
-        </div>
-        <p className="text-sm text-muted-foreground">Each save creates a versioned history entry.</p>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {sections.map((s) => (
-          <div key={s.key}>
-            <Label className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full" style={{ backgroundColor: s.color }} /> {s.label}
-            </Label>
-            <Textarea
-              rows={3}
-              value={form[s.key]}
-              placeholder={s.placeholder}
-              onChange={(e) => setForm((f) => ({ ...f, [s.key]: e.target.value }))}
-            />
-          </div>
-        ))}
-        <div className="flex items-center justify-between pt-2">
-          <p className="text-xs text-muted-foreground">
-            {plan?.updatedAt ? `Last updated ${fmtRelative(plan.updatedAt)}` : "Not yet started"}
-          </p>
-          <Button onClick={doSave} disabled={saving} className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90">
-            {saving ? <><Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> Saving…</> : <><Save className="h-4 w-4 mr-1.5" /> Save Care Plan</>}
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
+    <>
+      <div className="grid lg:grid-cols-[1fr_320px] gap-6">
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle>Care Plan</CardTitle>
+              <AutoSaveIndicator status={autoStatus} />
+            </div>
+            <p className="text-sm text-muted-foreground">Each save creates a versioned history entry.</p>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {CARE_PLAN_SECTIONS.map((s) => (
+              <div key={s.key}>
+                <Label className="flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full" style={{ backgroundColor: s.color }} /> {s.label}
+                </Label>
+                <Textarea
+                  rows={3}
+                  value={(form as any)[s.key]}
+                  placeholder={s.placeholder}
+                  onChange={(e) => setForm((f) => ({ ...f, [s.key]: e.target.value }))}
+                />
+              </div>
+            ))}
+            <div className="flex items-center justify-between pt-2">
+              <p className="text-xs text-muted-foreground">
+                {plan?.updatedAt ? `Last updated ${fmtRelative(plan.updatedAt)}` : "Not yet started"}
+              </p>
+              <Button onClick={doSave} disabled={saving} className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90">
+                {saving ? <><Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> Saving…</> : <><Save className="h-4 w-4 mr-1.5" /> Save Care Plan</>}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="h-fit">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm flex items-center gap-2">
+              <History className="h-4 w-4 text-[hsl(var(--teal))]" /> Version history
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {historyLoading ? (
+              <div className="flex items-center gap-2 text-sm text-muted-foreground py-4">
+                <Loader2 className="h-4 w-4 animate-spin" /> Loading…
+              </div>
+            ) : history.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No versions yet. Save the plan to create one.</p>
+            ) : (
+              <div className="space-y-2">
+                {history.map((h, idx) => (
+                  <div key={h.id} className="rounded-md border p-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium text-navy truncate">{h.changedByName ?? "Unknown"}</p>
+                        <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
+                          <Clock className="h-3 w-3" />
+                          {fmtRelative(h.changedAt)}
+                        </p>
+                        {idx === 0 && <Badge variant="secondary" className="text-[10px] mt-1">Latest</Badge>}
+                      </div>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="shrink-0 h-7 px-2 text-xs"
+                        onClick={() => setViewSnapshot(h.snapshot)}
+                      >
+                        <Eye className="h-3.5 w-3.5 mr-1" /> View
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      <Dialog open={!!viewSnapshot} onOpenChange={(o) => { if (!o) setViewSnapshot(null); }}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-navy">
+              <History className="h-4 w-4" /> Care Plan — Read-only snapshot
+            </DialogTitle>
+          </DialogHeader>
+          {viewSnapshot && (
+            <div className="space-y-4 pt-2">
+              {CARE_PLAN_SECTIONS.map((s) => (
+                <div key={s.key}>
+                  <p className="text-xs font-semibold flex items-center gap-1.5 mb-1" style={{ color: s.color }}>
+                    <span className="h-2 w-2 rounded-full inline-block" style={{ backgroundColor: s.color }} />
+                    {s.label}
+                  </p>
+                  <div className="rounded-md bg-muted/50 border px-3 py-2 text-sm text-navy whitespace-pre-wrap min-h-[2.5rem]">
+                    {(viewSnapshot as any)[s.key] || <span className="text-muted-foreground italic">Empty</span>}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
 
@@ -353,7 +436,7 @@ function HistoryPanel({ checkins, planId, patientId }: { checkins: any[]; planId
                   return (
                     <div key={d.key} className="text-center">
                       <div className="text-[10px] uppercase text-muted-foreground">{d.label}</div>
-                      <div className="text-base font-bold tabular-nums" style={{ color: d.color }}>{v}</div>
+                      <div className="text-base font-bold tabular-nums" style={{ color: d.hex }}>{v}</div>
                     </div>
                   );
                 })}
@@ -384,8 +467,8 @@ function HistoryPanel({ checkins, planId, patientId }: { checkins: any[]; planId
 
 function domainColor(d: string) {
   const m: Record<string, string> = {
-    Mind: "hsl(250 60% 55%)", Body: "hsl(175 100% 35%)", Nutrition: "hsl(95 55% 45%)",
-    Spirit: "hsl(280 50% 55%)", Community: "hsl(6 88% 65%)",
+    Mind: "#7F77DD", Body: "#00B4A0", Nutrition: "#639922",
+    Spirit: "#BA7517", Community: "#378ADD",
   };
-  return m[d] ?? "hsl(175 100% 35%)";
+  return m[d] ?? "#00B4A0";
 }

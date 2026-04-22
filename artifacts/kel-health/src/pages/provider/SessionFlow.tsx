@@ -7,11 +7,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Slider } from "@/components/ui/slider";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { WellnessRadar } from "@/components/WellnessRadar";
 import { AutoSaveIndicator } from "@/components/AutoSaveIndicator";
 import { useAutoSave } from "@/lib/useAutoSave";
-import { ArrowLeft, Check, Loader2 } from "lucide-react";
-import { DOMAINS, fmtRelative } from "@/lib/domain";
+import { ArrowLeft, Check, Loader2, AlertTriangle, Lock, Printer, Calendar } from "lucide-react";
+import { DOMAINS, fmtRelative, fmtDate } from "@/lib/domain";
 
 const STEPS = [
   { id: "step1", label: "Wellness Check-In",      required: true,  hint: "Rate all 5 Kel domains with the patient." },
@@ -20,6 +22,17 @@ const STEPS = [
   { id: "step4", label: "Care Plan Update",        required: true,  hint: "Update the 5-domain Care Plan as needed." },
   { id: "step5", label: "Wellness Rx (optional)",  required: false, hint: "Issue a Wellness Rx if a non-clinical service is needed." },
 ];
+
+const SCORE_THRESHOLD = 60;
+
+interface SessionResult {
+  patientName: string;
+  sessionDate: string;
+  scores: Record<string, number>;
+  rxIssued: boolean;
+  carePlanUpdated: boolean;
+  nextAppointment: string | null;
+}
 
 export default function SessionFlow() {
   const { id } = useParams<{ id: string }>();
@@ -32,6 +45,7 @@ export default function SessionFlow() {
   const [savingCheckin, setSavingCheckin] = useState(false);
   const [saving, setSaving] = useState(false);
   const [checkinId, setCheckinId] = useState<string | null>(null);
+  const [sessionResult, setSessionResult] = useState<SessionResult | null>(null);
 
   useEffect(() => {
     api(`/patients/${id}`).then((d: any) => {
@@ -43,10 +57,7 @@ export default function SessionFlow() {
     });
   }, [id]);
 
-  const { status: noteAutoStatus } = useAutoSave(
-    async () => {},
-    [notes],
-  );
+  const { status: noteAutoStatus } = useAutoSave(async () => {}, [notes]);
 
   if (!pdata) return <div className="p-8 flex items-center gap-2 text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin" /> Loading…</div>;
 
@@ -75,7 +86,15 @@ export default function SessionFlow() {
         method: "POST",
         body: JSON.stringify({ patientId: id, stepsCompleted: steps, clinicalNotes: notes, checkinId }),
       });
-      navigate(`/patients/${id}`);
+      const nextAppt = pdata.appointments?.find((a: any) => new Date(a.scheduledFor) > new Date());
+      setSessionResult({
+        patientName: pdata.patient.name,
+        sessionDate: new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
+        scores,
+        rxIssued: !!steps.step5,
+        carePlanUpdated: !!steps.step4,
+        nextAppointment: nextAppt ? fmtDate(nextAppt.scheduledFor) : null,
+      });
     } catch (err: any) {
       alert(err.message);
     } finally {
@@ -83,124 +102,252 @@ export default function SessionFlow() {
     }
   };
 
+  const step4Locked = notes.trim().length < 20;
   const requiredDone = STEPS.filter((s) => s.required).every((s) => steps[s.id]);
 
+  if (sessionResult) {
+    return <SessionSummary result={sessionResult} patientId={id!} />;
+  }
+
   return (
-    <div className="p-6 lg:p-8 space-y-6 max-w-4xl">
-      <Link href={`/patients/${id}`} className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="h-4 w-4" /> Back to {pdata.patient.name}
-      </Link>
-      <div>
-        <h1 className="text-3xl font-bold text-navy">Visit with {pdata.patient.name}</h1>
-        <p className="text-muted-foreground mt-1">Five-step holistic visit. Steps 1, 3, and 4 are required.</p>
-      </div>
+    <TooltipProvider>
+      <div className="p-6 lg:p-8 space-y-6 max-w-4xl">
+        <Link href={`/patients/${id}`} className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
+          <ArrowLeft className="h-4 w-4" /> Back to {pdata.patient.name}
+        </Link>
+        <div>
+          <h1 className="text-3xl font-bold text-navy">Visit with {pdata.patient.name}</h1>
+          <p className="text-muted-foreground mt-1">Five-step holistic visit. Steps 1, 3, and 4 are required.</p>
+        </div>
 
-      <div className="space-y-3">
-        {STEPS.map((s, i) => (
-          <Card key={s.id} className={steps[s.id] ? "border-[hsl(var(--teal))]/50" : ""}>
-            <CardHeader className="pb-3">
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-3">
-                  <div className={`h-7 w-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${steps[s.id] ? "bg-[hsl(var(--teal))] text-white" : "bg-muted text-muted-foreground"}`}>
-                    {steps[s.id] ? <Check className="h-4 w-4" /> : i + 1}
+        <div className="space-y-3">
+          {STEPS.map((s, i) => {
+            const isLockedStep4 = s.id === "step4" && step4Locked;
+            return (
+              <Card key={s.id} className={steps[s.id] ? "border-[hsl(var(--teal))]/50" : isLockedStep4 ? "opacity-60" : ""}>
+                <CardHeader className="pb-3">
+                  <div className="flex items-start justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className={`h-7 w-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${steps[s.id] ? "bg-[hsl(var(--teal))] text-white" : isLockedStep4 ? "bg-muted text-muted-foreground" : "bg-muted text-muted-foreground"}`}>
+                        {steps[s.id] ? <Check className="h-4 w-4" /> : isLockedStep4 ? <Lock className="h-3.5 w-3.5" /> : i + 1}
+                      </div>
+                      <div>
+                        <CardTitle className="text-base flex items-center gap-2">
+                          {s.label}
+                          {s.required && <span className="text-[10px] uppercase tracking-wider text-destructive font-semibold">required</span>}
+                          {isLockedStep4 && (
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <span className="text-[10px] uppercase tracking-wider text-amber-600 font-semibold cursor-help flex items-center gap-1">
+                                  <Lock className="h-3 w-3" /> locked
+                                </span>
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                Clinical notes must have at least 20 characters before updating the Care Plan.
+                              </TooltipContent>
+                            </Tooltip>
+                          )}
+                        </CardTitle>
+                        <p className="text-xs text-muted-foreground mt-0.5">{s.hint}</p>
+                      </div>
+                    </div>
                   </div>
-                  <div>
-                    <CardTitle className="text-base flex items-center gap-2">
-                      {s.label}
-                      {s.required && <span className="text-[10px] uppercase tracking-wider text-destructive font-semibold">required</span>}
-                    </CardTitle>
-                    <p className="text-xs text-muted-foreground mt-0.5">{s.hint}</p>
-                  </div>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent>
-              {s.id === "step1" && (
-                <div className="space-y-4">
-                  <div className="grid lg:grid-cols-2 gap-6">
+                </CardHeader>
+                <CardContent>
+                  {s.id === "step1" && (
                     <div className="space-y-4">
-                      {DOMAINS.map((d) => (
-                        <div key={d.key}>
-                          <div className="flex items-center justify-between text-sm mb-1.5">
-                            <span className="font-medium" style={{ color: d.color }}>{d.label}</span>
-                            <span className="font-bold tabular-nums text-base" style={{ color: d.color }}>{(scores as any)[d.key]}</span>
-                          </div>
-                          <Slider
-                            value={[(scores as any)[d.key]]}
-                            onValueChange={([v]) => setScores((sc) => ({ ...sc, [d.key]: v }))}
-                            max={100}
-                            step={1}
-                          />
-                          <p className="text-xs text-muted-foreground mt-1">{d.description}</p>
+                      <div className="grid lg:grid-cols-2 gap-6">
+                        <div className="space-y-5">
+                          {DOMAINS.map((d) => {
+                            const score = (scores as any)[d.key];
+                            const belowThreshold = score < SCORE_THRESHOLD;
+                            return (
+                              <div key={d.key}>
+                                <div className="flex items-center justify-between text-sm mb-2">
+                                  <span className="font-semibold" style={{ color: d.hex }}>{d.label}</span>
+                                  <span className="font-bold tabular-nums text-base" style={{ color: d.hex }}>{score}</span>
+                                </div>
+                                <Slider
+                                  color={d.hex}
+                                  value={[score]}
+                                  onValueChange={([v]) => setScores((sc) => ({ ...sc, [d.key]: v }))}
+                                  max={100}
+                                  step={1}
+                                />
+                                <p className="text-xs text-muted-foreground mt-1">{d.description}</p>
+                                {belowThreshold && (
+                                  <div className="mt-2 flex items-start gap-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2">
+                                    <AlertTriangle className="h-4 w-4 text-amber-600 mt-0.5 shrink-0" />
+                                    <div className="flex-1 min-w-0">
+                                      <p className="text-xs text-amber-800 font-medium">
+                                        This domain score is below the threshold. Consider issuing a Wellness Rx for {d.label}.
+                                      </p>
+                                      <Link href={`/rx/${id}?domain=${encodeURIComponent(d.label)}`}>
+                                        <button className="mt-1 text-xs text-amber-700 underline underline-offset-2 hover:text-amber-900">
+                                          Issue Wellness Rx for {d.label} →
+                                        </button>
+                                      </Link>
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
                         </div>
-                      ))}
+                        <div>
+                          <p className="text-xs text-muted-foreground uppercase tracking-wider font-semibold mb-2">Live radar preview</p>
+                          <WellnessRadar current={scores} previous={prevScores} />
+                        </div>
+                      </div>
+                      <div className="text-xs text-muted-foreground">
+                        Last check-in: {pdata.checkins?.[0] ? fmtRelative(pdata.checkins[0].visitDate) : "never"}
+                      </div>
+                      <Button onClick={saveCheckin} disabled={savingCheckin} className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90">
+                        {savingCheckin ? <><Loader2 className="h-4 w-4 animate-spin mr-1.5" /> Saving…</> : "Save check-in"}
+                      </Button>
                     </div>
-                    <div>
-                      <p className="text-xs text-muted-foreground uppercase tracking-wider font-semibold mb-2">Live radar preview</p>
-                      <WellnessRadar current={scores} previous={prevScores} />
+                  )}
+                  {s.id === "step2" && (
+                    <div className="space-y-2">
+                      <p className="text-sm">Open <Link href={`/patients/${id}`} className="text-[hsl(var(--teal))] underline">Cultural Lens</Link> to review with the patient, then mark complete.</p>
+                      <div className="flex items-center gap-2">
+                        <Checkbox id="s2" checked={!!steps.step2} onCheckedChange={(v) => setSteps((s) => ({ ...s, step2: !!v }))} />
+                        <Label htmlFor="s2" className="cursor-pointer">Cultural context reviewed</Label>
+                      </div>
                     </div>
-                  </div>
-                  <div className="text-xs text-muted-foreground">
-                    Last check-in: {pdata.checkins?.[0] ? fmtRelative(pdata.checkins[0].visitDate) : "never"}
-                  </div>
-                  <Button onClick={saveCheckin} disabled={savingCheckin} className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90">
-                    {savingCheckin ? <><Loader2 className="h-4 w-4 animate-spin mr-1.5" /> Saving…</> : "Save check-in"}
-                  </Button>
-                </div>
-              )}
-              {s.id === "step2" && (
-                <div className="space-y-2">
-                  <p className="text-sm">Open <Link href={`/patients/${id}`} className="text-[hsl(var(--teal))] underline">Cultural Lens</Link> to review with the patient, then mark complete.</p>
-                  <div className="flex items-center gap-2">
-                    <Checkbox id="s2" checked={!!steps.step2} onCheckedChange={(v) => setSteps((s) => ({ ...s, step2: !!v }))} />
-                    <Label htmlFor="s2" className="cursor-pointer">Cultural context reviewed</Label>
-                  </div>
-                </div>
-              )}
-              {s.id === "step3" && (
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <Label>Clinical notes</Label>
-                    <AutoSaveIndicator status={noteAutoStatus} />
-                  </div>
-                  <Textarea rows={5} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Subjective, assessment, plan…" />
-                  <div className="flex items-center gap-2 pt-1">
-                    <Checkbox id="s3" checked={!!steps.step3} onCheckedChange={(v) => setSteps((s) => ({ ...s, step3: !!v }))} />
-                    <Label htmlFor="s3" className="cursor-pointer">Clinical discussion complete</Label>
-                  </div>
-                </div>
-              )}
-              {s.id === "step4" && (
-                <div className="space-y-2">
-                  <p className="text-sm">Update the <Link href={`/patients/${id}`} className="text-[hsl(var(--teal))] underline">Care Plan</Link> if needed, then mark complete.</p>
-                  <div className="flex items-center gap-2">
-                    <Checkbox id="s4" checked={!!steps.step4} onCheckedChange={(v) => setSteps((s) => ({ ...s, step4: !!v }))} />
-                    <Label htmlFor="s4" className="cursor-pointer">Care Plan reviewed/updated</Label>
-                  </div>
-                </div>
-              )}
-              {s.id === "step5" && (
-                <div className="space-y-2">
-                  <p className="text-sm">If a non-clinical service is indicated, <Link href={`/rx/${id}`} className="text-[hsl(var(--teal))] underline">issue a Wellness Rx</Link>.</p>
-                  <div className="flex items-center gap-2">
-                    <Checkbox id="s5" checked={!!steps.step5} onCheckedChange={(v) => setSteps((s) => ({ ...s, step5: !!v }))} />
-                    <Label htmlFor="s5" className="cursor-pointer">Considered Wellness Rx</Label>
-                  </div>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+                  )}
+                  {s.id === "step3" && (
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <Label>Clinical notes <span className="text-xs text-muted-foreground">({notes.trim().length} chars{notes.trim().length < 20 ? ` — need ${20 - notes.trim().length} more to unlock Step 4` : ""})</span></Label>
+                        <AutoSaveIndicator status={noteAutoStatus} />
+                      </div>
+                      <Textarea rows={5} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Subjective, assessment, plan…" />
+                      <div className="flex items-center gap-2 pt-1">
+                        <Checkbox id="s3" checked={!!steps.step3} onCheckedChange={(v) => setSteps((s) => ({ ...s, step3: !!v }))} />
+                        <Label htmlFor="s3" className="cursor-pointer">Clinical discussion complete</Label>
+                      </div>
+                    </div>
+                  )}
+                  {s.id === "step4" && (
+                    <div className="space-y-2">
+                      {isLockedStep4 ? (
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <p className="text-sm text-muted-foreground cursor-not-allowed inline-flex items-center gap-1.5">
+                              <Lock className="h-3.5 w-3.5" /> Complete clinical notes (Step 3) with at least 20 characters first.
+                            </p>
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            Clinical notes must have at least 20 characters before updating the Care Plan.
+                          </TooltipContent>
+                        </Tooltip>
+                      ) : (
+                        <>
+                          <p className="text-sm">Update the <Link href={`/patients/${id}`} className="text-[hsl(var(--teal))] underline">Care Plan</Link> if needed, then mark complete.</p>
+                          <div className="flex items-center gap-2">
+                            <Checkbox id="s4" checked={!!steps.step4} onCheckedChange={(v) => setSteps((s) => ({ ...s, step4: !!v }))} />
+                            <Label htmlFor="s4" className="cursor-pointer">Care Plan reviewed/updated</Label>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  )}
+                  {s.id === "step5" && (
+                    <div className="space-y-2">
+                      <p className="text-sm">If a non-clinical service is indicated, <Link href={`/rx/${id}`} className="text-[hsl(var(--teal))] underline">issue a Wellness Rx</Link>.</p>
+                      <div className="flex items-center gap-2">
+                        <Checkbox id="s5" checked={!!steps.step5} onCheckedChange={(v) => setSteps((s) => ({ ...s, step5: !!v }))} />
+                        <Label htmlFor="s5" className="cursor-pointer">Considered / issued Wellness Rx</Label>
+                      </div>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
 
-      <div className="flex items-center justify-between pt-4 border-t">
-        <p className="text-sm text-muted-foreground">
-          {requiredDone ? "All required steps complete." : "Complete required steps (1, 3, 4) to finish."}
-        </p>
-        <Button onClick={completeSession} disabled={!requiredDone || saving} className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90">
-          {saving ? <><Loader2 className="h-4 w-4 animate-spin mr-1.5" /> Finishing…</> : "Complete visit"}
-        </Button>
+        <div className="flex items-center justify-between pt-4 border-t">
+          <p className="text-sm text-muted-foreground">
+            {requiredDone ? "All required steps complete." : "Complete required steps (1, 3, 4) to finish."}
+          </p>
+          <Button onClick={completeSession} disabled={!requiredDone || saving} className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90">
+            {saving ? <><Loader2 className="h-4 w-4 animate-spin mr-1.5" /> Finishing…</> : "Submit Session"}
+          </Button>
+        </div>
       </div>
+    </TooltipProvider>
+  );
+}
+
+function SessionSummary({ result, patientId }: { result: SessionResult; patientId: string }) {
+  const [, navigate] = useLocation();
+  return (
+    <div className="p-6 lg:p-8 max-w-2xl space-y-6">
+      <div className="rounded-xl border bg-card shadow-sm overflow-hidden">
+        <div className="bg-navy px-6 py-5 text-white">
+          <div className="flex items-center gap-2 mb-1">
+            <Check className="h-5 w-5 text-[hsl(var(--teal))]" />
+            <h2 className="text-lg font-bold">Session Complete</h2>
+          </div>
+          <p className="text-sm text-white/70">Visit with {result.patientName} · {result.sessionDate}</p>
+        </div>
+        <div className="p-6 space-y-5">
+          <div>
+            <p className="text-xs text-muted-foreground uppercase tracking-wider font-semibold mb-3">Domain Scores</p>
+            <div className="flex flex-wrap gap-2">
+              {DOMAINS.map((d) => {
+                const score = (result.scores as any)[d.key];
+                return (
+                  <div key={d.key} className="flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold text-white" style={{ backgroundColor: d.hex }}>
+                    {d.label} <span className="opacity-90">{score}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <SummaryRow label="Wellness Rx issued" value={result.rxIssued ? "Yes" : "No"} positive={result.rxIssued} />
+            <SummaryRow label="Care Plan updated" value={result.carePlanUpdated ? "Yes" : "No"} positive={result.carePlanUpdated} />
+          </div>
+
+          <div className="flex items-center gap-2 rounded-lg border px-4 py-3">
+            <Calendar className="h-4 w-4 text-[hsl(var(--teal))] shrink-0" />
+            <div>
+              <p className="text-xs text-muted-foreground">Next appointment</p>
+              <p className="text-sm font-medium text-navy">{result.nextAppointment ?? "None scheduled"}</p>
+            </div>
+          </div>
+        </div>
+        <div className="px-6 pb-6 flex gap-3">
+          <Button
+            variant="outline"
+            onClick={() => window.print()}
+            className="flex items-center gap-2"
+          >
+            <Printer className="h-4 w-4" /> Print Summary
+          </Button>
+          <Button
+            className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90"
+            onClick={() => navigate(`/patients/${patientId}`)}
+          >
+            Back to patient record
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SummaryRow({ label, value, positive }: { label: string; value: string; positive: boolean }) {
+  return (
+    <div className="rounded-lg border px-4 py-3">
+      <p className="text-xs text-muted-foreground mb-1">{label}</p>
+      <Badge className={positive ? "bg-[hsl(var(--teal))] text-white" : "bg-muted text-muted-foreground"}>
+        {value}
+      </Badge>
     </div>
   );
 }

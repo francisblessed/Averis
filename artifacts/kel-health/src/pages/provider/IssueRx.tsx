@@ -1,34 +1,54 @@
 import { useEffect, useState } from "react";
 import { useParams, useLocation, Link } from "wouter";
-import { api } from "@/lib/api";
+import { api, apiUrl, tokenStorage } from "@/lib/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowLeft, FileText, Loader2 } from "lucide-react";
+import { ArrowLeft, FileText, Loader2, Download } from "lucide-react";
 import { DOMAIN_SERVICES } from "@/lib/domain";
+
+function useSearch() {
+  if (typeof window === "undefined") return new URLSearchParams();
+  return new URLSearchParams(window.location.search);
+}
 
 export default function IssueRx() {
   const { id } = useParams<{ id: string }>();
   const [, navigate] = useLocation();
+  const search = useSearch();
+  const prefilledDomain = search.get("domain") ?? "Body";
+
   const [pdata, setPdata] = useState<any | null>(null);
-  const [domain, setDomain] = useState("Body");
+  const [domain, setDomain] = useState(
+    Object.keys(DOMAIN_SERVICES).includes(prefilledDomain) ? prefilledDomain : "Body"
+  );
   const [serviceType, setServiceType] = useState("");
   const [rationale, setRationale] = useState("");
   const [instructions, setInstructions] = useState("");
   const [validDays, setValidDays] = useState(30);
   const [saving, setSaving] = useState(false);
+
   useEffect(() => { api(`/patients/${id}`).then(setPdata); }, [id]);
 
   const submit = async () => {
     setSaving(true);
     try {
-      await api("/wellness-rx", {
+      const rx: any = await api("/wellness-rx", {
         method: "POST",
         body: JSON.stringify({ patientId: id, domain, serviceType, rationale, instructions, validDays }),
       });
+      const tok = tokenStorage.get();
+      const res = await fetch(apiUrl(`/wellness-rx/${rx.id}/pdf`), { headers: { authorization: `Bearer ${tok}` } });
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `wellness-rx-${rx.id.slice(0, 8)}.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
       navigate(`/patients/${id}`);
     } catch (err: any) {
       alert(err.message);
@@ -88,9 +108,13 @@ export default function IssueRx() {
           <Button
             onClick={submit}
             disabled={saving || !serviceType || !rationale}
-            className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90"
+            className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90 flex items-center gap-2"
           >
-            {saving ? <><Loader2 className="h-4 w-4 animate-spin mr-1.5" /> Issuing…</> : "Issue Wellness Rx"}
+            {saving ? (
+              <><Loader2 className="h-4 w-4 animate-spin" /> Issuing…</>
+            ) : (
+              <><Download className="h-4 w-4" /> Issue &amp; Download Rx</>
+            )}
           </Button>
         </CardContent>
       </Card>

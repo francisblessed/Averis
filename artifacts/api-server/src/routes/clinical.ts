@@ -128,57 +128,49 @@ router.get("/wellness-rx/:id/pdf", requireAuth, async (req, res) => {
   res.setHeader("Content-Type", "application/pdf");
   res.setHeader("Content-Disposition", `attachment; filename="wellness-rx-${rx.id.slice(0, 8)}.pdf"`);
 
-  const doc = new PDFDocument({ size: "LETTER", margin: 60 });
+  const doc = new PDFDocument({ size: "LETTER", margin: 0 });
   doc.pipe(res);
 
-  // Header
-  doc.fillColor("#0A1628").fontSize(22).text("Kel Holistic Care Platform", { align: "left" });
-  doc.fillColor("#00B4A0").fontSize(11).text("WELLNESS PRESCRIPTION", { align: "left" });
-  doc.moveDown(1.2);
-  doc.strokeColor("#00B4A0").lineWidth(2).moveTo(60, doc.y).lineTo(540, doc.y).stroke();
-  doc.moveDown(1);
+  // Navy header bar
+  doc.rect(0, 0, 612, 90).fill("#0A1628");
+  doc.fillColor("#FFFFFF").fontSize(22).font("Helvetica-Bold").text("Kel Health & Wellness", 48, 22);
+  doc.fillColor("#00B4A0").fontSize(11).font("Helvetica").text("WELLNESS PRESCRIPTION", 48, 52);
+  // Teal accent bar
+  doc.rect(0, 90, 612, 4).fill("#00B4A0");
+  doc.moveDown(0.5);
 
-  doc.fillColor("#0A1628").fontSize(10);
-  doc.text(`Issued: ${issued.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}`);
-  doc.text(`Valid for: ${rx.validDays} days (expires ${expires.toLocaleDateString("en-US")})`);
-  doc.text(`Rx ID: ${rx.id}`);
+  doc.fillColor("#0A1628").fontSize(10).font("Helvetica").y;
+  const bodyTop = 114;
+  doc.y = bodyTop;
+  doc.x = 48;
+  doc.text(`Issue date: ${issued.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}`, 48);
+  doc.text(`Valid for: ${rx.validDays} days  ·  Expires: ${expires.toLocaleDateString("en-US")}`, 48);
+  doc.text(`Rx ID: ${rx.id}`, 48);
   doc.moveDown();
 
-  doc.fontSize(12).fillColor("#0A1628").text("PATIENT", { continued: false });
-  doc.fontSize(11).text(patUser?.name ?? "Unknown");
-  doc.moveDown();
+  const L = 48;
+  const W = 516;
 
-  doc.fontSize(12).text("PROVIDER");
-  doc.fontSize(11).text(`${prov?.name ?? "Unknown"}${prov?.credentials ? `, ${prov.credentials}` : ""}`);
-  doc.moveDown();
+  const section = (label: string, value: string) => {
+    doc.fontSize(9).font("Helvetica-Bold").fillColor("#8DA0B0").text(label, L, doc.y, { width: W });
+    doc.fontSize(11).font("Helvetica").fillColor("#0A1628").text(value, L, doc.y, { width: W });
+    doc.moveDown(0.8);
+  };
 
-  doc.fontSize(12).text("DOMAIN");
-  doc.fontSize(11).text(rx.domain);
-  doc.moveDown();
-
-  doc.fontSize(12).text("RECOMMENDED SERVICE");
-  doc.fontSize(11).text(rx.serviceType);
-  doc.moveDown();
-
-  doc.fontSize(12).text("CLINICAL RATIONALE");
-  doc.fontSize(11).text(rx.rationale, { width: 480 });
-  doc.moveDown();
-
-  if (rx.instructions) {
-    doc.fontSize(12).text("INSTRUCTIONS FOR PATIENT");
-    doc.fontSize(11).text(rx.instructions, { width: 480 });
-    doc.moveDown();
-  }
+  section("PATIENT", patUser?.name ?? "Unknown");
+  section("PROVIDER", `${prov?.name ?? "Unknown"}${prov?.credentials ? `, ${prov.credentials}` : ""}`);
+  section("DOMAIN", rx.domain);
+  section("RECOMMENDED SERVICE", rx.serviceType);
+  section("CLINICAL RATIONALE", rx.rationale);
+  if (rx.instructions) section("INSTRUCTIONS FOR PATIENT", rx.instructions);
 
   doc.moveDown(2);
-  doc.strokeColor("#8DA0B0").lineWidth(0.5).moveTo(60, doc.y).lineTo(280, doc.y).stroke();
-  doc.fontSize(9).fillColor("#8DA0B0").text("Provider signature", 60, doc.y + 4);
+  doc.strokeColor("#8DA0B0").lineWidth(0.5).moveTo(L, doc.y).lineTo(280, doc.y).stroke();
+  doc.fontSize(9).font("Helvetica").fillColor("#8DA0B0").text("Provider signature", L, doc.y + 5);
 
   doc.fontSize(8).fillColor("#8DA0B0").text(
     "This Wellness Prescription is part of the patient's clinical Care Plan. Please present this document to the receiving wellness partner.",
-    60,
-    720,
-    { width: 480, align: "center" },
+    L, 710, { width: W, align: "center" },
   );
   doc.end();
 });
