@@ -1,27 +1,22 @@
-# Workspace
+# Kel Health & Wellness — Two-Portal Web App
 
-## Overview
+A culturally-affirming psychiatry & wellness practice web app with two distinct portal experiences (Provider + Patient), built around the 5-domain Kel Holistic Care Preset (Mind, Body, Nutrition, Spirit, Community).
 
-pnpm workspace monorepo using TypeScript. Each package manages its own dependencies.
+## Architecture
+- **Single artifact** at `artifacts/kel-health` — React + Vite + TypeScript + Tailwind + shadcn/ui.
+- **No backend** — state persists in `localStorage` under key `kel_health_store_v2` (see `src/lib/store.ts`).
+- **Routing**: wouter, base from `import.meta.env.BASE_URL`. Welcome at `/`, provider at `/provider/*`, patient at `/patient/*`.
+- **Charts**: recharts (RadarChart, RadialBarChart). **Animations**: framer-motion. **Icons**: lucide-react.
 
-## Stack
+## Theme
+- Colors set in `src/index.css`: warm earthy palette — terracotta primary, sage, amber, ivory, charcoal.
+- Type: Playfair Display (serif headings) + DM Sans (body). No emojis anywhere.
+- Domain accents: Mind=indigo, Body=emerald, Nutrition=amber, Spirit=terracotta, Community=rose.
 
-- **Monorepo tool**: pnpm workspaces
-- **Node.js version**: 24
-- **Package manager**: pnpm
-- **TypeScript version**: 5.9
-- **API framework**: Express 5
-- **Database**: PostgreSQL + Drizzle ORM
-- **Validation**: Zod (`zod/v4`), `drizzle-zod`
-- **API codegen**: Orval (from OpenAPI spec)
-- **Build**: esbuild (CJS bundle)
+## Pages
+**Provider** (`/provider`): Dashboard, Patients list, Patient detail, Session flow stepper, Wellness Rx form, Cultural Lens reference, Onboarding checklist.
+**Patient** (`/patient`): Dashboard, Wellness Map, Care Plan, My Wellness Rx, Journey timeline, About, Book a visit.
 
-## Key Commands
-
-- `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- `pnpm --filter @workspace/api-server run dev` — run API server locally
-
-See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.
+## Editing
+- All shared logic in `src/lib/{store.ts,useStore.ts,domain.ts}`. The `store` object exposes `setRole`, `updatePatient`, `addWellnessRx`, `addSession`, `addBooking`, `toggleOnboarding`, `reset`.
+- Reactive `useStore()` hook listens for the `kel-store-update` event.
