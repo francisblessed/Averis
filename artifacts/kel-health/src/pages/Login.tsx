@@ -5,113 +5,142 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAuth } from "@/lib/auth";
-import { ArrowRight, Loader2 } from "lucide-react";
+import { ArrowRight, Loader2, ShieldCheck, Users, Stethoscope } from "lucide-react";
+
+const DEMO_ACCOUNTS = [
+  { label: "Login as Admin",    email: "admin@kel.health",       icon: ShieldCheck, color: "#00B4A0" },
+  { label: "Login as Provider", email: "ferdinand@kel.health",   icon: Stethoscope, color: "#7F77DD" },
+  { label: "Login as Patient",  email: "maya@example.com",        icon: Users,        color: "#378ADD" },
+];
 
 export default function Login() {
   const { login } = useAuth();
-  const [email, setEmail] = useState("");
+  const [email, setEmail]       = useState("");
   const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading]   = useState(false);
+  const [demoLoading, setDemoLoading] = useState<string | null>(null);
+  const [error, setError]       = useState<string | null>(null);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setLoading(true);
-    try {
-      await login(email, password);
-    } catch (err: any) {
-      setError(err.message || "Login failed. Please check your credentials.");
-    } finally {
-      setLoading(false);
-    }
+    try { await login(email, password); }
+    catch (err: any) { setError(err.message || "Login failed. Please check your credentials."); }
+    finally { setLoading(false); }
   };
 
-  const quickLogin = (e: string) => {
-    setEmail(e);
-    setPassword("password");
+  const demoLogin = async (e: string) => {
+    setDemoLoading(e);
+    setError(null);
+    try { await login(e, "password"); }
+    catch (err: any) { setError(err.message || "Demo login failed."); }
+    finally { setDemoLoading(null); }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary via-primary to-[hsl(215_60%_8%)] flex items-center justify-center p-4">
-      <div className="w-full max-w-5xl grid lg:grid-cols-2 gap-10 items-center">
-        <div className="text-white space-y-6 px-4">
-          <div className="flex items-center gap-3">
-            <div className="h-12 w-12 rounded-xl bg-[hsl(var(--teal))] flex items-center justify-center">
-              <span className="text-white font-bold text-xl">K</span>
-            </div>
-            <div>
-              <div className="font-bold text-2xl tracking-tight">Kel Health</div>
-              <div className="text-xs text-white/60 uppercase tracking-widest">Holistic Care</div>
+    <div className="min-h-screen bg-navy flex flex-col items-center justify-center p-4" style={{ backgroundColor: "#0A1628" }}>
+      <div className="w-full max-w-md space-y-6">
+        <div className="text-center space-y-2">
+          <div className="flex justify-center mb-3">
+            <div className="h-12 w-12 rounded-xl bg-[#00B4A0] flex items-center justify-center shadow-lg">
+              <span className="text-white font-black text-xl">K</span>
             </div>
           </div>
-          <h1 className="text-4xl lg:text-5xl font-bold tracking-tight leading-tight">
-            Whole-person care,<br />
-            <span className="text-[hsl(var(--teal))]">culturally affirmed.</span>
+          <h1 className="text-xl font-black tracking-[0.2em] uppercase" style={{ color: "#00B4A0" }}>
+            Kel Health &amp; Wellness
           </h1>
-          <p className="text-lg text-white/80 max-w-md leading-relaxed">
-            The holistic care platform that meets every patient as a whole person — Mind, Body, Nutrition, Spirit, and Community.
+          <p className="text-sm font-medium" style={{ color: "#8DA0B0" }}>
+            Different Voices. One Standard of Care.
           </p>
-          <div className="flex gap-2 flex-wrap">
-            <span className="px-3 py-1 rounded-full bg-white/10 text-sm">5-Domain Care Plan</span>
-            <span className="px-3 py-1 rounded-full bg-white/10 text-sm">Cultural Lens</span>
-            <span className="px-3 py-1 rounded-full bg-white/10 text-sm">Wellness Rx</span>
-          </div>
         </div>
 
-        <Card className="border-0 shadow-2xl">
-          <CardContent className="p-8 space-y-5">
+        <Card className="border-0 shadow-2xl bg-white">
+          <CardContent className="p-7 space-y-5">
             <div>
-              <h2 className="text-2xl font-bold text-navy">Sign in</h2>
-              <p className="text-muted-foreground text-sm mt-1">Welcome back to Kel Health.</p>
+              <h2 className="text-xl font-bold text-navy">Sign in</h2>
+              <p className="text-muted-foreground text-sm mt-0.5">Welcome back to Kel Health.</p>
             </div>
-            <form onSubmit={submit} className="space-y-4">
+
+            <form onSubmit={submit} className="space-y-4" noValidate>
               <div className="space-y-1.5">
-                <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
+                <Label htmlFor="login-email">Email address</Label>
+                <Input
+                  id="login-email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                  aria-required="true"
+                />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="password">Password</Label>
-                <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
+                <Label htmlFor="login-password">Password</Label>
+                <Input
+                  id="login-password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  autoComplete="current-password"
+                  placeholder="••••••••"
+                  aria-required="true"
+                />
               </div>
-              {error && <div className="text-sm text-destructive bg-destructive/10 rounded-md px-3 py-2">{error}</div>}
+              {error && (
+                <div role="alert" className="text-sm text-destructive bg-destructive/10 rounded-md px-3 py-2">
+                  {error}
+                </div>
+              )}
               <Button
                 type="submit"
-                className="w-full bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90 text-white"
+                className="w-full bg-[#00B4A0] hover:bg-[#00B4A0]/90 text-white h-10"
                 disabled={loading}
               >
                 {loading
-                  ? <><Loader2 className="h-4 w-4 animate-spin mr-1.5" /> Signing in…</>
-                  : <>Sign in <ArrowRight className="h-4 w-4 ml-1.5" /></>}
+                  ? <><Loader2 className="h-4 w-4 animate-spin mr-1.5" aria-hidden="true" /> Signing in…</>
+                  : <>Sign in <ArrowRight className="h-4 w-4 ml-1.5" aria-hidden="true" /></>}
               </Button>
             </form>
 
-            <div className="pt-2 border-t">
-              <p className="text-xs uppercase tracking-wider text-muted-foreground font-semibold mb-2.5">
-                Demo accounts — password: <code className="font-mono text-foreground bg-muted px-1 py-0.5 rounded">password</code>
+            <div className="pt-2 border-t space-y-3">
+              <p className="text-xs uppercase tracking-wider text-muted-foreground font-semibold text-center">
+                Demo Login
               </p>
-              <div className="grid gap-1">
-                {[
-                  { label: "Admin", email: "admin@kel.health" },
-                  { label: "Provider", email: "ferdinand@kel.health" },
-                  { label: "Patient", email: "maya@example.com" },
-                ].map((a) => (
-                  <button
-                    key={a.email}
-                    type="button"
-                    onClick={() => quickLogin(a.email)}
-                    className="text-left px-3 py-2 rounded-md hover:bg-muted text-sm transition-colors"
-                  >
-                    <span className="font-semibold text-navy">{a.label}</span>
-                    <span className="text-muted-foreground ml-1.5">— {a.email}</span>
-                  </button>
-                ))}
+              <div className="grid gap-2">
+                {DEMO_ACCOUNTS.map((a) => {
+                  const Icon = a.icon;
+                  const isLoading = demoLoading === a.email;
+                  return (
+                    <button
+                      key={a.email}
+                      type="button"
+                      onClick={() => demoLogin(a.email)}
+                      disabled={!!demoLoading}
+                      className="flex items-center gap-3 px-4 py-2.5 rounded-lg border border-border hover:bg-muted/60 transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B4A0] disabled:opacity-60"
+                      aria-label={`${a.label} — ${a.email}`}
+                    >
+                      <div className="h-7 w-7 rounded-md flex items-center justify-center shrink-0" style={{ backgroundColor: `${a.color}20` }}>
+                        {isLoading
+                          ? <Loader2 className="h-3.5 w-3.5 animate-spin" style={{ color: a.color }} aria-hidden="true" />
+                          : <Icon className="h-3.5 w-3.5" style={{ color: a.color }} aria-hidden="true" />
+                        }
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-sm font-semibold text-navy">{a.label}</div>
+                        <div className="text-xs text-muted-foreground truncate">{a.email}</div>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
             <p className="text-xs text-center text-muted-foreground">
               New patient?{" "}
-              <Link href="/onboarding" className="text-[hsl(var(--teal))] font-semibold hover:underline">
+              <Link href="/onboarding" className="text-[#00B4A0] font-semibold hover:underline">
                 Create your account
               </Link>
             </p>

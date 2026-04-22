@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ArrowLeft, FileText, Loader2, Download } from "lucide-react";
 import { DOMAIN_SERVICES } from "@/lib/domain";
+import { toast } from "@/components/ui/sonner";
 
 function useSearch() {
   if (typeof window === "undefined") return new URLSearchParams();
@@ -49,9 +50,10 @@ export default function IssueRx() {
       a.download = `wellness-rx-${rx.id.slice(0, 8)}.pdf`;
       a.click();
       URL.revokeObjectURL(url);
+      toast.success("Wellness Rx issued.", { style: { background: "#00B4A0", color: "#fff" } });
       navigate(`/patients/${id}`);
     } catch (err: any) {
-      alert(err.message);
+      toast.error(err.message || "Failed to issue Rx.", { style: { background: "#E8593C", color: "#fff" } });
     } finally {
       setSaving(false);
     }
@@ -76,34 +78,34 @@ export default function IssueRx() {
         </CardHeader>
         <CardContent className="space-y-4">
           <div>
-            <Label>Domain</Label>
+            <Label htmlFor="rx-domain">Domain</Label>
             <Select value={domain} onValueChange={(v) => { setDomain(v); setServiceType(""); }}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger id="rx-domain" aria-label="Select domain"><SelectValue /></SelectTrigger>
               <SelectContent>
                 {Object.keys(DOMAIN_SERVICES).map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>
           <div>
-            <Label>Recommended service</Label>
+            <Label htmlFor="rx-service">Recommended service</Label>
             <Select value={serviceType} onValueChange={setServiceType}>
-              <SelectTrigger><SelectValue placeholder="Select service" /></SelectTrigger>
+              <SelectTrigger id="rx-service" aria-label="Select recommended service"><SelectValue placeholder="Select service" /></SelectTrigger>
               <SelectContent>
                 {DOMAIN_SERVICES[domain].map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>
           <div>
-            <Label>Clinical rationale</Label>
-            <Textarea rows={4} value={rationale} onChange={(e) => setRationale(e.target.value)} placeholder="Why this service, in this domain, for this patient." />
+            <Label htmlFor="rx-rationale">Clinical rationale</Label>
+            <Textarea id="rx-rationale" rows={4} value={rationale} onChange={(e) => setRationale(e.target.value)} placeholder="Why this service, in this domain, for this patient." aria-required="true" />
           </div>
           <div>
-            <Label>Instructions for patient</Label>
-            <Textarea rows={3} value={instructions} onChange={(e) => setInstructions(e.target.value)} placeholder="Frequency, duration, what to expect." />
+            <Label htmlFor="rx-instructions">Instructions for patient</Label>
+            <Textarea id="rx-instructions" rows={3} value={instructions} onChange={(e) => setInstructions(e.target.value)} placeholder="Frequency, duration, what to expect." />
           </div>
           <div>
-            <Label>Valid for (days)</Label>
-            <Input type="number" min={7} max={180} value={validDays} onChange={(e) => setValidDays(Number(e.target.value))} className="max-w-[140px]" />
+            <Label htmlFor="rx-days">Valid for (days)</Label>
+            <Input id="rx-days" type="number" min={7} max={180} value={validDays} onChange={(e) => setValidDays(Number(e.target.value))} className="max-w-[140px]" />
           </div>
           <Button
             onClick={submit}

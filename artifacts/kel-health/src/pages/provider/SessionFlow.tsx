@@ -14,6 +14,11 @@ import { AutoSaveIndicator } from "@/components/AutoSaveIndicator";
 import { useAutoSave } from "@/lib/useAutoSave";
 import { ArrowLeft, Check, Loader2, AlertTriangle, Lock, Printer, Calendar } from "lucide-react";
 import { DOMAINS, fmtRelative, fmtDate } from "@/lib/domain";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { toast } from "@/components/ui/sonner";
 
 const STEPS = [
   { id: "step1", label: "Wellness Check-In",      required: true,  hint: "Rate all 5 Kel domains with the patient." },
@@ -46,6 +51,7 @@ export default function SessionFlow() {
   const [saving, setSaving] = useState(false);
   const [checkinId, setCheckinId] = useState<string | null>(null);
   const [sessionResult, setSessionResult] = useState<SessionResult | null>(null);
+  const [confirmSubmit, setConfirmSubmit] = useState(false);
 
   useEffect(() => {
     api(`/patients/${id}`).then((d: any) => {
@@ -87,6 +93,7 @@ export default function SessionFlow() {
         body: JSON.stringify({ patientId: id, stepsCompleted: steps, clinicalNotes: notes, checkinId }),
       });
       const nextAppt = pdata.appointments?.find((a: any) => new Date(a.scheduledFor) > new Date());
+      toast.success("Session submitted successfully.", { style: { background: "#00B4A0", color: "#fff" } });
       setSessionResult({
         patientName: pdata.patient.name,
         sessionDate: new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
@@ -96,7 +103,7 @@ export default function SessionFlow() {
         nextAppointment: nextAppt ? fmtDate(nextAppt.scheduledFor) : null,
       });
     } catch (err: any) {
-      alert(err.message);
+      toast.error(err.message || "Failed to submit session.", { style: { background: "#E8593C", color: "#fff" } });
     } finally {
       setSaving(false);
     }
@@ -272,11 +279,31 @@ export default function SessionFlow() {
           <p className="text-sm text-muted-foreground">
             {requiredDone ? "All required steps complete." : "Complete required steps (1, 3, 4) to finish."}
           </p>
-          <Button onClick={completeSession} disabled={!requiredDone || saving} className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90">
-            {saving ? <><Loader2 className="h-4 w-4 animate-spin mr-1.5" /> Finishing…</> : "Submit Session"}
+          <Button onClick={() => setConfirmSubmit(true)} disabled={!requiredDone || saving} className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90">
+            {saving ? <><Loader2 className="h-4 w-4 animate-spin mr-1.5" aria-hidden="true" /> Finishing…</> : "Submit Session"}
           </Button>
         </div>
       </div>
+
+      <AlertDialog open={confirmSubmit} onOpenChange={setConfirmSubmit}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Submit Session — are you sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will lock the session record for {pdata?.patient?.name}. Clinical notes, check-in scores, and step completions cannot be changed after submission. This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive hover:bg-destructive/90 text-destructive-foreground"
+              onClick={() => { setConfirmSubmit(false); completeSession(); }}
+            >
+              Yes, submit session
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </TooltipProvider>
   );
 }
