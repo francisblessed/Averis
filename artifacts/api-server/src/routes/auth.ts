@@ -27,11 +27,17 @@ router.post("/auth/register", async (req, res) => {
     if (existing) return res.status(409).json({ error: "Email already in use" });
 
     let pid = practiceId;
-    if (!pid) {
-      const [p] = await db.select().from(practices).limit(1);
-      pid = p?.id;
+    if (!pid && role !== "marketplace_provider") {
+      const [existing] = await db.select().from(practices).limit(1);
+      pid = existing?.id;
+      if (!pid) {
+        const [created] = await db
+          .insert(practices)
+          .values({ name: "Kel Health & Wellness" })
+          .returning();
+        pid = created.id;
+      }
     }
-    if (!pid) return res.status(400).json({ error: "No practice configured" });
 
     const passwordHash = await hashPassword(password);
     const [user] = await db

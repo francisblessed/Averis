@@ -368,11 +368,15 @@ router.post("/marketplace/select/:id", requireAuth, requireRole("patient"), asyn
     .limit(1);
   if (existing) return res.status(409).json({ error: "Already connected" });
 
+  const { requestMessage } = req.body ?? {};
   await db.insert(marketplacePatientSelections).values({
     patientId: patient.id,
     marketplaceProviderId: provider.id,
+    status: "pending",
+    connectionType: "care_team",
+    requestMessage: requestMessage ?? null,
   });
-  return res.json({ ok: true });
+  return res.json({ ok: true, status: "pending" });
 });
 
 // ── DELETE /marketplace/select/:id ───────────────────────────────────────────
@@ -569,15 +573,86 @@ router.get("/marketplace/my-patients", requireAuth, requireRole("marketplace_pro
       id: marketplacePatientSelections.id,
       patientId: marketplacePatientSelections.patientId,
       createdAt: marketplacePatientSelections.createdAt,
+      respondedAt: marketplacePatientSelections.respondedAt,
       name: users.name,
       email: users.email,
     })
     .from(marketplacePatientSelections)
     .innerJoin(patients, eq(patients.id, marketplacePatientSelections.patientId))
     .innerJoin(users, eq(users.id, patients.userId))
-    .where(eq(marketplacePatientSelections.marketplaceProviderId, profile.id));
+    .where(and(
+      eq(marketplacePatientSelections.marketplaceProviderId, profile.id),
+      eq(marketplacePatientSelections.status, "accepted"),
+    ));
 
   return res.json(sels);
+});
+
+// ── GET /marketplace/my-incoming-requests ────────────────────────────────────
+router.get("/marketplace/my-incoming-requests", requireAuth, requireRole("marketplace_provider"), async (req, res) => {
+  const [profile] = await db
+    .select()
+    .from(marketplaceProviders)
+    .where(eq(marketplaceProviders.userId, req.user!.id))
+    .limit(1);
+  if (!profile) return res.status(404).json({ error: "Profile not found" });
+
+  const reqs = await db
+    .select({
+      id: marketplacePatientSelections.id,
+      patientId: marketplacePatientSelections.patientId,
+      requestMessage: marketplacePatientSelections.requestMessage,
+      createdAt: marketplacePatientSelections.createdAt,
+      name: users.name,
+    })
+    .from(marketplacePatientSelections)
+    .innerJoin(patients, eq(patients.id, marketplacePatientSelections.patientId))
+    .innerJoin(users, eq(users.id, patients.userId))
+    .where(and(
+      eq(marketplacePatientSelections.marketplaceProviderId, profile.id),
+      eq(marketplacePatientSelections.status, "pending"),
+    ))
+    .orderBy(marketplacePatientSelections.createdAt);
+
+  return res.json(reqs);
+});
+
+// ── PUT /marketplace/requests/:selectionId/respond ────────────────────────────
+router.put("/marketplace/requests/:selectionId/respond", requireAuth, requireRole("marketplace_provider"), async (req, res) => {
+  const { action } = req.body ?? {};
+  if (!["accept", "decline"].includes(action)) {
+    return res.status(400).json({ error: "action must be 'accept' or 'decline'" });
+  }
+
+  const [profile] = await db
+    .select()
+    .from(marketplaceProviders)
+    .where(eq(marketplaceProviders.userId, req.user!.id))
+    .limit(1);
+  if (!profile) return res.status(404).json({ error: "Profile not found" });
+
+  const [sel] = await db
+    .select()
+    .from(marketplacePatientSelections)
+    .where(and(
+      eq(marketplacePatientSelections.id, req.params.selectionId),
+      eq(marketplacePatientSelections.marketplaceProviderId, profile.id),
+    ))
+    .limit(1);
+  if (!sel) return res.status(404).json({ error: "Request not found" });
+
+  if (sel.status !== "pending") {
+    return res.status(409).json({ error: "Request has already been responded to" });
+  }
+
+  const newStatus = action === "accept" ? "accepted" : "declined";
+  const [updated] = await db
+    .update(marketplacePatientSelections)
+    .set({ status: newStatus, respondedAt: new Date() })
+    .where(eq(marketplacePatientSelections.id, sel.id))
+    .returning();
+
+  return res.json(updated);
 });
 
 // ── GET /marketplace/admin/queue ─────────────────────────────────────────────

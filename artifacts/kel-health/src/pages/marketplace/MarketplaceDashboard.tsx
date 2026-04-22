@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/sonner";
 import { VerificationBadge } from "@/components/VerificationBadge";
 import {
-  Star, Users, MessageSquare, ShieldCheck, Settings2, TrendingUp, CheckCircle2, XCircle,
+  Star, Users, MessageSquare, ShieldCheck, Settings2, TrendingUp, CheckCircle2, XCircle, Bell, Clock,
 } from "lucide-react";
 
 const AVAILABILITY_OPTIONS = [
@@ -35,19 +35,45 @@ function StarBar({ rating, label, teal }: { rating: number | null; label: string
 export default function MarketplaceDashboard() {
   const [profile, setProfile] = useState<any>(null);
   const [patientsData, setPatientsData] = useState<any[]>([]);
+  const [incomingRequests, setIncomingRequests] = useState<any[]>([]);
   const [reviews, setReviews] = useState<any[]>([]);
   const [stats, setStats] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [availSaving, setAvailSaving] = useState(false);
-  const [activeTab, setActiveTab] = useState<"overview" | "patients" | "reviews" | "settings">("overview");
+  const [respondingId, setRespondingId] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<"overview" | "requests" | "patients" | "reviews" | "settings">("overview");
 
-  useEffect(() => {
+  const loadData = () => {
     Promise.all([
       api("/marketplace/my-profile").then(setProfile).catch(() => {}),
       api("/marketplace/my-patients").then(setPatientsData).catch(() => {}),
+      api("/marketplace/my-incoming-requests").then(setIncomingRequests).catch(() => {}),
       api("/marketplace/my-reviews").then((r: any) => { setReviews(r.reviews ?? []); setStats(r.stats); }).catch(() => {}),
     ]).finally(() => setLoading(false));
-  }, []);
+  };
+
+  useEffect(() => { loadData(); }, []);
+
+  const respondToRequest = async (selectionId: string, action: "accept" | "decline") => {
+    setRespondingId(selectionId);
+    try {
+      await api(`/marketplace/requests/${selectionId}/respond`, {
+        method: "PUT",
+        body: JSON.stringify({ action }),
+      });
+      toast.success(action === "accept" ? "Connection accepted!" : "Request declined.", {
+        style: action === "accept" ? { background: "#00B4A0", color: "#fff" } : undefined,
+      });
+      setIncomingRequests((prev) => prev.filter((r) => r.id !== selectionId));
+      if (action === "accept") {
+        loadData();
+      }
+    } catch (e: any) {
+      toast.error(e.message || "Could not respond to request.");
+    } finally {
+      setRespondingId(null);
+    }
+  };
 
   const updateAvailability = async (status: string) => {
     setAvailSaving(true);
@@ -83,6 +109,7 @@ export default function MarketplaceDashboard() {
 
   const TABS = [
     { id: "overview",  label: "Overview",            icon: TrendingUp },
+    { id: "requests",  label: `Requests${incomingRequests.length > 0 ? ` (${incomingRequests.length})` : ""}`, icon: Bell },
     { id: "patients",  label: `Patients (${patientsData.length})`, icon: Users },
     { id: "reviews",   label: `Reviews (${reviews.length})`,       icon: Star },
     { id: "settings",  label: "Settings",            icon: Settings2 },
@@ -145,6 +172,23 @@ export default function MarketplaceDashboard() {
       {/* Overview tab */}
       {activeTab === "overview" && (
         <div className="grid gap-4 lg:grid-cols-2">
+          {incomingRequests.length > 0 && (
+            <div className="lg:col-span-2">
+              <button
+                onClick={() => setActiveTab("requests")}
+                className="w-full text-left flex items-center gap-3 px-4 py-3 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 transition-colors"
+              >
+                <Bell className="h-5 w-5 text-amber-600 shrink-0" />
+                <div>
+                  <p className="text-sm font-semibold text-amber-800">
+                    {incomingRequests.length} pending connection request{incomingRequests.length !== 1 ? "s" : ""}
+                  </p>
+                  <p className="text-xs text-amber-700">Review and respond to patient connection requests</p>
+                </div>
+                <span className="ml-auto text-xs text-amber-600 font-medium">View →</span>
+              </button>
+            </div>
+          )}
           <Card>
             <CardHeader><CardTitle className="text-sm">Ratings summary</CardTitle></CardHeader>
             <CardContent className="space-y-4">
@@ -201,6 +245,65 @@ export default function MarketplaceDashboard() {
               </p>
             </CardContent>
           </Card>
+        </div>
+      )}
+
+      {/* Requests tab */}
+      {activeTab === "requests" && (
+        <div className="space-y-3">
+          {incomingRequests.length === 0 ? (
+            <div className="py-12 text-center space-y-2">
+              <Bell className="h-10 w-10 text-muted-foreground/30 mx-auto" />
+              <p className="text-sm text-muted-foreground">No pending connection requests.</p>
+            </div>
+          ) : incomingRequests.map((r: any) => (
+            <Card key={r.id} className="border-amber-200 bg-amber-50/30">
+              <CardContent className="p-4">
+                <div className="flex items-start gap-3">
+                  <div className="h-10 w-10 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center font-bold shrink-0 text-sm">
+                    {r.name?.[0] ?? "?"}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <p className="font-semibold text-navy text-sm">
+                        {r.name?.split(" ")[0]} {r.name?.split(" ").slice(-1)[0]?.[0]}.
+                      </p>
+                      <Badge className="bg-amber-100 text-amber-700 text-[10px]">
+                        <Clock className="h-2.5 w-2.5 mr-0.5" /> Pending
+                      </Badge>
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Requested {new Date(r.createdAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
+                    </p>
+                    {r.requestMessage && (
+                      <p className="text-sm text-muted-foreground italic mt-1 border-l-2 border-amber-300 pl-2">
+                        "{r.requestMessage}"
+                      </p>
+                    )}
+                    <div className="flex gap-2 mt-2">
+                      <Button
+                        size="sm"
+                        className="h-7 text-xs bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90 text-white"
+                        disabled={respondingId === r.id}
+                        onClick={() => respondToRequest(r.id, "accept")}
+                      >
+                        <CheckCircle2 className="h-3 w-3 mr-1" /> Accept
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="h-7 text-xs text-red-600 border-red-200 hover:bg-red-50"
+                        disabled={respondingId === r.id}
+                        onClick={() => respondToRequest(r.id, "decline")}
+                      >
+                        <XCircle className="h-3 w-3 mr-1" /> Decline
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
         </div>
       )}
 

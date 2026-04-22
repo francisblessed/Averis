@@ -1,0 +1,14 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "EZ1hnFhJDvcFDhtIPPpI_"
+uri = "file://artifacts/patient-commercial/public/images/community.jpg"
+type = "image"
+title = "smiling people diverse group looking at camera"
+
+[[outputs]]
+id = "d4sYjYwszOIgP76WXJwM7"
+uri = "file://artifacts/patient-commercial/public/images/wellness.jpg"
+type = "image"
+title = "healthy active lifestyle nature walking sunrise"

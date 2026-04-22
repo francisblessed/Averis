@@ -267,11 +267,23 @@ router.post("/patients/:id/appointments", requireAuth, async (req, res) => {
   const { scheduledFor, reason } = req.body ?? {};
   const [p] = await db.select().from(patients).where(eq(patients.id, req.params.id)).limit(1);
   if (!p) return res.status(404).json({ error: "Not found" });
+
+  let providerId = p.assignedProviderId;
+  if (!providerId) {
+    const [anyProvider] = await db
+      .select({ id: providers.id })
+      .from(providers)
+      .where(eq(providers.practiceId, p.practiceId))
+      .limit(1);
+    providerId = anyProvider?.id ?? null;
+  }
+  if (!providerId) return res.status(400).json({ error: "No provider available to schedule with" });
+
   const [a] = await db
     .insert(appointments)
     .values({
       patientId: p.id,
-      providerId: p.assignedProviderId!,
+      providerId,
       practiceId: p.practiceId,
       scheduledFor: new Date(scheduledFor),
       reason: reason ?? null,
