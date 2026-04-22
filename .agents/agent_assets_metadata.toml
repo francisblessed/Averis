@@ -1,5 +1,10 @@
 uploads = []
-generated = []
+
+[[generated]]
+id = "0xXaBz3id54NMmQ9jOROJ"
+uri = "file://artifacts/provider-commercial/public/images/trust-shield.png"
+type = "image"
+title = "trust shield icon"
 
 [[outputs]]
 id = "EZ1hnFhJDvcFDhtIPPpI_"
@@ -12,3 +17,21 @@ id = "d4sYjYwszOIgP76WXJwM7"
 uri = "file://artifacts/patient-commercial/public/images/wellness.jpg"
 type = "image"
 title = "healthy active lifestyle nature walking sunrise"
+
+[[outputs]]
+id = "uDiC2eGnzgIGdYw7o3VrT"
+uri = "file://artifacts/provider-commercial/public/images/provider-hero.jpg"
+type = "image"
+title = "professional holistic healthcare provider looking confident in a warm modern office"
+
+[[outputs]]
+id = "J0YqTBuEMGCq-WUoVzhWf"
+uri = "file://artifacts/provider-commercial/public/images/diverse-providers.jpg"
+type = "image"
+title = "diverse group of healthcare practitioners in discussion, modern warm clinical setting"
+
+[[outputs]]
+id = "Ju2crVjecKiJ6RCNK1JNn"
+uri = "file://artifacts/provider-commercial/public/images/patient-match.jpg"
+type = "image"
+title = "patient looking relieved and smiling during consultation in modern office"

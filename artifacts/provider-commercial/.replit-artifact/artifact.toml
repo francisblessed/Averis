@@ -1,0 +1,31 @@
+kind = "video"
+previewPath = "/provider-commercial/"
+title = "Kel Health — Provider Commercial"
+version = "1.0.0"
+id = "artifacts/provider-commercial"
+router = "path"
+
+[[integratedSkills]]
+name = "video-js"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/provider-commercial/" ]
+localPort = 24354
+
+[services.development]
+run = "pnpm --filter @workspace/provider-commercial run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/provider-commercial", "run", "build" ]
+publicDir = "artifacts/provider-commercial/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24354"
+BASE_PATH = "/provider-commercial/"
