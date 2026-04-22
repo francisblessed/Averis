@@ -379,9 +379,27 @@ export const marketplaceProviders = pgTable("marketplace_providers", {
   whyIDoThis: text("why_i_do_this"),
   culturalApproach: text("cultural_approach"),
   headshot: text("headshot"),
-  // Verification status
+  // Step 6 — Credential upload
+  credentialDocUrl: text("credential_doc_url"),
+  credentialDocType: text("credential_doc_type"),
+  liabilityInsuranceUrl: text("liability_insurance_url"),
+  // Step 7 — Identity verification (admin-only, never shown to patients)
+  idDocUrl: text("id_doc_url"),
+  idDocType: text("id_doc_type"),
+  // Step 8 — References & public links
+  providerReferences: jsonb("provider_references").default([]).$type<Array<{name:string;email:string;relationship:string}>>(),
+  publicProfileLinks: jsonb("public_profile_links").default({}).$type<{psychologyToday?:string;googleBusiness?:string;zocdoc?:string;yelp?:string;website?:string;instagram?:string;linkedin?:string}>(),
+  // Step 9 — Agreement
+  agreementConductSigned: boolean("agreement_conduct_signed").notNull().default(false),
+  agreementCulturalSigned: boolean("agreement_cultural_signed").notNull().default(false),
+  agreementWellnessRxSigned: boolean("agreement_wellness_rx_signed").notNull().default(false),
+  agreementTosSigned: boolean("agreement_tos_signed").notNull().default(false),
+  agreementPrivacySigned: boolean("agreement_privacy_signed").notNull().default(false),
+  // Verification status & tier
   status: text("status").notNull().default("draft"),
+  verificationTier: text("verification_tier").notNull().default("pending"),
   verificationNotes: text("verification_notes"),
+  autoCheckResults: jsonb("auto_check_results").$type<{npiValid?:boolean;licenseFormatValid?:boolean;duplicateFree?:boolean;headshotPresent?:boolean;allFieldsComplete?:boolean;npiData?:any}>(),
   onboardingStep: integer("onboarding_step").notNull().default(1),
   submittedAt: timestamp("submitted_at"),
   verifiedAt: timestamp("verified_at"),

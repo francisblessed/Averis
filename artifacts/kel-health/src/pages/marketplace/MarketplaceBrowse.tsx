@@ -6,7 +6,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/sonner";
-import { Search, MapPin, Globe, Heart, HeartOff, ShieldCheck, Filter, X } from "lucide-react";
+import { Search, MapPin, Globe, Heart, HeartOff, Filter, X } from "lucide-react";
+import { VerificationBadge } from "@/components/VerificationBadge";
 
 const SESSION_FORMAT_ICONS: Record<string, string> = {
   "In-person": "🏢", "Telehealth": "💻", "Hybrid (both)": "🔄",
@@ -62,11 +63,11 @@ function ProviderCard({ p, onConnect }: { p: any; onConnect: (id: string, connec
           <div className="flex-1 min-w-0 space-y-1">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <div className="font-semibold text-navy flex items-center gap-1.5">
-                  {p.displayName}
-                  <ShieldCheck className="h-3.5 w-3.5 text-[hsl(var(--teal))] shrink-0" aria-label="Verified" />
+                <div className="font-semibold text-navy">{p.displayName}</div>
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <p className="text-xs text-[hsl(var(--teal))] font-medium">{p.providerType}</p>
+                  <VerificationBadge tier={p.verificationTier ?? "pending"} size="sm" showLabel={true} />
                 </div>
-                <p className="text-xs text-[hsl(var(--teal))] font-medium">{p.providerType}</p>
               </div>
               {p.acceptsWellnessRx && (
                 <Badge className="bg-navy/10 text-navy text-[10px] shrink-0">Wellness Rx</Badge>
@@ -134,7 +135,7 @@ export default function MarketplaceBrowse() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState({
-    type: "", language: "", specialization: "", format: "", acceptsWellnessRx: false,
+    type: "", language: "", specialization: "", format: "", acceptsWellnessRx: false, tier: "",
   });
   const [showFilters, setShowFilters] = useState(false);
 
@@ -147,6 +148,7 @@ export default function MarketplaceBrowse() {
     if (filters.specialization) params.set("specialization", filters.specialization);
     if (filters.format) params.set("format", filters.format);
     if (filters.acceptsWellnessRx) params.set("acceptsWellnessRx", "true");
+    if (filters.tier) params.set("tier", filters.tier);
     api(`/marketplace/providers?${params}`)
       .then(setProviders)
       .catch(() => {})
@@ -159,9 +161,9 @@ export default function MarketplaceBrowse() {
     setProviders((ps) => ps.map((p) => p.id === id ? { ...p, isSelected: connected } : p));
   };
 
-  const activeFilterCount = [filters.type, filters.language, filters.specialization, filters.format, filters.acceptsWellnessRx].filter(Boolean).length;
+  const activeFilterCount = [filters.type, filters.language, filters.specialization, filters.format, filters.acceptsWellnessRx, filters.tier].filter(Boolean).length;
   const setFilter = (key: string, val: any) => setFilters((f) => ({ ...f, [key]: val }));
-  const clearFilters = () => setFilters({ type: "", language: "", specialization: "", format: "", acceptsWellnessRx: false });
+  const clearFilters = () => setFilters({ type: "", language: "", specialization: "", format: "", acceptsWellnessRx: false, tier: "" });
 
   return (
     <div className="p-6 lg:p-8 space-y-6">
@@ -233,7 +235,16 @@ export default function MarketplaceBrowse() {
                 </select>
               </div>
             </div>
-            <label className="flex items-center gap-2 cursor-pointer w-fit">
+            <div className="space-y-1">
+              <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Verification tier</label>
+              <select className="flex h-8 w-full rounded-md border border-input bg-transparent px-2 py-0 text-xs shadow-sm" value={filters.tier} onChange={(e) => setFilter("tier", e.target.value)}>
+                <option value="">All tiers</option>
+                <option value="fully_verified">🟢 Fully Verified</option>
+                <option value="credential_verified">🔵 Credential Verified</option>
+                <option value="self_reported">🟡 Self-Reported</option>
+              </select>
+            </div>
+            <label className="flex items-center gap-2 cursor-pointer w-fit col-span-full sm:col-span-1">
               <input type="checkbox" checked={filters.acceptsWellnessRx} onChange={(e) => setFilter("acceptsWellnessRx", e.target.checked)} className="rounded" />
               <span className="text-sm">Accepts Wellness Rx referrals from Kel Health</span>
             </label>

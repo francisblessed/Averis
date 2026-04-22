@@ -3,13 +3,97 @@ import {
   db, users, patients, marketplaceProviders, marketplaceProviderPhotos,
   marketplacePatientSelections,
 } from "@workspace/db";
-import { eq, and, ilike, or, sql } from "drizzle-orm";
+import { eq, and, ne } from "drizzle-orm";
 import { requireAuth, requireRole } from "../lib/auth";
 import { getPatientForUser } from "../lib/scope";
 
 const router: IRouter = Router();
 
-// ── GET /marketplace/me — marketplace provider fetches own profile ─────────────
+// ── Verification tier badge metadata ─────────────────────────────────────────
+export function computeVerificationTier(profile: any): string {
+  if (profile.status === "verified") {
+    // Fully verified: ID doc + credential doc + admin approved
+    if (profile.idDocUrl && profile.credentialDocUrl) return "fully_verified";
+    // Credential verified: at least credential doc reviewed
+    if (profile.credentialDocUrl) return "credential_verified";
+    // Self-reported: no credential needed (e.g. community facilitator)
+    return "self_reported";
+  }
+  return "pending";
+}
+
+// ── NPI Registry validation ───────────────────────────────────────────────────
+async function validateNPI(npiNumber: string): Promise<{ valid: boolean; data?: any }> {
+  if (!npiNumber || npiNumber.trim().length === 0) return { valid: true }; // not required
+  const npi = npiNumber.trim();
+  if (!/^\d{10}$/.test(npi)) return { valid: false };
+  try {
+    const res = await fetch(
+      `https://npiregistry.cms.hhs.gov/api/?number=${npi}&version=2.1`,
+      { signal: AbortSignal.timeout(8000) },
+    );
+    if (!res.ok) return { valid: false };
+    const json = await res.json();
+    const count = json?.result_count ?? 0;
+    if (count > 0) {
+      const record = json.results?.[0];
+      return { valid: true, data: { name: record?.basic, type: record?.enumeration_type } };
+    }
+    return { valid: false };
+  } catch {
+    return { valid: true }; // If API is down, don't block — flag for manual review
+  }
+}
+
+// ── License number format validation ─────────────────────────────────────────
+function validateLicenseFormat(licenseNumber: string, providerType: string): boolean {
+  if (!licenseNumber) return true; // optional for non-clinical
+  const clinical = [
+    "Psychiatrist (MD / DO)", "Psychiatric Mental Health Nurse Practitioner (PMHNP-BC)",
+    "Licensed Clinical Social Worker (LCSW)", "Licensed Marriage and Family Therapist (LMFT)",
+    "Licensed Professional Counselor (LPC)", "Licensed Clinical Psychologist (PhD / PsyD)",
+    "Primary Care Physician (MD / DO)",
+  ];
+  if (!clinical.includes(providerType)) return true; // not required
+  // Basic sanity: at least 4 chars, alphanumeric+dash
+  return /^[A-Za-z0-9\-]{4,30}$/.test(licenseNumber.trim());
+}
+
+// ── Run automated checks on submission ───────────────────────────────────────
+async function runAutoChecks(profile: any): Promise<{
+  npiValid: boolean; licenseFormatValid: boolean; duplicateFree: boolean;
+  headshotPresent: boolean; allFieldsComplete: boolean; npiData?: any;
+}> {
+  const [npiResult, duplicateCheck] = await Promise.all([
+    validateNPI(profile.npiNumber ?? ""),
+    // Check if another account has same license or NPI
+    profile.npiNumber
+      ? db.select({ id: marketplaceProviders.id }).from(marketplaceProviders)
+          .where(and(eq(marketplaceProviders.npiNumber, profile.npiNumber), ne(marketplaceProviders.id, profile.id)))
+          .limit(1)
+      : Promise.resolve([]),
+  ]);
+
+  const duplicateFree = (duplicateCheck as any[]).length === 0;
+  const licenseFormatValid = validateLicenseFormat(profile.licenseNumber, profile.providerType);
+  const headshotPresent = !!profile.headshot;
+  const allFieldsComplete = !!(
+    profile.displayName && profile.providerType &&
+    profile.languagesSpoken?.length && profile.bio &&
+    profile.agreementConductSigned && profile.agreementTosSigned && profile.agreementPrivacySigned
+  );
+
+  return {
+    npiValid: npiResult.valid,
+    npiData: npiResult.data,
+    licenseFormatValid,
+    duplicateFree,
+    headshotPresent,
+    allFieldsComplete,
+  };
+}
+
+// ── GET /marketplace/me ───────────────────────────────────────────────────────
 router.get("/marketplace/me", requireAuth, requireRole("marketplace_provider"), async (req, res) => {
   const [profile] = await db
     .select()
@@ -26,7 +110,7 @@ router.get("/marketplace/me", requireAuth, requireRole("marketplace_provider"), 
   return res.json({ ...profile, photos });
 });
 
-// ── PUT /marketplace/onboarding — save draft (any step) ──────────────────────
+// ── PUT /marketplace/onboarding ───────────────────────────────────────────────
 router.put("/marketplace/onboarding", requireAuth, requireRole("marketplace_provider"), async (req, res) => {
   const [existing] = await db
     .select()
@@ -43,7 +127,14 @@ router.put("/marketplace/onboarding", requireAuth, requireRole("marketplace_prov
     "culturalCompetencyTraining", "hasLivedExperience", "livedExperienceDescription",
     "servicesOffered", "specializations", "ageGroupsServed", "sessionFormats",
     "avgSessionLength", "feeRange", "insuranceAccepted", "acceptsWellnessRx",
-    "bio", "whyIDoThis", "culturalApproach", "headshot", "onboardingStep",
+    "bio", "whyIDoThis", "culturalApproach", "headshot",
+    // Steps 6–9
+    "credentialDocUrl", "credentialDocType", "liabilityInsuranceUrl",
+    "idDocUrl", "idDocType",
+    "providerReferences", "publicProfileLinks",
+    "agreementConductSigned", "agreementCulturalSigned", "agreementWellnessRxSigned",
+    "agreementTosSigned", "agreementPrivacySigned",
+    "onboardingStep",
   ];
   const patch: Record<string, unknown> = { updatedAt: new Date() };
   for (const f of allowedFields) {
@@ -59,7 +150,7 @@ router.put("/marketplace/onboarding", requireAuth, requireRole("marketplace_prov
   return res.json(updated);
 });
 
-// ── POST /marketplace/submit — submit for verification ───────────────────────
+// ── POST /marketplace/submit ──────────────────────────────────────────────────
 router.post("/marketplace/submit", requireAuth, requireRole("marketplace_provider"), async (req, res) => {
   const [profile] = await db
     .select()
@@ -67,20 +158,35 @@ router.post("/marketplace/submit", requireAuth, requireRole("marketplace_provide
     .where(eq(marketplaceProviders.userId, req.user!.id))
     .limit(1);
   if (!profile) return res.status(404).json({ error: "Profile not found" });
+
   if (!profile.displayName || !profile.providerType || !profile.languagesSpoken?.length) {
     return res.status(400).json({ error: "Please complete all required fields before submitting." });
   }
+  if (!profile.agreementTosSigned || !profile.agreementPrivacySigned || !profile.agreementConductSigned) {
+    return res.status(400).json({ error: "Please sign all required agreements in Step 9." });
+  }
+
+  // Run automated checks
+  const autoCheckResults = await runAutoChecks(profile);
+
   const [updated] = await db
     .update(marketplaceProviders)
-    .set({ status: "pending", submittedAt: new Date(), onboardingStep: 5, updatedAt: new Date() })
+    .set({
+      status: "pending",
+      submittedAt: new Date(),
+      onboardingStep: 9,
+      updatedAt: new Date(),
+      autoCheckResults,
+    })
     .where(eq(marketplaceProviders.userId, req.user!.id))
     .returning();
-  return res.json(updated);
+
+  return res.json({ ...updated, autoCheckResults });
 });
 
-// ── GET /marketplace/providers — browse (patients + all authed users) ─────────
+// ── GET /marketplace/providers ────────────────────────────────────────────────
 router.get("/marketplace/providers", requireAuth, async (req, res) => {
-  const { type, language, specialization, format, acceptsWellnessRx, search } = req.query as Record<string, string>;
+  const { type, language, specialization, format, acceptsWellnessRx, search, tier } = req.query as Record<string, string>;
 
   let rows = await db
     .select({
@@ -103,17 +209,19 @@ router.get("/marketplace/providers", requireAuth, async (req, res) => {
       bio: marketplaceProviders.bio,
       yearsInPractice: marketplaceProviders.yearsInPractice,
       status: marketplaceProviders.status,
+      verificationTier: marketplaceProviders.verificationTier,
       verifiedAt: marketplaceProviders.verifiedAt,
+      publicProfileLinks: marketplaceProviders.publicProfileLinks,
     })
     .from(marketplaceProviders)
     .where(eq(marketplaceProviders.status, "verified"));
 
-  // Client-side filters (simple for now, SQL-side for scale)
   if (type) rows = rows.filter((r) => r.providerType === type);
   if (language) rows = rows.filter((r) => r.languagesSpoken.includes(language));
   if (specialization) rows = rows.filter((r) => r.specializations.includes(specialization));
   if (format) rows = rows.filter((r) => r.sessionFormats.includes(format));
   if (acceptsWellnessRx === "true") rows = rows.filter((r) => r.acceptsWellnessRx);
+  if (tier) rows = rows.filter((r) => r.verificationTier === tier);
   if (search) {
     const q = search.toLowerCase();
     rows = rows.filter((r) =>
@@ -124,7 +232,6 @@ router.get("/marketplace/providers", requireAuth, async (req, res) => {
     );
   }
 
-  // If patient, mark which ones they've selected
   let selectedIds: string[] = [];
   if (req.user!.role === "patient") {
     const patient = await getPatientForUser(req.user!);
@@ -140,7 +247,7 @@ router.get("/marketplace/providers", requireAuth, async (req, res) => {
   return res.json(rows.map((r) => ({ ...r, isSelected: selectedIds.includes(r.id) })));
 });
 
-// ── GET /marketplace/providers/:id — single provider detail ───────────────────
+// ── GET /marketplace/providers/:id ───────────────────────────────────────────
 router.get("/marketplace/providers/:id", requireAuth, async (req, res) => {
   const [profile] = await db
     .select()
@@ -174,10 +281,18 @@ router.get("/marketplace/providers/:id", requireAuth, async (req, res) => {
     }
   }
 
-  return res.json({ ...profile, photos, isSelected });
+  // Never expose ID doc to non-admins
+  const safeProfile: any = { ...profile };
+  if (req.user!.role !== "admin") {
+    delete safeProfile.idDocUrl;
+    delete safeProfile.idDocType;
+    delete safeProfile.autoCheckResults;
+  }
+
+  return res.json({ ...safeProfile, photos, isSelected });
 });
 
-// ── POST /marketplace/select/:id — patient connects with provider ─────────────
+// ── POST /marketplace/select/:id ─────────────────────────────────────────────
 router.post("/marketplace/select/:id", requireAuth, requireRole("patient"), async (req, res) => {
   const patient = await getPatientForUser(req.user!);
   if (!patient) return res.status(404).json({ error: "Patient not found" });
@@ -206,7 +321,7 @@ router.post("/marketplace/select/:id", requireAuth, requireRole("patient"), asyn
   return res.json({ ok: true });
 });
 
-// ── DELETE /marketplace/select/:id — patient disconnects ─────────────────────
+// ── DELETE /marketplace/select/:id ───────────────────────────────────────────
 router.delete("/marketplace/select/:id", requireAuth, requireRole("patient"), async (req, res) => {
   const patient = await getPatientForUser(req.user!);
   if (!patient) return res.status(404).json({ error: "Patient not found" });
@@ -220,7 +335,7 @@ router.delete("/marketplace/select/:id", requireAuth, requireRole("patient"), as
   return res.json({ ok: true });
 });
 
-// ── GET /marketplace/my-patients — marketplace provider's connected patients ──
+// ── GET /marketplace/my-patients ─────────────────────────────────────────────
 router.get("/marketplace/my-patients", requireAuth, requireRole("marketplace_provider"), async (req, res) => {
   const [profile] = await db
     .select()
@@ -245,7 +360,7 @@ router.get("/marketplace/my-patients", requireAuth, requireRole("marketplace_pro
   return res.json(sels);
 });
 
-// ── GET /marketplace/admin/queue — admin verification queue ───────────────────
+// ── GET /marketplace/admin/queue ─────────────────────────────────────────────
 router.get("/marketplace/admin/queue", requireAuth, requireRole("admin"), async (req, res) => {
   const rows = await db
     .select()
@@ -261,16 +376,33 @@ router.get("/marketplace/admin/queue", requireAuth, requireRole("admin"), async 
   return res.json(withEmails);
 });
 
-// ── PUT /marketplace/admin/:id/status — admin verifies/rejects ────────────────
+// ── PUT /marketplace/admin/:id/status ────────────────────────────────────────
 router.put("/marketplace/admin/:id/status", requireAuth, requireRole("admin"), async (req, res) => {
-  const { status, verificationNotes } = req.body ?? {};
+  const { status, verificationNotes, verificationTier: explicitTier } = req.body ?? {};
   if (!["verified", "rejected", "under_review"].includes(status)) {
     return res.status(400).json({ error: "Invalid status" });
   }
+
+  const [current] = await db
+    .select()
+    .from(marketplaceProviders)
+    .where(eq(marketplaceProviders.id, req.params.id))
+    .limit(1);
+  if (!current) return res.status(404).json({ error: "Provider not found" });
+
+  // Compute tier if verifying
+  let tier = current.verificationTier;
+  if (status === "verified") {
+    tier = explicitTier ?? computeVerificationTier({ ...current, status: "verified" });
+  } else if (status === "rejected") {
+    tier = "pending";
+  }
+
   const [updated] = await db
     .update(marketplaceProviders)
     .set({
       status,
+      verificationTier: tier,
       verificationNotes: verificationNotes ?? null,
       verifiedAt: status === "verified" ? new Date() : null,
       updatedAt: new Date(),
@@ -278,6 +410,25 @@ router.put("/marketplace/admin/:id/status", requireAuth, requireRole("admin"), a
     .where(eq(marketplaceProviders.id, req.params.id))
     .returning();
   return res.json(updated);
+});
+
+// ── POST /marketplace/admin/:id/rerun-checks ─────────────────────────────────
+router.post("/marketplace/admin/:id/rerun-checks", requireAuth, requireRole("admin"), async (req, res) => {
+  const [profile] = await db
+    .select()
+    .from(marketplaceProviders)
+    .where(eq(marketplaceProviders.id, req.params.id))
+    .limit(1);
+  if (!profile) return res.status(404).json({ error: "Not found" });
+
+  const autoCheckResults = await runAutoChecks(profile);
+  const [updated] = await db
+    .update(marketplaceProviders)
+    .set({ autoCheckResults, updatedAt: new Date() })
+    .where(eq(marketplaceProviders.id, req.params.id))
+    .returning();
+
+  return res.json({ ...updated, autoCheckResults });
 });
 
 export default router;

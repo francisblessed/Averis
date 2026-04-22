@@ -7,8 +7,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/sonner";
 import {
-  ShieldCheck, MapPin, Globe, Heart, HeartOff, ArrowLeft, Clock, Users, Loader2,
+  MapPin, Globe, Heart, HeartOff, ArrowLeft, Clock, Loader2, ExternalLink,
 } from "lucide-react";
+import { VerificationBadge, VerificationTierLegend } from "@/components/VerificationBadge";
 
 const SESSION_FORMAT_ICONS: Record<string, string> = {
   "In-person": "🏢", "Telehealth": "💻", "Hybrid (both)": "🔄",
@@ -72,11 +73,11 @@ export default function MarketplaceProviderProfile() {
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-3 flex-wrap">
             <div>
-              <h1 className="text-2xl font-bold text-navy flex items-center gap-2">
-                {provider.displayName}
-                <ShieldCheck className="h-5 w-5 text-[hsl(var(--teal))]" aria-label="Verified provider" />
-              </h1>
-              <p className="text-[hsl(var(--teal))] font-semibold">{provider.providerType}</p>
+              <h1 className="text-2xl font-bold text-navy">{provider.displayName}</h1>
+              <div className="flex items-center gap-2 flex-wrap mt-0.5">
+                <p className="text-[hsl(var(--teal))] font-semibold">{provider.providerType}</p>
+                <VerificationBadge tier={provider.verificationTier ?? "pending"} size="md" showLabel={true} />
+              </div>
             </div>
             {user?.role === "patient" && (
               <Button
@@ -218,6 +219,31 @@ export default function MarketplaceProviderProfile() {
               <CardContent><p className="text-xs text-muted-foreground">{provider.culturalCompetencyTraining}</p></CardContent>
             </Card>
           )}
+
+          {provider.publicProfileLinks && Object.values(provider.publicProfileLinks).some(Boolean) && (
+            <Card>
+              <CardHeader><CardTitle className="text-sm flex items-center gap-1.5"><ExternalLink className="h-3.5 w-3.5 text-[hsl(var(--teal))]" />Find me elsewhere</CardTitle></CardHeader>
+              <CardContent>
+                <div className="space-y-1.5">
+                  {Object.entries(provider.publicProfileLinks as Record<string, string>).filter(([, v]) => v).map(([platform, url]) => (
+                    <a key={platform} href={url} target="_blank" rel="noopener noreferrer"
+                      className="flex items-center gap-2 text-xs text-blue-600 hover:underline capitalize">
+                      <ExternalLink className="h-3 w-3 shrink-0" />
+                      {platform === "psychologyToday" ? "Psychology Today" :
+                       platform === "googleBusiness" ? "Google Business" :
+                       platform.charAt(0).toUpperCase() + platform.slice(1)}
+                    </a>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          <Card className="border-muted/40 bg-muted/20">
+            <CardContent className="p-4">
+              <VerificationTierLegend />
+            </CardContent>
+          </Card>
         </div>
       </div>
     </div>
