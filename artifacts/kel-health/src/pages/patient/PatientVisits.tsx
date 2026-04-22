@@ -25,6 +25,15 @@ L.Icon.Default.mergeOptions({
   shadowUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png",
 });
 
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 const VISIT_TYPES = [
   "Therapy Session",
   "Medical / Clinical Visit",
@@ -404,7 +413,7 @@ function MapStep({ userPos, onSelect, onBack }: {
 
         places.forEach((place: any) => {
           const m = L.marker([place.lat, place.lng]).addTo(mapInstanceRef.current!);
-          m.bindPopup(`<strong>${place.name}</strong><br/><small>${place.type}</small>`);
+          m.bindPopup(`<strong>${escapeHtml(place.name)}</strong><br/><small>${escapeHtml(place.type)}</small>`);
           m.on("click", () => onSelect(place));
           markersRef.current.push(m);
         });
@@ -442,7 +451,7 @@ function MapStep({ userPos, onSelect, onBack }: {
     if (mapInstanceRef.current) {
       mapInstanceRef.current.setView([place.lat, place.lng], 16);
       const m = L.marker([place.lat, place.lng]).addTo(mapInstanceRef.current);
-      m.bindPopup(`<strong>${place.name}</strong>`).openPopup();
+      m.bindPopup(`<strong>${escapeHtml(place.name)}</strong>`).openPopup();
     }
     onSelect(place);
   };
