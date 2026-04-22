@@ -1,0 +1,118 @@
+Add a Patient Self-Tracking System to the existing app. Patients can log their own wellness activities daily across all five domains — without needing a provider to initiate anything. This is their personal wellness journal that they own and control. Providers can read it but cannot edit it.
+THE SELF-TRACKING DASHBOARD
+Add a "My Progress" section to the patient dashboard. This is the patient's personal space — separate from the clinical Care Plan. Think of it like a wellness activity log they maintain themselves.
+Show at the top:
+
+A circular progress ring for each of the 5 domains (Mind, Body, Nutrition, Spirit, Community)
+Each ring shows 0–100% filled in the domain color (Mind=purple, Body=teal, Nutrition=green, Spirit=amber, Community=blue)
+A total "Wellness Score" in the center — the average of all 5 domains — shown as a large number with a star rating below it (0–2 stars = bronze, 3 stars = silver, 4 stars = gold, 5 stars = platinum)
+A streak counter: "You've tracked for X days in a row"
+A weekly summary: "This week: 12 activities logged across 4 domains"
+
+
+WHAT PATIENTS CAN LOG — BY DOMAIN
+Build a "Log Activity" button (large teal button, always visible). When tapped it opens a domain selector, then an activity type selector, then a quick logging form.
+BODY DOMAIN — Easy to log, straightforward
+Activities (dropdown):
+
+Gym workout
+Walk or run (add distance field — optional)
+Swimming
+Dance
+Cycling
+Home workout
+Sports (add which sport — text)
+Stretching
+Physical therapy
+Other movement (text)
+
+Fields: Duration (15min / 30min / 45min / 1hr / 1.5hr / 2hr+), Intensity (Light / Moderate / Intense), How do you feel after? (1–5 emoji scale), Notes (optional)
+Points per activity: 10 points per session. Bonus 5 points if intensity is Intense. Bonus 3 points for 7-day streak.
+NUTRITION DOMAIN — Easy to log
+Activities:
+
+Cooked a healthy meal at home
+Followed a nutrition plan
+Avoided processed food today
+Drank 8+ glasses of water
+Tried a new culturally meaningful recipe
+Meal prepped for the week
+Met with nutritionist (links to visit tracker)
+Fasting (religious or health — add type)
+Took vitamins/supplements
+Other nutrition goal (text)
+
+Fields: Quick notes (optional), How do you feel? (1–5)
+Points: 8 points per log. Bonus for consecutive days.
+COMMUNITY DOMAIN — Easy to log
+Activities:
+
+Called or visited a friend or family member
+Attended a community event
+Joined a support group meeting
+Volunteered
+Attended a class or workshop
+Had a meaningful conversation
+Spent quality time with family
+Attended a cultural or community celebration
+Helped someone else
+Other connection activity (text)
+
+Fields: Who was it with? (optional — family / friend / community / colleague / support group), How did it feel? (1–5), Notes (optional)
+Points: 8 points per activity.
+SPIRIT DOMAIN — Easy to log, rich activity list
+Activities (this is the most important domain for the cultural lens feature):
+
+Bible reading (add: book, chapter — optional)
+Quran reading (add: Surah — optional)
+Torah/religious text reading
+Prayer (add: morning / evening / gratitude / intercession)
+Attended church / mosque / synagogue / temple / place of worship
+Bible study group or religious class
+Meditation (add duration)
+Sound bath
+Spiritual cleansing (smudging, salt bath, other — text field)
+Yoga (add style: Hatha / Vinyasa / Kundalini / Restorative / Other)
+Pilates (add: mat / reformer / other)
+Breathwork / Pranayama
+Journaling (spiritual reflection)
+Gratitude practice
+Reading spiritual or inspirational book (add title — optional)
+Positive affirmations (add: how many? — optional)
+Nature walk or grounding (earthing)
+Cultural or ancestral practice (text — patient describes it)
+Fasting (spiritual)
+Serving others / acts of kindness
+Other spiritual practice (text)
+
+Fields:
+
+Duration (optional)
+How present did you feel? (1–5 scale — not mood, but presence/connection)
+One word to describe the experience (optional text)
+Private note (optional — never shown to providers unless shared)
+
+Points: 12 points per activity (Spirit is weighted higher because it's harder to engage with consistently). Bonus 15 points for completing a full spiritual practice day (prayer + reading + reflection in one day).
+MIND DOMAIN — HARDEST TO SELF-LOG (intentional friction)
+This is the key design decision: the Mind domain should be harder to self-update because mental health self-assessment without clinical context can be misleading. Patients can log supportive activities but cannot directly change their Mind domain clinical score — that stays controlled by the provider's Wellness Check-In assessment. Here's how to handle it:
+What patients CAN log in the Mind domain (supportive activities, not scores):
+
+Completed a therapy homework assignment
+Used a coping skill today (dropdown: deep breathing / grounding / journaling / distraction / calling someone / other)
+Slept 7+ hours
+Avoided a known trigger successfully
+Completed a mindfulness exercise
+Used the Kel app today (auto-logs)
+Attended a session (auto-logs from visit tracker)
+Did something that brought me joy (text)
+Reached out for help when struggling (brave action — worth extra points)
+Other mental wellness activity (text)
+
+What patients CANNOT do:
+
+They cannot change their Mind domain score directly
+They cannot update the clinical wellness score — only a provider can do that through the Wellness Check-In
+If they try to tap on the Mind ring to edit the score, show a friendly message: "Your Mind wellness score is updated by your care team at each visit. Keep logging your activities — they all count toward your progress. Your next score update is at your upcoming appointment."
+BUT — their logged Mind activities DO influence a secondary "Self-Care Effort" score that shows separately in teal beneath the Mind ring. This way they see their effort recognized without the clinical score being distorted.
+
+Points for Mind activities: 10 points each. Bonus 20 points for "reached out for help when struggling" — this should be rewarded significantly.

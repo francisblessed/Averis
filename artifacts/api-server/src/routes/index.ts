@@ -7,6 +7,7 @@ import dashboardRouter from "./dashboard";
 import visitsRouter from "./visits";
 import wellnessContentRouter from "./wellness-content";
 import journalRouter from "./journal";
+import activitiesRouter from "./activities";
 
 const router: IRouter = Router();
 
@@ -18,5 +19,6 @@ router.use(dashboardRouter);
 router.use(visitsRouter);
 router.use(wellnessContentRouter);
 router.use(journalRouter);
+router.use(activitiesRouter);
 
 export default router;

@@ -289,6 +289,25 @@ export const wellnessVisits = pgTable("wellness_visits", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+export const patientActivities = pgTable("patient_activities", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  patientId: uuid("patient_id").notNull().references(() => patients.id, { onDelete: "cascade" }),
+  practiceId: uuid("practice_id").notNull().references(() => practices.id, { onDelete: "cascade" }),
+  domain: text("domain").notNull(),
+  activityType: text("activity_type").notNull(),
+  duration: text("duration"),
+  intensity: text("intensity"),
+  mood: integer("mood"),
+  presenceFeeling: integer("presence_feeling"),
+  oneWord: text("one_word"),
+  notes: text("notes"),
+  privateNote: text("private_note"),
+  extraData: jsonb("extra_data"),
+  pointsEarned: integer("points_earned").notNull().default(0),
+  loggedAt: timestamp("logged_at").defaultNow().notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 export type Practice = typeof practices.$inferSelect;
 export type User = typeof users.$inferSelect;
 export type Provider = typeof providers.$inferSelect;

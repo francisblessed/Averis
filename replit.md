@@ -22,8 +22,8 @@ A full-stack production SaaS for whole-person, culturally-affirmed clinical care
 - Web: `pnpm --filter @workspace/kel-health dev`
 - Schema push: `pnpm --filter @workspace/db push`
 
-## Database (15 tables)
-practices, users, providers, patients, wellness_checkins, care_plans, care_plan_history, wellness_rx, sessions, appointments, messages, wellness_visits, daily_content, patient_saved_content, patient_journal, patient_notifications.
+## Database (16 tables)
+practices, users, providers, patients, wellness_checkins, care_plans, care_plan_history, wellness_rx, sessions, appointments, messages, wellness_visits, daily_content, patient_saved_content, patient_journal, patient_notifications, patient_activities.
 
 ## Polish Pass (April 2026)
 - **Confirmation modals** (AlertDialog): Delete Patient (admin), Remove Provider (admin), Mark Rx Complete, Submit Session — all with destructive red confirm button.
@@ -54,6 +54,25 @@ practices, users, providers, patients, wellness_checkins, care_plans, care_plan_
 - **Patient Content Settings** (`/settings`): toggles for daily card + weekly challenge, tradition override dropdown (9 options), preferred reflection time input.
 - **Backend routes**: `wellness-content.ts` + `journal.ts` registered in `routes/index.ts`.
 - **Auth fix**: `/login` route now redirects to `/` in all authenticated role layouts.
+
+## Cross-Feature Enhancements (April 2026)
+- **Visit Congrats Message**: POST /patients/:id/visits returns `congratsMessage` when visit type maps to a domain scored <60 at last check-in; modal shows 🎉 step before closing.
+- **Wellness Engagement Score**: `GET /patients/:id/engagement` — (visits × 10 + journal × 5 + saves × 3, cap 100); colored badge (green/yellow/red) in PatientDetail Care snapshot header.
+- **Session Flow Visit Context**: SessionFlow Step 1 fetches patient's external visits since last check-in and shows them in a teal context box below domain sliders.
+- **Weekly Highlights Card**: Patient dashboard shows "Your Week at a Glance" card (visits + journal + saved content + top domain) — appears only on Sundays.
+- **Offline Daily Content Cache**: DailyContentCard caches today's response in `localStorage` under `kel-daily-content-YYYY-MM-DD`; shows cached content instantly on load.
+- **Visit manual entry bug fix**: FormStep now correctly passes typed place names to the parent submit handler.
+
+## Patient Self-Tracking System (April 2026)
+- **New `patient_activities` DB table**: domain, activityType, duration, intensity, mood, presenceFeeling, oneWord, notes, privateNote, extraData (jsonb), pointsEarned, loggedAt.
+- **Backend routes** (`activities.ts`): POST /activities (patient only, calculates points + streak + bonuses), GET /activities (providers see list without privateNote), GET /activities/summary (domain scores, streak, weekly stats).
+- **My Progress page** (`/progress`): patient-owned wellness activity log with 5 circular SVG progress rings (domain-colored, 0–100%), central Wellness Score (avg of 5), star rating (0–5), tier badge (Bronze/Silver/Gold/Platinum), day streak counter, weekly activity stats.
+- **Log Activity modal**: 3-step flow — (1) domain selector, (2) activity list (4–21 activities per domain), (3) domain-specific form (duration, intensity, mood/presence pickers, extra fields per activity type like Bible book/chapter, Surah, yoga style, coping skill, etc.).
+- **Mind domain design**: patients cannot change clinical score — step 2 shows restriction info box; activities log to a "Self-Care Effort" score shown separately under the Mind ring.
+- **Spirit domain**: highest base points (12), +15 bonus for full spiritual day (prayer + reflection); form includes presenceFeeling picker, one-word descriptor, private note (never shared with provider).
+- **Points system**: Body 10 pts (+5 Intense, +3 for 7-day streak), Nutrition 8, Community 8, Spirit 12 (+15 full day), Mind 10 (+20 "Reached out for help").
+- **Privacy**: Spirit `privateNote` field is stripped from provider-facing API responses.
+- **Streak calculation**: counts consecutive calendar days with at least 1 logged activity.
 
 ## Key features
 - 5-domain wellness check-ins with radar + trendline visualization
