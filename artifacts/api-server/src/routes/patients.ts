@@ -10,8 +10,10 @@ import {
   wellnessRx,
   appointments,
   messages,
+  patientActivities,
+  patientJournal,
 } from "@workspace/db";
-import { eq, and, desc } from "drizzle-orm";
+import { eq, and, desc, gte, sql } from "drizzle-orm";
 import { requireAuth, requireRole } from "../lib/auth";
 import { getProviderForUser, getPatientForUser } from "../lib/scope";
 
@@ -276,6 +278,267 @@ router.post("/patients/:id/appointments", requireAuth, async (req, res) => {
     })
     .returning();
   res.json(a);
+});
+
+// ── Level helper (self-contained to avoid circular imports) ──────────────────
+const LEVELS = [
+  { name: "Wellness Starter",  stars: 1, minPts: 0,    badge: "⬜" },
+  { name: "Wellness Explorer", stars: 2, minPts: 200,  badge: "🥉" },
+  { name: "Wellness Builder",  stars: 3, minPts: 500,  badge: "🥈" },
+  { name: "Wellness Champion", stars: 4, minPts: 1000, badge: "🥇" },
+  { name: "Wellness Legend",   stars: 5, minPts: 2000, badge: "💎" },
+] as const;
+function getLevelInfo(pts: number) {
+  for (let i = LEVELS.length - 1; i >= 0; i--) {
+    if (pts >= LEVELS[i].minPts) {
+      const next = LEVELS[i + 1] ?? null;
+      return { ...LEVELS[i], index: i, nextLevelPts: next?.minPts ?? null, lifetimePts: pts };
+    }
+  }
+  return { ...LEVELS[0], index: 0, nextLevelPts: LEVELS[1].minPts, lifetimePts: pts };
+}
+
+// ── GET /patients/:id/snapshot ───────────────────────────────────────────────
+router.get("/patients/:id/snapshot", requireAuth, requireRole("provider", "admin"), async (req, res) => {
+  const u = req.user!;
+  const [p] = await db.select().from(patients).where(eq(patients.id, req.params.id)).limit(1);
+  if (!p || p.practiceId !== u.practiceId) return res.status(404).json({ error: "Not found" });
+
+  const [user] = await db.select().from(users).where(eq(users.id, p.userId));
+
+  // Checkins ordered by date
+  const checkins = await db
+    .select().from(wellnessCheckins)
+    .where(eq(wellnessCheckins.patientId, p.id))
+    .orderBy(desc(wellnessCheckins.visitDate));
+
+  const firstClinicalVisitDate = checkins.length > 0
+    ? checkins[checkins.length - 1].visitDate : null;
+  const lastCheckin = checkins[0] ?? null;
+
+  // Last session provider name
+  let lastProviderName: string | null = null;
+  if (lastCheckin?.providerId) {
+    const [prov] = await db
+      .select({ name: users.name, credentials: providers.credentials })
+      .from(providers).innerJoin(users, eq(users.id, providers.userId))
+      .where(eq(providers.id, lastCheckin.providerId)).limit(1);
+    if (prov) lastProviderName = `${prov.name}${prov.credentials ? `, ${prov.credentials}` : ""}`;
+  }
+
+  // Active Rx
+  const activeRx = await db
+    .select().from(wellnessRx)
+    .where(and(eq(wellnessRx.patientId, p.id), eq(wellnessRx.status, "active")));
+
+  // Lifetime points + level
+  const allActs = await db.select({ pts: patientActivities.pointsEarned, domain: patientActivities.domain, activityType: patientActivities.activityType, loggedAt: patientActivities.loggedAt })
+    .from(patientActivities).where(eq(patientActivities.patientId, p.id));
+  const lifetimePts = allActs.reduce((s, a) => s + a.pointsEarned, 0);
+  const levelInfo = getLevelInfo(lifetimePts);
+
+  // Top 3 activity types this month
+  const now = new Date();
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  const monthActs = allActs.filter(a => a.loggedAt >= monthStart);
+  const byType: Record<string, { count: number; domain: string }> = {};
+  for (const a of monthActs) {
+    if (!byType[a.activityType]) byType[a.activityType] = { count: 0, domain: a.domain };
+    byType[a.activityType].count++;
+  }
+  const top3ThisMonth = Object.entries(byType)
+    .sort((a, b) => b[1].count - a[1].count)
+    .slice(0, 3)
+    .map(([activityType, d]) => ({ activityType, domain: d.domain, count: d.count }));
+
+  // Activities since last clinical visit
+  let activitiesSinceLastVisit: typeof allActs = [];
+  if (lastCheckin?.visitDate) {
+    activitiesSinceLastVisit = await db
+      .select({ pts: patientActivities.pointsEarned, domain: patientActivities.domain, activityType: patientActivities.activityType, loggedAt: patientActivities.loggedAt })
+      .from(patientActivities)
+      .where(and(
+        eq(patientActivities.patientId, p.id),
+        gte(patientActivities.loggedAt, lastCheckin.visitDate),
+      ))
+      .orderBy(desc(patientActivities.loggedAt));
+  }
+
+  // Summarize activities since last visit for "before this visit" strip
+  const sinceByType: Record<string, number> = {};
+  for (const a of activitiesSinceLastVisit) {
+    sinceByType[a.activityType] = (sinceByType[a.activityType] ?? 0) + 1;
+  }
+  const sinceStrip = Object.entries(sinceByType)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5)
+    .map(([type, count]) => `${count} ${type.toLowerCase()}${count !== 1 ? "s" : ""}`);
+
+  // Open flags
+  const flags: { type: string; message: string }[] = [];
+  if (lastCheckin) {
+    const daysSince = Math.floor((Date.now() - new Date(lastCheckin.visitDate).getTime()) / 86_400_000);
+    if (daysSince >= 30) flags.push({ type: "review", message: `No clinical visit in ${daysSince} days — 30-day review may be due.` });
+  }
+  if (activeRx.length > 0) {
+    const old = activeRx.filter(r => {
+      const issued = new Date(r.issuedDate);
+      const expiry = new Date(issued.getTime() + r.validDays * 86_400_000);
+      return expiry <= new Date();
+    });
+    if (old.length > 0) flags.push({ type: "rx", message: `${old.length} Wellness Rx past validity date — follow-up recommended.` });
+  }
+
+  // DOB → age
+  let age: number | null = null;
+  if (p.dateOfBirth) {
+    const dob = new Date(p.dateOfBirth);
+    age = Math.floor((Date.now() - dob.getTime()) / (365.25 * 86_400_000));
+  }
+
+  res.json({
+    patient: { ...p, name: user?.name, email: user?.email, age },
+    firstClinicalVisitDate,
+    lastCheckin,
+    lastProviderName,
+    activeRx,
+    levelInfo,
+    lifetimePts,
+    top3ThisMonth,
+    sinceStrip,
+    daysSinceLastVisit: lastCheckin
+      ? Math.floor((Date.now() - new Date(lastCheckin.visitDate).getTime()) / 86_400_000)
+      : null,
+    flags,
+  });
+});
+
+// ── GET /patients/:id/app-context ────────────────────────────────────────────
+router.get("/patients/:id/app-context", requireAuth, requireRole("provider", "admin"), async (req, res) => {
+  const u = req.user!;
+  const [p] = await db.select().from(patients).where(eq(patients.id, req.params.id)).limit(1);
+  if (!p || p.practiceId !== u.practiceId) return res.status(404).json({ error: "Not found" });
+
+  // First clinical visit date
+  const [firstCheckin] = await db
+    .select().from(wellnessCheckins)
+    .where(eq(wellnessCheckins.patientId, p.id))
+    .orderBy(wellnessCheckins.visitDate).limit(1);
+  const firstClinicalVisitDate = firstCheckin?.visitDate ?? null;
+
+  // All activities
+  const allActs = await db
+    .select({
+      domain: patientActivities.domain,
+      activityType: patientActivities.activityType,
+      loggedAt: patientActivities.loggedAt,
+    })
+    .from(patientActivities).where(eq(patientActivities.patientId, p.id));
+
+  // Days active in last 30 days
+  const thirtyDaysAgo = new Date(); thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+  const recentActs = allActs.filter(a => a.loggedAt >= thirtyDaysAgo);
+  const uniqueDays = new Set(recentActs.map(a => a.loggedAt.toISOString().slice(0, 10)));
+  const daysActiveInPast30 = uniqueDays.size;
+
+  // Domain frequency
+  const DOMAINS_LIST = ["Mind", "Body", "Nutrition", "Spirit", "Community"];
+  const domainCounts: Record<string, number> = {};
+  for (const d of DOMAINS_LIST) domainCounts[d] = 0;
+  for (const a of allActs) domainCounts[a.domain] = (domainCounts[a.domain] ?? 0) + 1;
+
+  const sorted = Object.entries(domainCounts).sort((a, b) => b[1] - a[1]);
+  const favoriteDomain = sorted[0]?.[0] ?? null;
+  const leastEngagedDomain = sorted[sorted.length - 1]?.[0] ?? null;
+
+  // Days since last activity in least engaged domain
+  let daysWithoutLeastEngaged = 0;
+  if (leastEngagedDomain) {
+    const leastActs = allActs.filter(a => a.domain === leastEngagedDomain);
+    if (leastActs.length === 0) {
+      daysWithoutLeastEngaged = Math.floor((Date.now() - new Date(p.createdAt).getTime()) / 86_400_000);
+    } else {
+      const lastLeast = leastActs.sort((a, b) => b.loggedAt.getTime() - a.loggedAt.getTime())[0];
+      daysWithoutLeastEngaged = Math.floor((Date.now() - new Date(lastLeast.loggedAt).getTime()) / 86_400_000);
+    }
+  }
+
+  // Journal counts
+  const [jTotal] = await db
+    .select({ total: sql<number>`COUNT(*)::int` })
+    .from(patientJournal).where(eq(patientJournal.patientId, p.id));
+  const [jShared] = await db
+    .select({ total: sql<number>`COUNT(*)::int` })
+    .from(patientJournal).where(and(eq(patientJournal.patientId, p.id), eq(patientJournal.isShared, true)));
+
+  const journalTotal = Number(jTotal?.total ?? 0);
+  const journalShared = Number(jShared?.total ?? 0);
+
+  // Was independent user?
+  const appJoinDate = new Date(p.createdAt);
+  const wasIndependentUser = firstClinicalVisitDate
+    ? appJoinDate < new Date(firstClinicalVisitDate)
+    : true;
+  const daysBeforeFirstVisit = (wasIndependentUser && firstClinicalVisitDate)
+    ? Math.floor((new Date(firstClinicalVisitDate).getTime() - appJoinDate.getTime()) / 86_400_000)
+    : 0;
+
+  // Auto-generated clinical context note
+  let contextNote = "Clinical Context Note: ";
+  if (wasIndependentUser && daysBeforeFirstVisit > 0) {
+    contextNote += `This patient downloaded the app ${daysBeforeFirstVisit} day${daysBeforeFirstVisit !== 1 ? "s" : ""} before their first clinical visit and has logged ${allActs.length} activities independently.`;
+  } else {
+    contextNote += `This patient began using the Kel app after their first clinical visit and has logged ${allActs.length} total activities.`;
+  }
+  if (favoriteDomain) contextNote += ` Their most engaged domain is ${favoriteDomain}`;
+  if (leastEngagedDomain && leastEngagedDomain !== favoriteDomain) {
+    contextNote += ` and their least engaged domain is ${leastEngagedDomain}.`;
+    if (daysWithoutLeastEngaged > 14) {
+      contextNote += ` They have not logged any ${leastEngagedDomain} activities in ${daysWithoutLeastEngaged} days, which may warrant exploration.`;
+    }
+  } else {
+    contextNote += ".";
+  }
+
+  res.json({
+    appJoinDate: p.createdAt,
+    firstClinicalVisitDate,
+    wasIndependentUser,
+    daysBeforeFirstVisit,
+    daysActiveInPast30,
+    totalActivities: allActs.length,
+    favoriteDomain,
+    leastEngagedDomain,
+    daysWithoutLeastEngaged,
+    journalTotal,
+    journalShared,
+    domainCounts,
+    contextNote,
+    shareActivityLog: p.shareActivityLog,
+    allowPartnerClinicAccess: p.allowPartnerClinicAccess,
+  });
+});
+
+// ── GET /privacy-settings (patient reads own) ─────────────────────────────────
+router.get("/privacy-settings", requireAuth, async (req, res) => {
+  const me = await getPatientForUser(req.user!);
+  if (!me) return res.status(404).json({ error: "Patient not found" });
+  res.json({
+    shareActivityLog: me.shareActivityLog,
+    allowPartnerClinicAccess: me.allowPartnerClinicAccess,
+  });
+});
+
+// ── PUT /privacy-settings (patient updates own) ───────────────────────────────
+router.put("/privacy-settings", requireAuth, async (req, res) => {
+  const me = await getPatientForUser(req.user!);
+  if (!me) return res.status(404).json({ error: "Patient not found" });
+  const { shareActivityLog, allowPartnerClinicAccess } = req.body ?? {};
+  const patch: Partial<{ shareActivityLog: boolean; allowPartnerClinicAccess: boolean }> = {};
+  if (typeof shareActivityLog === "boolean") patch.shareActivityLog = shareActivityLog;
+  if (typeof allowPartnerClinicAccess === "boolean") patch.allowPartnerClinicAccess = allowPartnerClinicAccess;
+  const [updated] = await db.update(patients).set(patch).where(eq(patients.id, me.id)).returning();
+  res.json({ shareActivityLog: updated.shareActivityLog, allowPartnerClinicAccess: updated.allowPartnerClinicAccess });
 });
 
 export default router;

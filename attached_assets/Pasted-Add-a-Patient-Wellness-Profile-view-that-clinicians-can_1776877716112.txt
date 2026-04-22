@@ -1,0 +1,91 @@
+Add a Patient Wellness Profile view that clinicians can access — giving them a full picture of who the patient is before, during, and between sessions. This is especially important for new patients who may have been using the Kel app independently before their first clinical visit.
+THE CLINICIAN PATIENT PROFILE — NEW LAYOUT
+Redesign the patient profile page for providers. It should now have these tabs:
+Tab 1 — Snapshot (the first thing a clinician sees)
+A one-page summary designed to be read in 60 seconds before a session. Show:
+
+Patient name, age, pronouns (if set), cultural identity, languages, spiritual tradition
+A "Patient Since" date — when they joined the app AND when they had their first clinical visit (these may be different if they downloaded the app independently first)
+Current star level and badge (wellness engagement context — a Wellness Champion patient is very different to manage than a Wellness Starter)
+Last clinical visit date and which provider saw them
+Current 5-domain scores (radar chart, compact)
+Top 3 most logged activities this month (tells the provider what the patient is actively working on)
+Active Wellness Rx (list, with status badges)
+Any open flags (30-day review due, Wellness Rx follow-up, etc.)
+A "Before This Visit" strip — automatically pulls any self-logged activities since the last session: "Since your last visit 14 days ago, this patient logged: 3 yoga sessions, 2 Bible study entries, 4 gym workouts, 1 community event"
+
+This strip alone changes everything about a session opening. Instead of "how have you been?" the provider can say "I see you've been doing yoga and attending Bible study — how has that been for you?"
+Tab 2 — Wellness Journey
+Full history of the patient's self-tracked activities in a timeline. Provider sees:
+
+All logged activities (domain, type, date, duration, mood before/after)
+Private journal entries are NOT shown — only entries the patient explicitly shared
+The monthly heatmap calendar (read-only view for provider)
+Domain trend lines over time — how each domain has moved over months
+All medals and achievements earned (trophy shelf)
+Streak history
+
+Tab 3 — Clinical Record
+What the provider has always been able to see:
+
+All Wellness Check-In scores from clinical visits
+Care Plan (current + version history)
+All Wellness Rx (issued, completed, expired)
+Session notes
+Cultural Lens profile
+
+Tab 4 — App Usage Context
+This is the new insight layer — tells the clinician how the patient is using the app outside of clinical care:
+Show these metrics:
+
+App first downloaded: [date] — this tells the provider if the patient was self-managing before seeking clinical care
+Days active in app in the past 30 days
+Total activities logged (lifetime)
+Favorite domain to track (which domain they log most)
+Least engaged domain (which they rarely log — may indicate avoidance)
+Daily content opened: X times this week (tells provider if spiritual content is resonating)
+Journal entries written: X total, X shared with care team
+Whether patient has Wellness Rx from another practice (shows if they were referred in from a partner clinic)
+
+Add a clinical insight box at the bottom — a yellow (#FAEEDA) card that auto-generates a note for the provider:
+"Clinical Context Note: This patient downloaded the app [X days] before their first clinical visit and has logged [X] activities independently. Their most engaged domain is [domain] and their least engaged is [domain]. They have not logged any [domain] activities in [X] days, which may warrant exploration."
+This note is generated automatically by the app logic — no AI needed, just conditional statements based on the data.
+Tab 5 — Goals & Rewards
+Provider sees the full gamification view:
+
+Current level and badge
+All medals earned (by domain and month)
+All achievements unlocked
+Current streak
+Monthly points breakdown by domain
+
+This helps the provider have motivating conversations: "I can see you're 80 points away from your next level — you're so close. What's one thing you could do this week to get there?"
+
+CLINICIAN ONBOARDING CONTEXT FEATURE
+Add this specific flow: when a clinician opens a patient profile for the very first time (first visit), show a full-screen modal called "Patient Wellness Context" before they access anything else. It shows:
+
+A summary of how long the patient has been using the app
+Whether they were using it independently before seeking clinical care (yes/no — calculated from app join date vs first clinical visit date)
+Their top 3 activities logged
+Their current wellness level and star rating
+Any Wellness Rx they've received from other practices (if applicable)
+A single action button: "Start Session" — closes the modal and opens the session flow
+
+This takes 15 seconds to read and completely changes the quality of the first clinical interaction.
+
+PRIVACY AND CONTROL — very important
+Add these patient controls to their Settings page:
+
+"What can my provider see?" — a clear checklist showing exactly what is and isn't visible to their care team:
+
+✅ My domain scores (visible to provider)
+✅ My logged activities (visible to provider)
+✅ My medals and achievements (visible to provider)
+✅ Journal entries I've chosen to share (visible)
+❌ My private journal entries (never visible unless I share)
+❌ My private activity notes marked as private (never visible)
+❌ My exact GPS location (never stored after check-in)
+
+
+Toggle: "Share my wellness activity log with my care team" (on by default, can be turned off)
+Toggle: "Allow new providers at partner clinics to see my Snapshot tab" (off by default — patient must consent)

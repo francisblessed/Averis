@@ -9,8 +9,8 @@ A full-stack production SaaS for whole-person, culturally-affirmed clinical care
 
 ## Roles
 - **Admin** — Practice dashboard, providers, patients
-- **Provider** — Today queue, panel, patient detail (5 tabs), 5-step session flow, Wellness Rx
-- **Patient** — Dashboard, Wellness Map, Care Plan, Wellness Rx, Cultural Lens, Messages, Booking, Journal, Settings
+- **Provider** — Today queue, panel, patient detail (5 tabs: Snapshot / Wellness Journey / Clinical Record / App Context / Goals & Rewards), 5-step session flow, Wellness Rx, clinician first-visit modal
+- **Patient** — Dashboard, Wellness Map, Care Plan, Wellness Rx, Cultural Lens, Messages, Booking, Journal, Settings (with Privacy Controls)
 
 ## Demo accounts (password: `password`)
 - `admin@kel.health` (admin)
@@ -24,6 +24,8 @@ A full-stack production SaaS for whole-person, culturally-affirmed clinical care
 
 ## Database (16 tables)
 practices, users, providers, patients, wellness_checkins, care_plans, care_plan_history, wellness_rx, sessions, appointments, messages, wellness_visits, daily_content, patient_saved_content, patient_journal, patient_notifications, patient_activities.
+
+`patients` table includes `share_activity_log` (bool, default true) and `allow_partner_clinic_access` (bool, default false) privacy columns.
 
 ## Polish Pass (April 2026)
 - **Confirmation modals** (AlertDialog): Delete Patient (admin), Remove Provider (admin), Mark Rx Complete, Submit Session — all with destructive red confirm button.

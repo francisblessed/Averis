@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { Link, useParams, useLocation } from "wouter";
 import { api, apiUrl, tokenStorage } from "@/lib/api";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -18,143 +18,42 @@ import { WellnessRadar } from "@/components/WellnessRadar";
 import { AutoSaveIndicator } from "@/components/AutoSaveIndicator";
 import { useAutoSave } from "@/lib/useAutoSave";
 import { DOMAINS, fmtDate, fmtRelative } from "@/lib/domain";
-import { ArrowLeft, Save, FileText, Download, Plus, ClipboardList, History, Loader2, Eye, Clock, MapPin, Calendar } from "lucide-react";
+import {
+  LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend,
+} from "recharts";
+import {
+  ArrowLeft, Save, FileText, Download, Plus, ClipboardList, History, Loader2,
+  Eye, Clock, MapPin, Calendar, Trophy, AlertTriangle, CheckCircle,
+  Smartphone, Zap, Activity, Target, Star,
+} from "lucide-react";
 import { toast } from "@/components/ui/sonner";
 
-export default function PatientDetail() {
-  const { id } = useParams<{ id: string }>();
-  const [, navigate] = useLocation();
-  const [data, setData] = useState<any | null>(null);
-  const [engagement, setEngagement] = useState<any | null>(null);
-  const reload = () => api(`/patients/${id}`).then(setData);
-  useEffect(() => {
-    reload();
-    api(`/patients/${id}/engagement`).then(setEngagement).catch(() => {});
-  }, [id]);
-  if (!data) return <div className="p-8 flex items-center gap-2 text-muted-foreground" role="status"><Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> Loading…</div>;
+// ── Level constants ──────────────────────────────────────────────────────────
+const LEVELS = [
+  { name: "Wellness Starter",  badge: "⬜", minPts: 0,    color: "#9CA3AF" },
+  { name: "Wellness Explorer", badge: "🥉", minPts: 200,  color: "#CD7F32" },
+  { name: "Wellness Builder",  badge: "🥈", minPts: 500,  color: "#C0C0C0" },
+  { name: "Wellness Champion", badge: "🥇", minPts: 1000, color: "#FFD700" },
+  { name: "Wellness Legend",   badge: "💎", minPts: 2000, color: "#E5E4E2" },
+];
 
-  const p = data.patient;
-  const latest = data.checkins?.[0];
-  const previous = data.checkins?.[1];
-  const initials = p.name?.split(" ").map((s: string) => s[0]).join("").slice(0, 2);
-
-  return (
-    <div className="p-6 lg:p-8 space-y-6">
-      <Link href="/patients" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--teal))] rounded">
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to patients
-      </Link>
-
-      <div className="flex flex-wrap gap-4 items-start justify-between">
-        <div className="flex items-center gap-4">
-          <div className="h-14 w-14 rounded-full bg-teal/10 text-[hsl(var(--teal))] flex items-center justify-center font-bold text-lg shrink-0" aria-hidden="true">
-            {initials}
-          </div>
-          <div>
-            <h1 className="text-2xl lg:text-3xl font-bold text-navy">{p.name}</h1>
-            <div className="text-sm text-muted-foreground mt-0.5">
-              {p.pronouns && <span>{p.pronouns} · </span>}
-              {p.dateOfBirth && <span>DOB {fmtDate(p.dateOfBirth)} · </span>}
-              {p.culturalIdentity ?? "Cultural Lens not started"}
-            </div>
-            <div className="text-xs text-muted-foreground mt-0.5">{p.email} · {p.phone || "no phone"}</div>
-          </div>
-        </div>
-        <div className="flex gap-2 flex-wrap">
-          <Button variant="outline" onClick={() => navigate(`/session/${p.id}`)}>
-            <ClipboardList className="h-4 w-4 mr-1.5" aria-hidden="true" /> Start session
-          </Button>
-          <Button className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90" onClick={() => navigate(`/rx/${p.id}`)}>
-            <Plus className="h-4 w-4 mr-1.5" aria-hidden="true" /> Issue Wellness Rx
-          </Button>
-        </div>
-      </div>
-
-      <Tabs defaultValue="overview" className="space-y-4">
-        <TabsList className="grid grid-cols-6 w-full max-w-3xl">
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="cultural">Cultural Lens</TabsTrigger>
-          <TabsTrigger value="careplan">Care Plan</TabsTrigger>
-          <TabsTrigger value="rx">Rx</TabsTrigger>
-          <TabsTrigger value="visits">Visits</TabsTrigger>
-          <TabsTrigger value="history">History</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="overview" className="space-y-4">
-          <div className="grid lg:grid-cols-2 gap-4">
-            <Card>
-              <CardHeader><CardTitle>Wellness Radar</CardTitle></CardHeader>
-              <CardContent>
-                {latest ? (
-                  <WellnessRadar
-                    chartName={`wellness-radar-${p.name?.replace(/\s+/g, "-").toLowerCase()}`}
-                    current={{ mind: latest.mindScore, body: latest.bodyScore, nutrition: latest.nutritionScore, spirit: latest.spiritScore, community: latest.communityScore }}
-                    previous={previous && { mind: previous.mindScore, body: previous.bodyScore, nutrition: previous.nutritionScore, spirit: previous.spiritScore, community: previous.communityScore }}
-                  />
-                ) : (
-                  <p className="text-sm text-muted-foreground py-12 text-center">No wellness check-ins yet.</p>
-                )}
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <CardTitle>Care snapshot</CardTitle>
-                  {engagement && (
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${
-                        engagement.color === "green" ? "bg-emerald-100 text-emerald-700" :
-                        engagement.color === "yellow" ? "bg-amber-100 text-amber-700" :
-                        "bg-red-100 text-red-600"
-                      }`}
-                      title={`Engagement score: ${engagement.score}/100`}
-                    >
-                      {engagement.color === "green" ? "🟢" : engagement.color === "yellow" ? "🟡" : "🔴"}
-                      {engagement.score}/100 · {engagement.label}
-                    </span>
-                  )}
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-1">
-                <Row label="Reason for visit"  value={p.reasonForVisit ?? "—"} />
-                <Row label="Insurance"         value={p.insuranceCarrier ? `${p.insuranceCarrier} · ${p.insuranceMemberId ?? "—"}` : "—"} />
-                <Row label="Languages"         value={(p.languages || []).join(", ") || "—"} />
-                <Row label="Faith"             value={p.faithTradition ?? "—"} />
-                <Row label="Family structure"  value={p.familyStructure ?? "—"} />
-                <Row label="Last check-in"     value={latest ? fmtRelative(latest.visitDate) : "Never"} />
-                <Row label="Active Rx"         value={String(data.wellnessRx.filter((r: any) => r.status === "active").length)} />
-                <Row label="Provider"          value={data.provider ? `${data.provider.name}, ${data.provider.credentials}` : "—"} />
-                {engagement && (
-                  <div className="pt-1 text-xs text-muted-foreground">
-                    {engagement.visitsThisMonth} visit{engagement.visitsThisMonth !== 1 ? "s" : ""} this month ·{" "}
-                    {engagement.journalThisMonth} journal {engagement.journalThisMonth !== 1 ? "entries" : "entry"} ·{" "}
-                    {engagement.savedThisWeek} saved this week
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </div>
-        </TabsContent>
-
-        <TabsContent value="cultural">
-          <CulturalLensPanel patient={p} onSaved={reload} />
-        </TabsContent>
-        <TabsContent value="careplan">
-          <CarePlanPanel patientId={p.id} plan={data.carePlan} onSaved={reload} />
-        </TabsContent>
-        <TabsContent value="rx">
-          <RxPanel patientId={p.id} list={data.wellnessRx} onChanged={reload} />
-        </TabsContent>
-        <TabsContent value="visits">
-          <VisitHistoryPanel patientId={p.id} />
-        </TabsContent>
-        <TabsContent value="history">
-          <HistoryPanel checkins={data.checkins} planId={data.carePlan?.id} patientId={p.id} />
-        </TabsContent>
-      </Tabs>
-    </div>
-  );
+// ── Domain colour helper ──────────────────────────────────────────────────────
+function domainColor(d: string) {
+  const m: Record<string, string> = {
+    Mind: "#7F77DD", Body: "#00B4A0", Nutrition: "#639922",
+    Spirit: "#BA7517", Community: "#378ADD",
+  };
+  return m[d] ?? "#00B4A0";
 }
 
+function domainEmoji(d: string) {
+  const m: Record<string, string> = {
+    Mind: "🧠", Body: "💪", Nutrition: "🥦", Spirit: "✨", Community: "🤝",
+  };
+  return m[d] ?? "🌿";
+}
+
+// ── Row helper ───────────────────────────────────────────────────────────────
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex justify-between gap-4 text-sm py-2 border-b last:border-0">
@@ -164,6 +63,803 @@ function Row({ label, value }: { label: string; value: string }) {
   );
 }
 
+// ══════════════════════════════════════════════════════════════════════════════
+// CLINICIAN FIRST-VISIT MODAL
+// ══════════════════════════════════════════════════════════════════════════════
+function PatientWellnessContextModal({
+  open, snapshot, onClose, onStartSession,
+}: {
+  open: boolean;
+  snapshot: any;
+  onClose: () => void;
+  onStartSession: () => void;
+}) {
+  if (!snapshot) return null;
+  const { patient, levelInfo, top3ThisMonth, sinceStrip, daysSinceLastVisit } = snapshot;
+
+  const appDaysAgo = patient.createdAt
+    ? Math.floor((Date.now() - new Date(patient.createdAt).getTime()) / 86_400_000)
+    : null;
+
+  return (
+    <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle className="text-xl font-bold text-navy">Patient Wellness Context</DialogTitle>
+          <p className="text-sm text-muted-foreground mt-1">
+            A 15-second overview before your session with {patient.name}.
+          </p>
+        </DialogHeader>
+        <div className="space-y-4 pt-1">
+          {/* App usage context */}
+          <div className="rounded-lg bg-blue-50 border border-blue-200 px-4 py-3 space-y-1">
+            <p className="text-xs font-semibold text-blue-700 uppercase tracking-wide flex items-center gap-1.5">
+              <Smartphone className="h-3.5 w-3.5" /> App Context
+            </p>
+            {appDaysAgo !== null && (
+              <p className="text-sm text-blue-900">
+                Using Kel for <strong>{appDaysAgo} day{appDaysAgo !== 1 ? "s" : ""}</strong>
+                {snapshot.firstClinicalVisitDate && appDaysAgo > 0 && (
+                  <span className="text-blue-700"> — was self-managing before first clinical visit</span>
+                )}
+              </p>
+            )}
+          </div>
+
+          {/* Current level */}
+          <div className="rounded-lg border px-4 py-3 flex items-center gap-3">
+            <span className="text-3xl" aria-hidden="true">{levelInfo?.badge}</span>
+            <div>
+              <p className="font-semibold text-navy">{levelInfo?.name}</p>
+              <p className="text-xs text-muted-foreground">{snapshot.lifetimePts ?? 0} lifetime wellness points</p>
+            </div>
+          </div>
+
+          {/* Top 3 activities */}
+          {top3ThisMonth?.length > 0 && (
+            <div>
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">
+                Top Activities This Month
+              </p>
+              <div className="space-y-1.5">
+                {top3ThisMonth.map((a: any) => (
+                  <div key={a.activityType} className="flex items-center gap-2 text-sm">
+                    <span className="text-base">{domainEmoji(a.domain)}</span>
+                    <span className="font-medium text-navy">{a.activityType}</span>
+                    <span className="text-muted-foreground ml-auto">{a.count}×</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Since last visit strip */}
+          {sinceStrip?.length > 0 && daysSinceLastVisit !== null && (
+            <div className="rounded-lg bg-teal-50 border border-teal-200 px-4 py-3">
+              <p className="text-xs font-semibold text-teal-700 uppercase tracking-wide mb-1">
+                Since Last Visit ({daysSinceLastVisit} days ago)
+              </p>
+              <p className="text-sm text-teal-900">
+                This patient logged: <strong>{sinceStrip.join(", ")}</strong>
+              </p>
+            </div>
+          )}
+
+          <div className="pt-2 flex gap-3">
+            <Button
+              className="flex-1 bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90"
+              onClick={onStartSession}
+            >
+              <ClipboardList className="h-4 w-4 mr-1.5" aria-hidden="true" /> Start Session
+            </Button>
+            <Button variant="outline" onClick={onClose}>View Profile</Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// TAB 1 — SNAPSHOT
+// ══════════════════════════════════════════════════════════════════════════════
+function SnapshotTab({ snapshot, loading }: { snapshot: any; loading: boolean }) {
+  if (loading) return (
+    <div className="flex items-center gap-2 py-12 text-muted-foreground" role="status">
+      <Loader2 className="h-5 w-5 animate-spin" /> Loading snapshot…
+    </div>
+  );
+  if (!snapshot) return <p className="text-muted-foreground py-8">Snapshot unavailable.</p>;
+
+  const {
+    patient, firstClinicalVisitDate, lastCheckin, lastProviderName,
+    levelInfo, activeRx, top3ThisMonth, sinceStrip, daysSinceLastVisit, flags,
+  } = snapshot;
+
+  const age = patient.age;
+
+  return (
+    <div className="space-y-4">
+      {/* Flags */}
+      {flags?.length > 0 && (
+        <div className="space-y-2">
+          {flags.map((f: any, i: number) => (
+            <div key={i} className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 px-4 py-2.5">
+              <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
+              <p className="text-sm text-amber-800">{f.message}</p>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Before-this-visit strip */}
+      {sinceStrip?.length > 0 && (
+        <div className="rounded-lg bg-teal-50 border border-teal-300 px-4 py-3">
+          <p className="text-xs font-semibold text-teal-700 uppercase tracking-wide mb-1">
+            Since Last Visit {daysSinceLastVisit !== null ? `(${daysSinceLastVisit} days ago)` : ""}
+          </p>
+          <p className="text-sm text-teal-900">
+            This patient logged: <strong>{sinceStrip.join(", ")}</strong>. Use this to open the session with something specific.
+          </p>
+        </div>
+      )}
+
+      <div className="grid lg:grid-cols-3 gap-4">
+        {/* Quick facts */}
+        <Card>
+          <CardHeader className="pb-2"><CardTitle className="text-sm">Patient Overview</CardTitle></CardHeader>
+          <CardContent className="space-y-0.5">
+            {age !== null && <Row label="Age" value={`${age} years old`} />}
+            {patient.pronouns && <Row label="Pronouns" value={patient.pronouns} />}
+            {patient.culturalIdentity && <Row label="Cultural identity" value={patient.culturalIdentity} />}
+            {(patient.languages || []).length > 0 && (
+              <Row label="Languages" value={patient.languages.join(", ")} />
+            )}
+            {patient.faithTradition && <Row label="Faith tradition" value={patient.faithTradition} />}
+            <Row label="Patient since" value={fmtDate(patient.createdAt)} />
+            {firstClinicalVisitDate && (
+              <Row label="First clinical visit" value={fmtDate(firstClinicalVisitDate)} />
+            )}
+            <Row label="Last clinical visit" value={lastCheckin ? fmtDate(lastCheckin.visitDate) : "None yet"} />
+            {lastProviderName && <Row label="Last seen by" value={lastProviderName} />}
+          </CardContent>
+        </Card>
+
+        {/* Wellness level */}
+        <Card>
+          <CardHeader className="pb-2"><CardTitle className="text-sm">Wellness Engagement</CardTitle></CardHeader>
+          <CardContent>
+            {levelInfo ? (
+              <div className="flex flex-col items-center gap-2 py-2">
+                <span className="text-5xl">{levelInfo.badge}</span>
+                <p className="font-bold text-navy text-center">{levelInfo.name}</p>
+                <p className="text-xs text-muted-foreground">{snapshot.lifetimePts ?? 0} lifetime points</p>
+                {levelInfo.nextLevelPts !== null && (
+                  <div className="w-full mt-1">
+                    <div className="flex justify-between text-xs text-muted-foreground mb-1">
+                      <span>{levelInfo.minPts} pts</span>
+                      <span>{levelInfo.nextLevelPts} pts</span>
+                    </div>
+                    <div className="h-2 rounded-full bg-gray-100">
+                      <div
+                        className="h-2 rounded-full transition-all"
+                        style={{
+                          width: `${Math.min(100, Math.round(((snapshot.lifetimePts - levelInfo.minPts) / (levelInfo.nextLevelPts - levelInfo.minPts)) * 100))}%`,
+                          background: "hsl(var(--teal))",
+                        }}
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground py-4 text-center">No wellness data yet.</p>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Top 3 activities */}
+        <Card>
+          <CardHeader className="pb-2"><CardTitle className="text-sm">Top Activities This Month</CardTitle></CardHeader>
+          <CardContent>
+            {top3ThisMonth?.length > 0 ? (
+              <div className="space-y-2">
+                {top3ThisMonth.map((a: any, i: number) => (
+                  <div key={a.activityType} className="flex items-center gap-2">
+                    <span className="text-lg shrink-0">{domainEmoji(a.domain)}</span>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-navy truncate">{a.activityType}</p>
+                      <p className="text-xs text-muted-foreground">{a.domain}</p>
+                    </div>
+                    <Badge variant="secondary">{a.count}×</Badge>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground py-4 text-center">No activities logged this month.</p>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid lg:grid-cols-2 gap-4">
+        {/* Wellness radar */}
+        {lastCheckin && (
+          <Card>
+            <CardHeader className="pb-2"><CardTitle className="text-sm">Current Domain Scores</CardTitle></CardHeader>
+            <CardContent>
+              <WellnessRadar
+                chartName="snapshot-radar"
+                current={{
+                  mind: lastCheckin.mindScore, body: lastCheckin.bodyScore,
+                  nutrition: lastCheckin.nutritionScore, spirit: lastCheckin.spiritScore,
+                  community: lastCheckin.communityScore,
+                }}
+              />
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Active Rx */}
+        <Card>
+          <CardHeader className="pb-2"><CardTitle className="text-sm">Active Wellness Rx</CardTitle></CardHeader>
+          <CardContent>
+            {activeRx?.length > 0 ? (
+              <div className="space-y-2">
+                {activeRx.map((r: any) => (
+                  <div key={r.id} className="flex items-center gap-2 rounded-md border p-2.5">
+                    <Badge style={{ background: domainColor(r.domain), color: "white" }}>{r.domain}</Badge>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-navy truncate">{r.serviceType}</p>
+                      <p className="text-xs text-muted-foreground">Issued {fmtDate(r.issuedDate)}</p>
+                    </div>
+                    <Badge className="bg-teal-100 text-teal-700 border-0">active</Badge>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground py-4 text-center">No active Wellness Rx.</p>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// TAB 2 — WELLNESS JOURNEY
+// ══════════════════════════════════════════════════════════════════════════════
+function WellnessJourneyTab({ patientId, checkins }: { patientId: string; checkins: any[] }) {
+  const [activities, setActivities] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    api(`/activities?patientId=${patientId}&limit=200`)
+      .then((r: any) => setActivities(r))
+      .finally(() => setLoading(false));
+  }, [patientId]);
+
+  // Build heatmap: last 84 days
+  const heatmapData = (() => {
+    const map: Record<string, number> = {};
+    for (const a of activities) {
+      const day = new Date(a.loggedAt).toISOString().slice(0, 10);
+      map[day] = (map[day] ?? 0) + 1;
+    }
+    const cells: { date: string; count: number }[] = [];
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    for (let i = 83; i >= 0; i--) {
+      const d = new Date(today); d.setDate(today.getDate() - i);
+      const key = d.toISOString().slice(0, 10);
+      cells.push({ date: key, count: map[key] ?? 0 });
+    }
+    return cells;
+  })();
+
+  const heatColor = (count: number) => {
+    if (count === 0) return "#F3F4F6";
+    if (count === 1) return "#99E6DE";
+    if (count <= 3) return "#33CEC0";
+    return "#00B4A0";
+  };
+
+  // Domain trend chart from checkins
+  const trendData = [...checkins]
+    .reverse()
+    .slice(-12)
+    .map((c) => ({
+      date: fmtDate(c.visitDate),
+      Mind: c.mindScore,
+      Body: c.bodyScore,
+      Nutrition: c.nutritionScore,
+      Spirit: c.spiritScore,
+      Community: c.communityScore,
+    }));
+
+  // Group activities by month for medals
+  const medalMonths: Record<string, Record<string, number>> = {};
+  for (const a of activities) {
+    const monthKey = new Date(a.loggedAt).toISOString().slice(0, 7);
+    if (!medalMonths[monthKey]) medalMonths[monthKey] = {};
+    medalMonths[monthKey][a.domain] = (medalMonths[monthKey][a.domain] ?? 0) + (a.pointsEarned ?? 0);
+  }
+  const earnedMedals: { domain: string; month: string }[] = [];
+  for (const [month, domains] of Object.entries(medalMonths)) {
+    for (const [domain, pts] of Object.entries(domains)) {
+      if (pts >= 100) earnedMedals.push({ domain, month });
+    }
+  }
+
+  if (loading) return (
+    <div className="flex items-center gap-2 py-12 text-muted-foreground" role="status">
+      <Loader2 className="h-5 w-5 animate-spin" /> Loading wellness journey…
+    </div>
+  );
+
+  return (
+    <div className="space-y-6">
+      {/* Activity heatmap */}
+      <Card>
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm flex items-center gap-2">
+            <Activity className="h-4 w-4 text-[hsl(var(--teal))]" /> Activity Heatmap — Last 12 Weeks
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="overflow-x-auto">
+            <div className="grid gap-1" style={{ gridTemplateColumns: "repeat(12, 1fr)", minWidth: 480 }}>
+              {Array.from({ length: 12 }).map((_, weekIdx) => (
+                <div key={weekIdx} className="flex flex-col gap-1">
+                  {heatmapData.slice(weekIdx * 7, weekIdx * 7 + 7).map((cell) => (
+                    <div
+                      key={cell.date}
+                      title={`${cell.date}: ${cell.count} activity${cell.count !== 1 ? "ies" : "y"}`}
+                      className="h-5 w-5 rounded-sm cursor-default"
+                      style={{ background: heatColor(cell.count) }}
+                    />
+                  ))}
+                </div>
+              ))}
+            </div>
+            <div className="flex items-center gap-2 mt-3 text-xs text-muted-foreground">
+              <span>Less</span>
+              {[0, 1, 2, 4].map((n) => (
+                <div key={n} className="h-3.5 w-3.5 rounded-sm" style={{ background: heatColor(n) }} />
+              ))}
+              <span>More</span>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Domain trend lines */}
+      {trendData.length > 1 && (
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm flex items-center gap-2">
+              <Target className="h-4 w-4 text-[hsl(var(--teal))]" /> Domain Scores Over Time
+            </CardTitle>
+            <CardDescription className="text-xs">From clinical wellness check-ins</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ResponsiveContainer width="100%" height={220}>
+              <LineChart data={trendData}>
+                <XAxis dataKey="date" tick={{ fontSize: 10 }} />
+                <YAxis domain={[0, 10]} tick={{ fontSize: 10 }} />
+                <Tooltip />
+                <Legend wrapperStyle={{ fontSize: 12 }} />
+                {DOMAINS.map((d) => (
+                  <Line
+                    key={d.key}
+                    type="monotone"
+                    dataKey={d.label}
+                    stroke={d.hex}
+                    strokeWidth={2}
+                    dot={false}
+                  />
+                ))}
+              </LineChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Medals earned */}
+      {earnedMedals.length > 0 && (
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm flex items-center gap-2">
+              <Trophy className="h-4 w-4 text-amber-500" /> Domain Medals Earned
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex flex-wrap gap-2">
+              {earnedMedals.map((m, i) => (
+                <div
+                  key={i}
+                  className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold border"
+                  style={{ borderColor: domainColor(m.domain), color: domainColor(m.domain), background: `${domainColor(m.domain)}15` }}
+                >
+                  🏅 {m.domain} — {new Date(m.month + "-01").toLocaleDateString("en-US", { month: "long", year: "numeric" })}
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Activity timeline */}
+      <Card>
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm flex items-center gap-2">
+            <Clock className="h-4 w-4 text-[hsl(var(--teal))]" /> Activity Log
+          </CardTitle>
+          <CardDescription className="text-xs">Private notes and private journal entries are not shown.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {activities.length === 0 ? (
+            <p className="text-sm text-muted-foreground py-6 text-center">No activities logged yet.</p>
+          ) : (
+            <div className="space-y-2" role="list">
+              {activities.map((a) => (
+                <div key={a.id} className="flex items-start gap-3 rounded-lg border p-3" role="listitem">
+                  <span className="text-xl shrink-0 mt-0.5">{domainEmoji(a.domain)}</span>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="font-medium text-navy text-sm">{a.activityType}</span>
+                      <Badge variant="secondary" className="text-xs" style={{ color: domainColor(a.domain) }}>
+                        {a.domain}
+                      </Badge>
+                      {a.duration && <span className="text-xs text-muted-foreground">{a.duration}</span>}
+                      {a.intensity && <span className="text-xs text-muted-foreground">· {a.intensity}</span>}
+                    </div>
+                    {a.mood && (
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        Mood: {a.mood}/5{a.oneWord ? ` · "${a.oneWord}"` : ""}
+                      </p>
+                    )}
+                    {a.notes && (
+                      <p className="text-xs text-muted-foreground mt-0.5 italic truncate">"{a.notes}"</p>
+                    )}
+                  </div>
+                  <time className="text-xs text-muted-foreground shrink-0 flex items-center gap-1">
+                    <Calendar className="h-3 w-3" />{fmtDate(a.loggedAt)}
+                  </time>
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// TAB 3 — CLINICAL RECORD
+// ══════════════════════════════════════════════════════════════════════════════
+function ClinicalRecordTab({ data, onReload, patientId }: { data: any; onReload: () => void; patientId: string }) {
+  const p = data.patient;
+  const [subTab, setSubTab] = useState<"cultural" | "careplan" | "rx" | "history">("cultural");
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap gap-2">
+        {(["cultural", "careplan", "rx", "history"] as const).map((t) => (
+          <button
+            key={t}
+            onClick={() => setSubTab(t)}
+            className={`px-4 py-1.5 rounded-full text-sm font-medium transition-colors ${
+              subTab === t
+                ? "bg-[hsl(var(--navy))] text-white"
+                : "bg-muted text-muted-foreground hover:bg-muted/70"
+            }`}
+          >
+            {{ cultural: "Cultural Lens", careplan: "Care Plan", rx: "Wellness Rx", history: "History" }[t]}
+          </button>
+        ))}
+      </div>
+      {subTab === "cultural" && <CulturalLensPanel patient={p} onSaved={onReload} />}
+      {subTab === "careplan" && <CarePlanPanel patientId={patientId} plan={data.carePlan} onSaved={onReload} />}
+      {subTab === "rx" && <RxPanel patientId={patientId} list={data.wellnessRx} onChanged={onReload} />}
+      {subTab === "history" && <HistoryPanel checkins={data.checkins} planId={data.carePlan?.id} patientId={patientId} />}
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// TAB 4 — APP USAGE CONTEXT
+// ══════════════════════════════════════════════════════════════════════════════
+function AppContextTab({ patientId }: { patientId: string }) {
+  const [ctx, setCtx] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    api(`/patients/${patientId}/app-context`)
+      .then(setCtx)
+      .finally(() => setLoading(false));
+  }, [patientId]);
+
+  if (loading) return (
+    <div className="flex items-center gap-2 py-12 text-muted-foreground" role="status">
+      <Loader2 className="h-5 w-5 animate-spin" /> Loading app context…
+    </div>
+  );
+  if (!ctx) return <p className="text-muted-foreground py-8">No app context available.</p>;
+
+  const DOMAINS_LIST = ["Mind", "Body", "Nutrition", "Spirit", "Community"];
+
+  const statCards = [
+    {
+      icon: <Smartphone className="h-5 w-5" />,
+      label: "App First Downloaded",
+      value: fmtDate(ctx.appJoinDate),
+      sub: ctx.wasIndependentUser ? "Before first clinical visit" : "After first clinical visit",
+      color: ctx.wasIndependentUser ? "text-teal-700" : "text-gray-500",
+    },
+    {
+      icon: <Zap className="h-5 w-5" />,
+      label: "Active Days (Last 30)",
+      value: `${ctx.daysActiveInPast30} days`,
+      sub: "Days with at least one logged activity",
+      color: "text-gray-500",
+    },
+    {
+      icon: <Activity className="h-5 w-5" />,
+      label: "Total Activities",
+      value: String(ctx.totalActivities),
+      sub: "Lifetime logged activities",
+      color: "text-gray-500",
+    },
+    {
+      icon: <Star className="h-5 w-5" />,
+      label: "Favorite Domain",
+      value: ctx.favoriteDomain ? `${domainEmoji(ctx.favoriteDomain)} ${ctx.favoriteDomain}` : "—",
+      sub: ctx.favoriteDomain ? `${ctx.domainCounts?.[ctx.favoriteDomain] ?? 0} activities logged` : "",
+      color: ctx.favoriteDomain ? `text-[${domainColor(ctx.favoriteDomain)}]` : "text-gray-500",
+    },
+    {
+      icon: <AlertTriangle className="h-5 w-5" />,
+      label: "Least Engaged Domain",
+      value: ctx.leastEngagedDomain ? `${domainEmoji(ctx.leastEngagedDomain)} ${ctx.leastEngagedDomain}` : "—",
+      sub: ctx.leastEngagedDomain && ctx.daysWithoutLeastEngaged > 0
+        ? `${ctx.daysWithoutLeastEngaged} days since last ${ctx.leastEngagedDomain} activity`
+        : "",
+      color: ctx.daysWithoutLeastEngaged > 14 ? "text-amber-600" : "text-gray-500",
+    },
+    {
+      icon: <FileText className="h-5 w-5" />,
+      label: "Journal Entries",
+      value: String(ctx.journalTotal),
+      sub: `${ctx.journalShared} shared with care team`,
+      color: "text-gray-500",
+    },
+  ];
+
+  return (
+    <div className="space-y-6">
+      {/* Stats grid */}
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {statCards.map((s, i) => (
+          <Card key={i}>
+            <CardContent className="pt-4">
+              <div className="flex items-start gap-3">
+                <div className="p-2 rounded-lg bg-muted text-[hsl(var(--teal))]">{s.icon}</div>
+                <div className="min-w-0">
+                  <p className="text-xs text-muted-foreground">{s.label}</p>
+                  <p className="font-bold text-navy text-base mt-0.5">{s.value}</p>
+                  {s.sub && <p className={`text-xs mt-0.5 ${s.color}`}>{s.sub}</p>}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      {/* Domain activity breakdown */}
+      {ctx.domainCounts && (
+        <Card>
+          <CardHeader className="pb-2"><CardTitle className="text-sm">Activity Breakdown by Domain</CardTitle></CardHeader>
+          <CardContent>
+            <div className="space-y-2">
+              {DOMAINS_LIST.map((d) => {
+                const count = ctx.domainCounts[d] ?? 0;
+                const max = Math.max(...DOMAINS_LIST.map((x) => ctx.domainCounts[x] ?? 0), 1);
+                return (
+                  <div key={d} className="flex items-center gap-3">
+                    <span className="text-sm w-24 shrink-0 text-navy font-medium">{domainEmoji(d)} {d}</span>
+                    <div className="flex-1 h-2 rounded-full bg-gray-100">
+                      <div
+                        className="h-2 rounded-full transition-all"
+                        style={{
+                          width: `${Math.round((count / max) * 100)}%`,
+                          background: domainColor(d),
+                        }}
+                      />
+                    </div>
+                    <span className="text-xs text-muted-foreground w-8 text-right">{count}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Auto-generated clinical context note */}
+      <div
+        className="rounded-xl border p-5 space-y-2"
+        style={{ background: "#FAEEDA", borderColor: "#E8C98A" }}
+      >
+        <div className="flex items-center gap-2">
+          <CheckCircle className="h-4 w-4 text-amber-700" />
+          <p className="font-semibold text-amber-900 text-sm">Auto-Generated Clinical Context</p>
+        </div>
+        <p className="text-sm text-amber-900 leading-relaxed">{ctx.contextNote}</p>
+        <p className="text-xs text-amber-700 italic">
+          This note is generated from app data — not written by a clinician.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// TAB 5 — GOALS & REWARDS
+// ══════════════════════════════════════════════════════════════════════════════
+function GoalsRewardsTab({ patientId }: { patientId: string }) {
+  const [summary, setSummary] = useState<any>(null);
+  const [achievements, setAchievements] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    Promise.all([
+      api(`/activities/summary?patientId=${patientId}`),
+      api(`/achievements?patientId=${patientId}`),
+    ]).then(([s, a]: any) => {
+      setSummary(s);
+      setAchievements(a);
+    }).finally(() => setLoading(false));
+  }, [patientId]);
+
+  if (loading) return (
+    <div className="flex items-center gap-2 py-12 text-muted-foreground" role="status">
+      <Loader2 className="h-5 w-5 animate-spin" /> Loading goals & rewards…
+    </div>
+  );
+  if (!summary) return <p className="text-muted-foreground py-8">No rewards data yet.</p>;
+
+  const level = LEVELS.find((l) => summary.level?.name === l.name) ?? LEVELS[0];
+  const nextLevel = LEVELS.find((l) => l.minPts === summary.level?.nextLevelPts) ?? null;
+
+  return (
+    <div className="space-y-4">
+      {/* Level card */}
+      <Card>
+        <CardContent className="pt-5">
+          <div className="flex items-center gap-4">
+            <span className="text-5xl shrink-0">{level.badge}</span>
+            <div className="flex-1">
+              <h3 className="font-bold text-navy text-lg">{summary.level?.name}</h3>
+              <p className="text-sm text-muted-foreground">{summary.lifetimePoints ?? 0} lifetime points</p>
+              {nextLevel && (
+                <div className="mt-2">
+                  <div className="flex justify-between text-xs text-muted-foreground mb-1">
+                    <span>{level.minPts} pts</span>
+                    <span>{nextLevel.minPts} pts (next level)</span>
+                  </div>
+                  <div className="h-2.5 rounded-full bg-gray-100">
+                    <div
+                      className="h-2.5 rounded-full"
+                      style={{
+                        width: `${Math.min(100, Math.round(((summary.lifetimePoints - level.minPts) / (nextLevel.minPts - level.minPts)) * 100))}%`,
+                        background: "hsl(var(--teal))",
+                      }}
+                    />
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {nextLevel.minPts - (summary.lifetimePoints ?? 0)} points to {nextLevel.name}
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Monthly points by domain */}
+      {summary.monthlyPoints && (
+        <Card>
+          <CardHeader className="pb-2"><CardTitle className="text-sm">This Month's Points by Domain</CardTitle></CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-5 gap-3">
+              {["Mind", "Body", "Nutrition", "Spirit", "Community"].map((d) => {
+                const pts = summary.monthlyPoints[d] ?? 0;
+                const hasMedal = pts >= 100;
+                return (
+                  <div key={d} className="text-center">
+                    <div
+                      className="h-12 w-12 rounded-full mx-auto flex items-center justify-center text-xl font-bold border-4 relative"
+                      style={{
+                        borderColor: domainColor(d),
+                        color: domainColor(d),
+                        background: `${domainColor(d)}10`,
+                      }}
+                    >
+                      {hasMedal ? "🏅" : pts}
+                    </div>
+                    <p className="text-xs mt-1 text-muted-foreground">{d}</p>
+                  </div>
+                );
+              })}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Current month medals */}
+      {summary.currentMonthMedals?.length > 0 && (
+        <Card>
+          <CardHeader className="pb-2"><CardTitle className="text-sm">Domain Medals Earned This Month</CardTitle></CardHeader>
+          <CardContent>
+            <div className="flex flex-wrap gap-2">
+              {summary.currentMonthMedals.map((d: string) => (
+                <div
+                  key={d}
+                  className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold"
+                  style={{ background: `${domainColor(d)}15`, color: domainColor(d), border: `1.5px solid ${domainColor(d)}` }}
+                >
+                  🏅 {d}
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Streak */}
+      {summary.streakDays > 0 && (
+        <Card>
+          <CardContent className="pt-4">
+            <div className="flex items-center gap-3">
+              <span className="text-3xl">🔥</span>
+              <div>
+                <p className="font-bold text-navy">{summary.streakDays}-day streak</p>
+                <p className="text-xs text-muted-foreground">Consecutive days with at least one logged activity</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Achievements */}
+      {achievements.length > 0 && (
+        <Card>
+          <CardHeader className="pb-2"><CardTitle className="text-sm">Achievements Unlocked</CardTitle></CardHeader>
+          <CardContent>
+            <div className="grid sm:grid-cols-2 gap-2">
+              {achievements.filter((a: any) => a.earned).map((a: any) => (
+                <div key={a.type} className="flex items-start gap-3 rounded-lg border border-teal-200 bg-teal-50 p-3">
+                  <span className="text-2xl shrink-0">{a.emoji}</span>
+                  <div>
+                    <p className="font-semibold text-sm text-navy">{a.name}</p>
+                    <p className="text-xs text-muted-foreground">{a.description}</p>
+                  </div>
+                  <CheckCircle className="h-4 w-4 text-teal-600 shrink-0 mt-0.5" />
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// EXISTING PANEL COMPONENTS (moved from old tabs to Clinical Record sub-tabs)
+// ══════════════════════════════════════════════════════════════════════════════
 function CulturalLensPanel({ patient, onSaved }: { patient: any; onSaved: () => void }) {
   const [form, setForm] = useState({
     culturalIdentity: patient.culturalIdentity ?? "",
@@ -183,7 +879,7 @@ function CulturalLensPanel({ patient, onSaved }: { patient: any; onSaved: () => 
       method: "PUT",
       body: JSON.stringify({
         ...form,
-        languages: form.languages.split(",").map((s) => s.trim()).filter(Boolean),
+        languages: form.languages.split(",").map((s: string) => s.trim()).filter(Boolean),
       }),
     });
     setSaving(false);
@@ -318,20 +1014,19 @@ function CarePlanPanel({ patientId, plan, onSaved }: { patientId: string; plan: 
             </div>
           </CardContent>
         </Card>
-
         <Card className="h-fit">
           <CardHeader className="pb-3">
             <CardTitle className="text-sm flex items-center gap-2">
-              <History className="h-4 w-4 text-[hsl(var(--teal))]" aria-hidden="true" /> Version history
+              <History className="h-4 w-4 text-[hsl(var(--teal))]" /> Version history
             </CardTitle>
           </CardHeader>
           <CardContent>
             {historyLoading ? (
-              <div className="flex items-center gap-2 text-sm text-muted-foreground py-4" role="status">
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Loading…
+              <div className="flex items-center gap-2 text-sm text-muted-foreground py-4">
+                <Loader2 className="h-4 w-4 animate-spin" /> Loading…
               </div>
             ) : history.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No versions yet. Save the plan to create one.</p>
+              <p className="text-sm text-muted-foreground">No versions yet.</p>
             ) : (
               <div className="space-y-2">
                 {history.map((h, idx) => (
@@ -340,19 +1035,12 @@ function CarePlanPanel({ patientId, plan, onSaved }: { patientId: string; plan: 
                       <div className="min-w-0">
                         <p className="text-sm font-medium text-navy truncate">{h.changedByName ?? "Unknown"}</p>
                         <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
-                          <Clock className="h-3 w-3" aria-hidden="true" />
-                          <time dateTime={h.changedAt}>{fmtRelative(h.changedAt)}</time>
+                          <Clock className="h-3 w-3" /><time dateTime={h.changedAt}>{fmtRelative(h.changedAt)}</time>
                         </p>
                         {idx === 0 && <Badge variant="secondary" className="text-[10px] mt-1">Latest</Badge>}
                       </div>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="shrink-0 h-7 px-2 text-xs"
-                        onClick={() => setViewSnapshot(h.snapshot)}
-                        aria-label={`View care plan version from ${fmtRelative(h.changedAt)}`}
-                      >
-                        <Eye className="h-3.5 w-3.5 mr-1" aria-hidden="true" /> View
+                      <Button size="sm" variant="ghost" className="shrink-0 h-7 px-2 text-xs" onClick={() => setViewSnapshot(h.snapshot)}>
+                        <Eye className="h-3.5 w-3.5 mr-1" /> View
                       </Button>
                     </div>
                   </div>
@@ -362,12 +1050,11 @@ function CarePlanPanel({ patientId, plan, onSaved }: { patientId: string; plan: 
           </CardContent>
         </Card>
       </div>
-
       <Dialog open={!!viewSnapshot} onOpenChange={(o) => { if (!o) setViewSnapshot(null); }}>
         <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-navy">
-              <History className="h-4 w-4" aria-hidden="true" /> Care Plan — Read-only snapshot
+              <History className="h-4 w-4" /> Care Plan — Read-only snapshot
             </DialogTitle>
           </DialogHeader>
           {viewSnapshot && (
@@ -375,8 +1062,7 @@ function CarePlanPanel({ patientId, plan, onSaved }: { patientId: string; plan: 
               {CARE_PLAN_SECTIONS.map((s) => (
                 <div key={s.key}>
                   <p className="text-xs font-semibold flex items-center gap-1.5 mb-1" style={{ color: s.color }}>
-                    <span className="h-2 w-2 rounded-full inline-block" style={{ backgroundColor: s.color }} aria-hidden="true" />
-                    {s.label}
+                    <span className="h-2 w-2 rounded-full inline-block" style={{ backgroundColor: s.color }} /> {s.label}
                   </p>
                   <div className="rounded-md bg-muted/50 border px-3 py-2 text-sm text-navy whitespace-pre-wrap min-h-[2.5rem]">
                     {(viewSnapshot as any)[s.key] || <span className="text-muted-foreground italic">Empty</span>}
@@ -410,9 +1096,7 @@ function RxPanel({ patientId, list, onChanged }: { patientId: string; list: any[
     const blob = await res.blob();
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    a.href = url;
-    a.download = `wellness-rx-${id.slice(0, 8)}.pdf`;
-    a.click();
+    a.href = url; a.download = `wellness-rx-${id.slice(0, 8)}.pdf`; a.click();
     URL.revokeObjectURL(url);
   };
 
@@ -440,18 +1124,12 @@ function RxPanel({ patientId, list, onChanged }: { patientId: string; list: any[
               <div className="flex items-center justify-between pt-2 border-t">
                 <span className="text-xs text-muted-foreground">Issued {fmtDate(r.issuedDate)} · valid {r.validDays} days</span>
                 <div className="flex gap-2">
-                  <Button size="sm" variant="outline" onClick={() => downloadPdf(r.id)} aria-label={`Download PDF for ${r.serviceType}`}>
-                    <Download className="h-3.5 w-3.5 mr-1" aria-hidden="true" /> PDF
+                  <Button size="sm" variant="outline" onClick={() => downloadPdf(r.id)}>
+                    <Download className="h-3.5 w-3.5 mr-1" /> PDF
                   </Button>
                   {r.status === "active" && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => setConfirmId(r.id)}
-                      disabled={loadingId === r.id}
-                      aria-label={`Mark ${r.serviceType} as complete`}
-                    >
-                      {loadingId === r.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : "Mark complete"}
+                    <Button size="sm" variant="outline" onClick={() => setConfirmId(r.id)} disabled={loadingId === r.id}>
+                      {loadingId === r.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Mark complete"}
                     </Button>
                   )}
                 </div>
@@ -460,15 +1138,12 @@ function RxPanel({ patientId, list, onChanged }: { patientId: string; list: any[
           ))}
         </CardContent>
       </Card>
-
       <AlertDialog open={!!confirmId} onOpenChange={(o) => { if (!o) setConfirmId(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Mark Rx as completed — are you sure?</AlertDialogTitle>
             <AlertDialogDescription>
-              {pendingRx && (
-                <>Marking <strong>{pendingRx.serviceType}</strong> ({pendingRx.domain}) as completed cannot be undone.</>
-              )}
+              {pendingRx && <>Marking <strong>{pendingRx.serviceType}</strong> ({pendingRx.domain}) as completed cannot be undone.</>}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -496,9 +1171,7 @@ function HistoryPanel({ checkins, planId, patientId }: { checkins: any[]; planId
   return (
     <div className="grid lg:grid-cols-2 gap-4">
       <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2"><FileText className="h-4 w-4 text-[hsl(var(--teal))]" aria-hidden="true" /> Wellness check-ins</CardTitle>
-        </CardHeader>
+        <CardHeader><CardTitle className="flex items-center gap-2"><FileText className="h-4 w-4 text-[hsl(var(--teal))]" /> Wellness check-ins</CardTitle></CardHeader>
         <CardContent className="space-y-2">
           {checkins.length === 0 && <p className="text-sm text-muted-foreground">None yet.</p>}
           {checkins.map((c) => (
@@ -507,11 +1180,11 @@ function HistoryPanel({ checkins, planId, patientId }: { checkins: any[]; planId
                 <span className="font-medium text-navy"><time dateTime={c.visitDate}>{fmtDate(c.visitDate)}</time></span>
                 <span className="text-xs text-muted-foreground">{fmtRelative(c.visitDate)}</span>
               </div>
-              <div className="grid grid-cols-5 gap-1.5 mt-2" role="list" aria-label="Domain scores">
+              <div className="grid grid-cols-5 gap-1.5 mt-2">
                 {DOMAINS.map((d) => {
                   const v = (c as any)[`${d.key}Score`];
                   return (
-                    <div key={d.key} className="text-center" role="listitem">
+                    <div key={d.key} className="text-center">
                       <div className="text-[10px] uppercase text-muted-foreground">{d.label}</div>
                       <div className="text-base font-bold tabular-nums" style={{ color: d.hex }}>{v}</div>
                     </div>
@@ -523,9 +1196,7 @@ function HistoryPanel({ checkins, planId, patientId }: { checkins: any[]; planId
         </CardContent>
       </Card>
       <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2"><History className="h-4 w-4 text-[hsl(var(--teal))]" aria-hidden="true" /> Care Plan revisions</CardTitle>
-        </CardHeader>
+        <CardHeader><CardTitle className="flex items-center gap-2"><History className="h-4 w-4 text-[hsl(var(--teal))]" /> Care Plan revisions</CardTitle></CardHeader>
         <CardContent className="space-y-2">
           {history.length === 0 && <p className="text-sm text-muted-foreground">No revisions yet.</p>}
           {history.map((h) => (
@@ -542,77 +1213,122 @@ function HistoryPanel({ checkins, planId, patientId }: { checkins: any[]; planId
   );
 }
 
-function VisitHistoryPanel({ patientId }: { patientId: string }) {
-  const [visits, setVisits] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+// ══════════════════════════════════════════════════════════════════════════════
+// MAIN COMPONENT
+// ══════════════════════════════════════════════════════════════════════════════
+export default function PatientDetail() {
+  const { id } = useParams<{ id: string }>();
+  const [, navigate] = useLocation();
+  const [data, setData] = useState<any | null>(null);
+  const [snapshot, setSnapshot] = useState<any | null>(null);
+  const [snapshotLoading, setSnapshotLoading] = useState(true);
+  const [showContextModal, setShowContextModal] = useState(false);
+
+  const reload = useCallback(() => api(`/patients/${id}`).then(setData), [id]);
 
   useEffect(() => {
-    api(`/patients/${patientId}/visits`)
-      .then(setVisits)
-      .finally(() => setLoading(false));
-  }, [patientId]);
+    reload();
+    api(`/patients/${id}/snapshot`)
+      .then((s) => {
+        setSnapshot(s);
+        const key = `kel-provider-profile-${id}-seen`;
+        if (!localStorage.getItem(key)) {
+          setShowContextModal(true);
+        }
+      })
+      .catch(() => {})
+      .finally(() => setSnapshotLoading(false));
+  }, [id]);
 
-  const visitTypeIcon = (t: string) => {
-    if (t.includes("Therapy") || t.includes("Mental")) return "🧠";
-    if (t.includes("Gym") || t.includes("Fitness")) return "🏋️";
-    if (t.includes("Yoga") || t.includes("Pilates")) return "🧘";
-    if (t.includes("Nutrition")) return "🥦";
-    if (t.includes("Community") || t.includes("Group")) return "🤝";
-    if (t.includes("Spiritual")) return "✨";
-    if (t.includes("Medical") || t.includes("Clinical")) return "🏥";
-    if (t.includes("Meditation")) return "🌿";
-    return "📍";
+  const handleContextModalClose = () => {
+    localStorage.setItem(`kel-provider-profile-${id}-seen`, "1");
+    setShowContextModal(false);
   };
+
+  const handleStartSession = () => {
+    localStorage.setItem(`kel-provider-profile-${id}-seen`, "1");
+    setShowContextModal(false);
+    if (data) navigate(`/session/${data.patient.id}`);
+  };
+
+  if (!data) return (
+    <div className="p-8 flex items-center gap-2 text-muted-foreground" role="status">
+      <Loader2 className="h-5 w-5 animate-spin" /> Loading…
+    </div>
+  );
+
+  const p = data.patient;
+  const initials = p.name?.split(" ").map((s: string) => s[0]).join("").slice(0, 2);
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <MapPin className="h-4 w-4 text-[hsl(var(--teal))]" aria-hidden="true" /> Visit History
-        </CardTitle>
-        <CardDescription>All wellness visits the patient has logged across gyms, clinics, therapists, and more.</CardDescription>
-      </CardHeader>
-      <CardContent>
-        {loading ? (
-          <div className="flex items-center gap-2 text-muted-foreground py-6" role="status">
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Loading…
-          </div>
-        ) : visits.length === 0 ? (
-          <p className="text-sm text-muted-foreground py-6 text-center">No visits logged yet by this patient.</p>
-        ) : (
-          <div className="space-y-2" role="list" aria-label="Visit history">
-            {visits.map((v) => (
-              <div key={v.id} className="flex items-start gap-3 rounded-lg border p-3" role="listitem">
-                <span className="text-xl shrink-0 mt-0.5" aria-hidden="true">{visitTypeIcon(v.visitType)}</span>
-                <div className="flex-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-medium text-navy text-sm">{v.placeName}</span>
-                    <Badge variant="secondary" className="text-xs">{v.visitType}</Badge>
-                  </div>
-                  {v.placeAddress && (
-                    <div className="text-xs text-muted-foreground mt-0.5 flex items-center gap-1">
-                      <MapPin className="h-3 w-3" aria-hidden="true" /> {v.placeAddress}
-                    </div>
-                  )}
-                  {v.notes && <p className="text-xs text-muted-foreground mt-1 italic">"{v.notes}"</p>}
-                </div>
-                <div className="text-xs text-muted-foreground shrink-0 flex items-center gap-1">
-                  <Calendar className="h-3 w-3" aria-hidden="true" />
-                  <time dateTime={v.visitedAt}>{fmtDate(v.visitedAt)}</time>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </CardContent>
-    </Card>
-  );
-}
+    <div className="p-6 lg:p-8 space-y-6">
+      <PatientWellnessContextModal
+        open={showContextModal}
+        snapshot={snapshot}
+        onClose={handleContextModalClose}
+        onStartSession={handleStartSession}
+      />
 
-function domainColor(d: string) {
-  const m: Record<string, string> = {
-    Mind: "#7F77DD", Body: "#00B4A0", Nutrition: "#639922",
-    Spirit: "#BA7517", Community: "#378ADD",
-  };
-  return m[d] ?? "#00B4A0";
+      <Link href="/patients" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--teal))] rounded">
+        <ArrowLeft className="h-4 w-4" /> Back to patients
+      </Link>
+
+      {/* Patient header */}
+      <div className="flex flex-wrap gap-4 items-start justify-between">
+        <div className="flex items-center gap-4">
+          <div className="h-14 w-14 rounded-full bg-teal-50 text-[hsl(var(--teal))] flex items-center justify-center font-bold text-lg shrink-0" aria-hidden="true">
+            {initials}
+          </div>
+          <div>
+            <h1 className="text-2xl lg:text-3xl font-bold text-navy">{p.name}</h1>
+            <div className="text-sm text-muted-foreground mt-0.5">
+              {p.pronouns && <span>{p.pronouns} · </span>}
+              {p.dateOfBirth && <span>DOB {fmtDate(p.dateOfBirth)} · </span>}
+              {p.culturalIdentity ?? "Cultural Lens not started"}
+            </div>
+            <div className="text-xs text-muted-foreground mt-0.5">{p.email}</div>
+          </div>
+        </div>
+        <div className="flex gap-2 flex-wrap">
+          <Button variant="outline" onClick={() => navigate(`/session/${p.id}`)}>
+            <ClipboardList className="h-4 w-4 mr-1.5" /> Start session
+          </Button>
+          <Button className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90" onClick={() => navigate(`/rx/${p.id}`)}>
+            <Plus className="h-4 w-4 mr-1.5" /> Issue Wellness Rx
+          </Button>
+        </div>
+      </div>
+
+      {/* 5 main tabs */}
+      <Tabs defaultValue="snapshot" className="space-y-4">
+        <TabsList className="grid grid-cols-5 w-full max-w-3xl">
+          <TabsTrigger value="snapshot">Snapshot</TabsTrigger>
+          <TabsTrigger value="journey">Journey</TabsTrigger>
+          <TabsTrigger value="clinical">Clinical</TabsTrigger>
+          <TabsTrigger value="appcontext">App Context</TabsTrigger>
+          <TabsTrigger value="goals">Goals</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="snapshot">
+          <SnapshotTab snapshot={snapshot} loading={snapshotLoading} />
+        </TabsContent>
+
+        <TabsContent value="journey">
+          <WellnessJourneyTab patientId={p.id} checkins={data.checkins ?? []} />
+        </TabsContent>
+
+        <TabsContent value="clinical">
+          <ClinicalRecordTab data={data} onReload={reload} patientId={p.id} />
+        </TabsContent>
+
+        <TabsContent value="appcontext">
+          <AppContextTab patientId={p.id} />
+        </TabsContent>
+
+        <TabsContent value="goals">
+          <GoalsRewardsTab patientId={p.id} />
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
 }

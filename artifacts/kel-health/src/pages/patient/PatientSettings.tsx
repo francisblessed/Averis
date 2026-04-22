@@ -52,6 +52,11 @@ function Toggle({
   );
 }
 
+interface PrivacySettings {
+  shareActivityLog: boolean;
+  allowPartnerClinicAccess: boolean;
+}
+
 export default function PatientSettings() {
   const qc = useQueryClient();
 
@@ -59,6 +64,18 @@ export default function PatientSettings() {
     queryKey: ["content-settings"],
     queryFn: () => api<ContentSettings>("/content-settings"),
   });
+
+  const { data: privacy, isLoading: privacyLoading } = useQuery<PrivacySettings>({
+    queryKey: ["privacy-settings"],
+    queryFn: () => api<PrivacySettings>("/privacy-settings"),
+  });
+
+  const [privacyForm, setPrivacyForm] = useState({
+    shareActivityLog: true,
+    allowPartnerClinicAccess: false,
+  });
+
+  const [privacySaved, setPrivacySaved] = useState(false);
 
   const [form, setForm] = useState({
     dailyContentEnabled: true,
@@ -79,6 +96,28 @@ export default function PatientSettings() {
       });
     }
   }, [settings]);
+
+  useEffect(() => {
+    if (privacy) {
+      setPrivacyForm({
+        shareActivityLog: privacy.shareActivityLog ?? true,
+        allowPartnerClinicAccess: privacy.allowPartnerClinicAccess ?? false,
+      });
+    }
+  }, [privacy]);
+
+  const privacyMutation = useMutation({
+    mutationFn: (payload: typeof privacyForm) =>
+      api("/privacy-settings", {
+        method: "PUT",
+        body: JSON.stringify(payload),
+      }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["privacy-settings"] });
+      setPrivacySaved(true);
+      setTimeout(() => setPrivacySaved(false), 2500);
+    },
+  });
 
   const mutation = useMutation({
     mutationFn: (payload: typeof form) =>
@@ -116,10 +155,10 @@ export default function PatientSettings() {
     <div className="max-w-2xl mx-auto py-8 px-4 space-y-8">
       <div>
         <h1 className="text-2xl font-bold" style={{ color: "#1B2B4B" }}>
-          Wellness Content Settings
+          Settings
         </h1>
         <p className="text-sm text-gray-500 mt-1">
-          Customize your daily wellness &amp; spiritual content experience.
+          Manage your wellness content preferences and privacy controls.
         </p>
       </div>
 
@@ -230,6 +269,96 @@ export default function PatientSettings() {
           )}
         </div>
       </form>
+
+      {/* Privacy & Data Controls */}
+      <div>
+        <h2 className="text-xl font-bold mb-1" style={{ color: "#1B2B4B" }}>Privacy &amp; Data Controls</h2>
+        <p className="text-sm text-gray-500 mb-5">Control exactly what your care team can and cannot see.</p>
+
+        {/* What your provider can see — read-only checklist */}
+        <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm mb-5 space-y-3">
+          <h3 className="text-base font-semibold text-gray-800 mb-2">What can my provider see?</h3>
+          {[
+            { visible: true,  label: "My domain scores",                          sub: "Shared during clinical visits" },
+            { visible: true,  label: "My logged wellness activities",              sub: "Unless you turn off sharing below" },
+            { visible: true,  label: "My medals and achievements",                 sub: "Visible to your care team" },
+            { visible: true,  label: "Journal entries I have chosen to share",     sub: "You choose which entries to share" },
+            { visible: false, label: "My private journal entries",                 sub: "Never visible unless you choose to share" },
+            { visible: false, label: "Private activity notes marked as private",   sub: "Always kept confidential" },
+            { visible: false, label: "My exact GPS location",                      sub: "Never stored after check-in" },
+          ].map((item, i) => (
+            <div key={i} className="flex items-start gap-3">
+              <span
+                className="shrink-0 mt-0.5 text-base"
+                aria-label={item.visible ? "Visible" : "Not visible"}
+              >
+                {item.visible ? "✅" : "❌"}
+              </span>
+              <div>
+                <p className="text-sm font-medium text-gray-700">{item.label}</p>
+                <p className="text-xs text-gray-400">{item.sub}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Toggleable privacy controls */}
+        <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm space-y-4">
+          <h3 className="text-base font-semibold text-gray-800">Sharing Controls</h3>
+
+          <div className="flex items-start justify-between gap-4 pb-4 border-b border-gray-100">
+            <div>
+              <label htmlFor="toggle-share-log" className="font-medium text-gray-700 text-sm cursor-pointer">
+                Share my wellness activity log with my care team
+              </label>
+              <p className="text-xs text-gray-400 mt-0.5">
+                On by default. Turn off to keep your logged activities private from providers.
+              </p>
+            </div>
+            <Toggle
+              id="toggle-share-log"
+              checked={privacyForm.shareActivityLog}
+              onChange={(v) => setPrivacyForm((f) => ({ ...f, shareActivityLog: v }))}
+            />
+          </div>
+
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <label htmlFor="toggle-partner-clinic" className="font-medium text-gray-700 text-sm cursor-pointer">
+                Allow new providers at partner clinics to see my Snapshot tab
+              </label>
+              <p className="text-xs text-gray-400 mt-0.5">
+                Off by default. Enable only if you consent to a new provider reviewing your wellness overview before your first visit.
+              </p>
+            </div>
+            <Toggle
+              id="toggle-partner-clinic"
+              checked={privacyForm.allowPartnerClinicAccess}
+              onChange={(v) => setPrivacyForm((f) => ({ ...f, allowPartnerClinicAccess: v }))}
+            />
+          </div>
+
+          <div className="flex items-center gap-4 pt-2">
+            <button
+              type="button"
+              disabled={privacyMutation.isPending || privacyLoading}
+              onClick={() => privacyMutation.mutate(privacyForm)}
+              className="px-6 py-2.5 rounded-lg text-sm font-semibold text-white transition-opacity disabled:opacity-60"
+              style={{ background: "#1B2B4B" }}
+            >
+              {privacyMutation.isPending ? "Saving…" : "Save Privacy Settings"}
+            </button>
+            {privacySaved && (
+              <span className="text-sm font-medium" style={{ color: "#00B4A0" }}>
+                Privacy settings saved!
+              </span>
+            )}
+            {privacyMutation.isError && (
+              <span className="text-sm text-red-500">Failed to save. Please try again.</span>
+            )}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

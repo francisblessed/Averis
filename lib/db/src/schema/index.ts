@@ -103,6 +103,8 @@ export const patients = pgTable("patients", {
   weeklyChallengeEnabled: boolean("weekly_challenge_enabled").notNull().default(true),
   contentTraditionOverride: text("content_tradition_override"),
   contentNotificationTime: text("content_notification_time"),
+  shareActivityLog: boolean("share_activity_log").notNull().default(true),
+  allowPartnerClinicAccess: boolean("allow_partner_clinic_access").notNull().default(false),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
