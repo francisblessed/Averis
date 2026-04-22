@@ -1,0 +1,183 @@
+import { useEffect, useState } from "react";
+import { useParams, useLocation, Link } from "wouter";
+import { api } from "@/lib/api";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Slider } from "@/components/ui/slider";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import { ArrowLeft, Check, Loader2 } from "lucide-react";
+import { DOMAINS, fmtRelative } from "@/lib/domain";
+
+const STEPS = [
+  { id: "step1", label: "Wellness Check-In", required: true, hint: "Rate all 5 Kel domains with the patient." },
+  { id: "step2", label: "Cultural Context", required: false, hint: "Review and update Cultural Lens with the patient." },
+  { id: "step3", label: "Clinical Discussion", required: true, hint: "Document clinical conversation, concerns, and decisions." },
+  { id: "step4", label: "Care Plan Update", required: true, hint: "Update the 5-domain Care Plan as needed." },
+  { id: "step5", label: "Wellness Rx (optional)", required: false, hint: "Issue a Wellness Rx if a non-clinical service is needed." },
+];
+
+export default function SessionFlow() {
+  const { id } = useParams<{ id: string }>();
+  const [, navigate] = useLocation();
+  const [pdata, setPdata] = useState<any | null>(null);
+  const [scores, setScores] = useState({ mind: 50, body: 50, nutrition: 50, spirit: 50, community: 50 });
+  const [steps, setSteps] = useState<Record<string, boolean>>({});
+  const [notes, setNotes] = useState("");
+  const [savingCheckin, setSavingCheckin] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [checkinId, setCheckinId] = useState<string | null>(null);
+
+  useEffect(() => {
+    api(`/patients/${id}`).then((d: any) => {
+      setPdata(d);
+      const last = d.checkins?.[0];
+      if (last) {
+        setScores({ mind: last.mindScore, body: last.bodyScore, nutrition: last.nutritionScore, spirit: last.spiritScore, community: last.communityScore });
+      }
+    });
+  }, [id]);
+
+  if (!pdata) return <div className="p-8 text-muted-foreground">Loading…</div>;
+
+  const saveCheckin = async () => {
+    setSavingCheckin(true);
+    const r: any = await api("/wellness-checkins", {
+      method: "POST",
+      body: JSON.stringify({
+        patientId: id,
+        mindScore: scores.mind, bodyScore: scores.body, nutritionScore: scores.nutrition,
+        spiritScore: scores.spirit, communityScore: scores.community,
+      }),
+    });
+    setCheckinId(r.id);
+    setSteps((s) => ({ ...s, step1: true }));
+    setSavingCheckin(false);
+  };
+
+  const completeSession = async () => {
+    setSaving(true);
+    try {
+      await api("/sessions", {
+        method: "POST",
+        body: JSON.stringify({
+          patientId: id,
+          stepsCompleted: steps,
+          clinicalNotes: notes,
+          checkinId,
+        }),
+      });
+      navigate(`/patients/${id}`);
+    } catch (err: any) {
+      alert(err.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const requiredDone = STEPS.filter((s) => s.required).every((s) => steps[s.id]);
+
+  return (
+    <div className="p-6 lg:p-8 space-y-6 max-w-5xl">
+      <Link href={`/patients/${id}`} className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
+        <ArrowLeft className="h-4 w-4" /> Back to {pdata.patient.name}
+      </Link>
+      <div>
+        <h1 className="text-3xl font-bold text-navy">Visit with {pdata.patient.name}</h1>
+        <p className="text-muted-foreground mt-1">Five-step holistic visit. Steps 1, 3, and 4 are required.</p>
+      </div>
+
+      <div className="space-y-3">
+        {STEPS.map((s, i) => (
+          <Card key={s.id} className={steps[s.id] ? "border-teal/50" : ""}>
+            <CardHeader className="pb-3">
+              <div className="flex items-start justify-between">
+                <div className="flex items-center gap-3">
+                  <div className={`h-7 w-7 rounded-full flex items-center justify-center text-xs font-bold ${steps[s.id] ? "bg-teal text-white" : "bg-muted text-muted-foreground"}`}>
+                    {steps[s.id] ? <Check className="h-4 w-4" /> : i + 1}
+                  </div>
+                  <div>
+                    <CardTitle className="text-base flex items-center gap-2">
+                      {s.label}
+                      {s.required && <span className="text-[10px] uppercase tracking-wider text-coral font-semibold">required</span>}
+                    </CardTitle>
+                    <p className="text-xs text-muted-foreground mt-0.5">{s.hint}</p>
+                  </div>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+              {s.id === "step1" && (
+                <div className="space-y-4">
+                  {DOMAINS.map((d) => (
+                    <div key={d.key}>
+                      <div className="flex items-center justify-between text-sm mb-1.5">
+                        <span className="font-medium" style={{ color: d.color }}>{d.label}</span>
+                        <span className="font-bold tabular-nums" style={{ color: d.color }}>{(scores as any)[d.key]}</span>
+                      </div>
+                      <Slider value={[(scores as any)[d.key]]} onValueChange={([v]) => setScores((sc) => ({ ...sc, [d.key]: v }))} max={100} step={1} />
+                      <p className="text-xs text-muted-foreground mt-1">{d.description}</p>
+                    </div>
+                  ))}
+                  <div className="text-xs text-muted-foreground">
+                    Last check-in: {pdata.checkins?.[0] ? fmtRelative(pdata.checkins[0].visitDate) : "never"}
+                  </div>
+                  <Button onClick={saveCheckin} disabled={savingCheckin} className="bg-teal hover:bg-teal/90">
+                    {savingCheckin ? <Loader2 className="h-4 w-4 animate-spin" /> : "Save check-in"}
+                  </Button>
+                </div>
+              )}
+              {s.id === "step2" && (
+                <div className="space-y-2">
+                  <p className="text-sm">Open <Link href={`/patients/${id}`} className="text-teal underline">Cultural Lens</Link> in a new tab to review with the patient. Mark this step complete when you've discussed it.</p>
+                  <div className="flex items-center gap-2">
+                    <Checkbox id="s2" checked={!!steps.step2} onCheckedChange={(v) => setSteps((s) => ({ ...s, step2: !!v }))} />
+                    <Label htmlFor="s2" className="cursor-pointer">Cultural context reviewed</Label>
+                  </div>
+                </div>
+              )}
+              {s.id === "step3" && (
+                <div className="space-y-2">
+                  <Label>Clinical notes</Label>
+                  <Textarea rows={5} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Subjective, assessment, plan…" />
+                  <div className="flex items-center gap-2">
+                    <Checkbox id="s3" checked={!!steps.step3} onCheckedChange={(v) => setSteps((s) => ({ ...s, step3: !!v }))} />
+                    <Label htmlFor="s3" className="cursor-pointer">Clinical discussion complete</Label>
+                  </div>
+                </div>
+              )}
+              {s.id === "step4" && (
+                <div className="space-y-2">
+                  <p className="text-sm">Update the <Link href={`/patients/${id}`} className="text-teal underline">Care Plan</Link> in another tab if needed, then mark complete.</p>
+                  <div className="flex items-center gap-2">
+                    <Checkbox id="s4" checked={!!steps.step4} onCheckedChange={(v) => setSteps((s) => ({ ...s, step4: !!v }))} />
+                    <Label htmlFor="s4" className="cursor-pointer">Care Plan reviewed/updated</Label>
+                  </div>
+                </div>
+              )}
+              {s.id === "step5" && (
+                <div className="space-y-2">
+                  <p className="text-sm">If a non-clinical service is indicated, <Link href={`/rx/${id}`} className="text-teal underline">issue a Wellness Rx</Link>.</p>
+                  <div className="flex items-center gap-2">
+                    <Checkbox id="s5" checked={!!steps.step5} onCheckedChange={(v) => setSteps((s) => ({ ...s, step5: !!v }))} />
+                    <Label htmlFor="s5" className="cursor-pointer">Considered Wellness Rx</Label>
+                  </div>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      <div className="flex items-center justify-between pt-4 border-t">
+        <p className="text-sm text-muted-foreground">
+          {requiredDone ? "All required steps complete." : "Complete required steps to finish the visit."}
+        </p>
+        <Button onClick={completeSession} disabled={!requiredDone || saving} className="bg-coral hover:bg-coral/90">
+          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Complete visit"}
+        </Button>
+      </div>
+    </div>
+  );
+}

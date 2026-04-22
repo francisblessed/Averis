@@ -1,20 +1,241 @@
-// Export your models here. Add one export per file
-// export * from "./posts";
-//
-// Each model/table should ideally be split into different files.
-// Each model/table should define a Drizzle table, insert schema, and types:
-//
-//   import { pgTable, text, serial } from "drizzle-orm/pg-core";
-//   import { createInsertSchema } from "drizzle-zod";
-//   import { z } from "zod/v4";
-//
-//   export const postsTable = pgTable("posts", {
-//     id: serial("id").primaryKey(),
-//     title: text("title").notNull(),
-//   });
-//
-//   export const insertPostSchema = createInsertSchema(postsTable).omit({ id: true });
-//   export type InsertPost = z.infer<typeof insertPostSchema>;
-//   export type Post = typeof postsTable.$inferSelect;
+import {
+  pgTable,
+  uuid,
+  text,
+  timestamp,
+  integer,
+  jsonb,
+  boolean,
+  pgEnum,
+} from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
-export {}
+export const roleEnum = pgEnum("user_role", ["admin", "provider", "patient"]);
+export const rxStatusEnum = pgEnum("rx_status", [
+  "active",
+  "completed",
+  "expired",
+  "follow_up_needed",
+]);
+export const familyStructureEnum = pgEnum("family_structure", [
+  "individual",
+  "couple",
+  "multigenerational",
+  "other",
+]);
+export const matchPrefEnum = pgEnum("match_preference", [
+  "yes",
+  "no",
+  "no_preference",
+]);
+
+export const practices = pgTable("practices", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull(),
+  logo: text("logo"),
+  address: text("address"),
+  phone: text("phone"),
+  primaryContact: text("primary_contact"),
+  licenseNumber: text("license_number"),
+  state: text("state"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const users = pgTable("users", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  email: text("email").notNull().unique(),
+  passwordHash: text("password_hash").notNull(),
+  name: text("name").notNull(),
+  role: roleEnum("role").notNull(),
+  practiceId: uuid("practice_id").references(() => practices.id, {
+    onDelete: "cascade",
+  }),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const providers = pgTable("providers", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  practiceId: uuid("practice_id")
+    .notNull()
+    .references(() => practices.id, { onDelete: "cascade" }),
+  credentials: text("credentials").notNull(),
+  languages: jsonb("languages").$type<string[]>().notNull().default(sql`'[]'::jsonb`),
+  culturalBackgrounds: jsonb("cultural_backgrounds")
+    .$type<string[]>()
+    .notNull()
+    .default(sql`'[]'::jsonb`),
+  specializations: jsonb("specializations")
+    .$type<string[]>()
+    .notNull()
+    .default(sql`'[]'::jsonb`),
+  bio: text("bio"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const patients = pgTable("patients", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  practiceId: uuid("practice_id")
+    .notNull()
+    .references(() => practices.id, { onDelete: "cascade" }),
+  assignedProviderId: uuid("assigned_provider_id").references(() => providers.id),
+  dateOfBirth: text("date_of_birth"),
+  pronouns: text("pronouns"),
+  phone: text("phone"),
+  insuranceCarrier: text("insurance_carrier"),
+  insuranceMemberId: text("insurance_member_id"),
+  reasonForVisit: text("reason_for_visit"),
+  // Cultural Lens
+  culturalIdentity: text("cultural_identity"),
+  languages: jsonb("languages").$type<string[]>().notNull().default(sql`'[]'::jsonb`),
+  faithTradition: text("faith_tradition"),
+  familyStructure: familyStructureEnum("family_structure"),
+  immigrationHistory: text("immigration_history"),
+  priorNegativeExperiences: text("prior_negative_experiences"),
+  culturalStrengths: text("cultural_strengths"),
+  matchPreference: matchPrefEnum("match_preference").default("no_preference"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const wellnessCheckins = pgTable("wellness_checkins", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  patientId: uuid("patient_id")
+    .notNull()
+    .references(() => patients.id, { onDelete: "cascade" }),
+  providerId: uuid("provider_id")
+    .notNull()
+    .references(() => providers.id),
+  practiceId: uuid("practice_id")
+    .notNull()
+    .references(() => practices.id, { onDelete: "cascade" }),
+  visitDate: timestamp("visit_date").defaultNow().notNull(),
+  mindScore: integer("mind_score").notNull(),
+  bodyScore: integer("body_score").notNull(),
+  nutritionScore: integer("nutrition_score").notNull(),
+  spiritScore: integer("spirit_score").notNull(),
+  communityScore: integer("community_score").notNull(),
+  mindNotes: text("mind_notes"),
+  bodyNotes: text("body_notes"),
+  nutritionNotes: text("nutrition_notes"),
+  spiritNotes: text("spirit_notes"),
+  communityNotes: text("community_notes"),
+  isDraft: boolean("is_draft").notNull().default(false),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const carePlans = pgTable("care_plans", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  patientId: uuid("patient_id")
+    .notNull()
+    .references(() => patients.id, { onDelete: "cascade" })
+    .unique(),
+  practiceId: uuid("practice_id")
+    .notNull()
+    .references(() => practices.id, { onDelete: "cascade" }),
+  clinicalGoals: text("clinical_goals").notNull().default(""),
+  movementPlan: text("movement_plan").notNull().default(""),
+  nutritionGoals: text("nutrition_goals").notNull().default(""),
+  spiritGrounding: text("spirit_grounding").notNull().default(""),
+  supportNetwork: text("support_network").notNull().default(""),
+  updatedById: uuid("updated_by_id").references(() => users.id),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const carePlanHistory = pgTable("care_plan_history", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  carePlanId: uuid("care_plan_id")
+    .notNull()
+    .references(() => carePlans.id, { onDelete: "cascade" }),
+  snapshot: jsonb("snapshot").notNull(),
+  changedById: uuid("changed_by_id").references(() => users.id),
+  changedByName: text("changed_by_name"),
+  changedAt: timestamp("changed_at").defaultNow().notNull(),
+});
+
+export const wellnessRx = pgTable("wellness_rx", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  patientId: uuid("patient_id")
+    .notNull()
+    .references(() => patients.id, { onDelete: "cascade" }),
+  providerId: uuid("provider_id")
+    .notNull()
+    .references(() => providers.id),
+  practiceId: uuid("practice_id")
+    .notNull()
+    .references(() => practices.id, { onDelete: "cascade" }),
+  domain: text("domain").notNull(),
+  serviceType: text("service_type").notNull(),
+  rationale: text("rationale").notNull(),
+  instructions: text("instructions").notNull().default(""),
+  validDays: integer("valid_days").notNull().default(30),
+  issuedDate: timestamp("issued_date").defaultNow().notNull(),
+  status: rxStatusEnum("status").notNull().default("active"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const sessions = pgTable("sessions", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  patientId: uuid("patient_id")
+    .notNull()
+    .references(() => patients.id, { onDelete: "cascade" }),
+  providerId: uuid("provider_id")
+    .notNull()
+    .references(() => providers.id),
+  practiceId: uuid("practice_id")
+    .notNull()
+    .references(() => practices.id, { onDelete: "cascade" }),
+  sessionDate: timestamp("session_date").defaultNow().notNull(),
+  stepsCompleted: jsonb("steps_completed")
+    .$type<Record<string, boolean>>()
+    .notNull()
+    .default(sql`'{}'::jsonb`),
+  clinicalNotes: text("clinical_notes").notNull().default(""),
+  durationMinutes: integer("duration_minutes"),
+  checkinId: uuid("checkin_id").references(() => wellnessCheckins.id),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const appointments = pgTable("appointments", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  patientId: uuid("patient_id")
+    .notNull()
+    .references(() => patients.id, { onDelete: "cascade" }),
+  providerId: uuid("provider_id")
+    .notNull()
+    .references(() => providers.id),
+  practiceId: uuid("practice_id")
+    .notNull()
+    .references(() => practices.id, { onDelete: "cascade" }),
+  scheduledFor: timestamp("scheduled_for").notNull(),
+  reason: text("reason"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const messages = pgTable("messages", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  patientId: uuid("patient_id")
+    .notNull()
+    .references(() => patients.id, { onDelete: "cascade" }),
+  fromUserId: uuid("from_user_id")
+    .notNull()
+    .references(() => users.id),
+  body: text("body").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export type Practice = typeof practices.$inferSelect;
+export type User = typeof users.$inferSelect;
+export type Provider = typeof providers.$inferSelect;
+export type Patient = typeof patients.$inferSelect;
+export type WellnessCheckin = typeof wellnessCheckins.$inferSelect;
+export type CarePlan = typeof carePlans.$inferSelect;
+export type CarePlanHistoryEntry = typeof carePlanHistory.$inferSelect;
+export type WellnessRxEntry = typeof wellnessRx.$inferSelect;
+export type SessionRecord = typeof sessions.$inferSelect;
+export type Appointment = typeof appointments.$inferSelect;
+export type Message = typeof messages.$inferSelect;

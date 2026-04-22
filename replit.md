@@ -1,22 +1,37 @@
-# Kel Health & Wellness — Two-Portal Web App
+# Kel Holistic Care Platform
 
-A culturally-affirming psychiatry & wellness practice web app with two distinct portal experiences (Provider + Patient), built around the 5-domain Kel Holistic Care Preset (Mind, Body, Nutrition, Spirit, Community).
+A full-stack production SaaS for whole-person, culturally-affirmed clinical care across the **5 Kel Domains**: Mind, Body, Nutrition, Spirit, Community.
 
-## Architecture
-- **Single artifact** at `artifacts/kel-health` — React + Vite + TypeScript + Tailwind + shadcn/ui.
-- **No backend** — state persists in `localStorage` under key `kel_health_store_v2` (see `src/lib/store.ts`).
-- **Routing**: wouter, base from `import.meta.env.BASE_URL`. Welcome at `/`, provider at `/provider/*`, patient at `/patient/*`.
-- **Charts**: recharts (RadarChart, RadialBarChart). **Animations**: framer-motion. **Icons**: lucide-react.
+## Stack
+- **Backend**: Express + Drizzle ORM + PostgreSQL + JWT/bcrypt + pdfkit
+- **Frontend**: React + Vite + Tailwind v4 + TanStack Query + wouter + Recharts
+- **Branding**: Navy `#0A1628` / Teal `#00B4A0` / Coral `#FF6B5C`, Inter font
 
-## Theme
-- Colors set in `src/index.css`: warm earthy palette — terracotta primary, sage, amber, ivory, charcoal.
-- Type: Playfair Display (serif headings) + DM Sans (body). No emojis anywhere.
-- Domain accents: Mind=indigo, Body=emerald, Nutrition=amber, Spirit=terracotta, Community=rose.
+## Roles
+- **Admin** — Practice dashboard, providers, patients
+- **Provider** — Today queue, panel, patient detail (5 tabs), 5-step session flow, Wellness Rx
+- **Patient** — Dashboard, Wellness Map, Care Plan, Wellness Rx, Cultural Lens, Messages, Booking
 
-## Pages
-**Provider** (`/provider`): Dashboard, Patients list, Patient detail, Session flow stepper, Wellness Rx form, Cultural Lens reference, Onboarding checklist.
-**Patient** (`/patient`): Dashboard, Wellness Map, Care Plan, My Wellness Rx, Journey timeline, About, Book a visit.
+## Demo accounts (password: `password`)
+- `admin@kel.health` (admin)
+- `ferdinand@kel.health`, `kemi@kel.health`, `david@kel.health` (providers)
+- `maya@example.com` and 9 other diverse patients
 
-## Editing
-- All shared logic in `src/lib/{store.ts,useStore.ts,domain.ts}`. The `store` object exposes `setRole`, `updatePatient`, `addWellnessRx`, `addSession`, `addBooking`, `toggleOnboarding`, `reset`.
-- Reactive `useStore()` hook listens for the `kel-store-update` event.
+## Run
+- API: `pnpm --filter @workspace/api-server dev`
+- Web: `pnpm --filter @workspace/kel-health dev`
+- Seed (idempotent): `pnpm exec tsx artifacts/api-server/src/seed.ts`
+- Schema push: `pnpm --filter @workspace/db push`
+
+## Database (11 tables)
+practices, users, providers, patients, wellness_checkins, care_plans, care_plan_history, wellness_rx, sessions, appointments, messages.
+
+## Key features
+- 5-domain wellness check-ins with radar + trendline visualization
+- Versioned Care Plan (history on every save)
+- Wellness Rx with PDF download via pdfkit
+- 5-step session flow with required-step gating (check-in / clinical discussion / care plan)
+- Cultural Lens (identity, language, faith, family, history, strengths, match preference)
+- Provider matching by language + cultural background
+- Secure patient↔provider messaging
+- Role-aware sidebar nav and routing

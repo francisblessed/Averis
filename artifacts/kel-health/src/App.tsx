@@ -1,70 +1,125 @@
-import { Switch, Route, Router as WouterRouter } from "wouter";
+import { Switch, Route, Redirect, Router as WouterRouter } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { AuthProvider, useAuth } from "@/lib/auth";
+import { AppLayout, type NavItem } from "@/components/AppLayout";
 import { Toaster } from "@/components/ui/toaster";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import NotFound from "@/pages/not-found";
-import Welcome from "@/pages/Welcome";
-import { ProviderLayout } from "@/components/layouts/ProviderLayout";
-import { PatientLayout } from "@/components/layouts/PatientLayout";
-import ProviderDashboard from "@/pages/provider/Dashboard";
-import Patients from "@/pages/provider/Patients";
+import {
+  LayoutDashboard, Users, UserCog, FileText, ClipboardList, Calendar,
+  MessageSquare, Heart, Activity, Globe,
+} from "lucide-react";
+
+import Login from "@/pages/Login";
+import Onboarding from "@/pages/Onboarding";
+import AdminDashboard from "@/pages/admin/AdminDashboard";
+import AdminProviders from "@/pages/admin/AdminProviders";
+import ProviderDashboard from "@/pages/provider/ProviderDashboard";
+import ProviderPatients from "@/pages/provider/ProviderPatients";
 import PatientDetail from "@/pages/provider/PatientDetail";
-import SessionFlow from "@/pages/provider/Session";
+import SessionFlow from "@/pages/provider/SessionFlow";
 import IssueRx from "@/pages/provider/IssueRx";
-import CulturalLens from "@/pages/provider/CulturalLens";
-import Onboarding from "@/pages/provider/Onboarding";
-import PatientDashboard from "@/pages/patient/Dashboard";
-import WellnessMap from "@/pages/patient/WellnessMap";
-import CarePlan from "@/pages/patient/CarePlan";
-import PatientWellnessRx from "@/pages/patient/WellnessRx";
-import Journey from "@/pages/patient/Journey";
-import About from "@/pages/patient/About";
-import Book from "@/pages/patient/Book";
+import PatientDashboard from "@/pages/patient/PatientDashboard";
+import PatientWellnessMap from "@/pages/patient/PatientWellnessMap";
+import PatientCarePlan from "@/pages/patient/PatientCarePlan";
+import PatientRx from "@/pages/patient/PatientRx";
+import PatientCulturalLens from "@/pages/patient/PatientCulturalLens";
+import PatientBook from "@/pages/patient/PatientBook";
+import PatientMessages from "@/pages/Messages";
+import NotFound from "@/pages/not-found";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000 } } });
 
-const wrapProvider = (Component: React.ComponentType<any>) => (props: any) => (
-  <ProviderLayout><Component {...props} /></ProviderLayout>
-);
-const wrapPatient = (Component: React.ComponentType<any>) => (props: any) => (
-  <PatientLayout><Component {...props} /></PatientLayout>
-);
+const ADMIN_NAV: NavItem[] = [
+  { label: "Dashboard", href: "/", icon: LayoutDashboard },
+  { label: "Patients", href: "/patients", icon: Users },
+  { label: "Providers", href: "/providers", icon: UserCog },
+];
+const PROVIDER_NAV: NavItem[] = [
+  { label: "Today", href: "/", icon: LayoutDashboard },
+  { label: "Patients", href: "/patients", icon: Users },
+];
+const PATIENT_NAV: NavItem[] = [
+  { label: "Dashboard", href: "/", icon: LayoutDashboard },
+  { label: "Wellness Map", href: "/wellness-map", icon: Activity },
+  { label: "Care Plan", href: "/care-plan", icon: Heart },
+  { label: "Wellness Rx", href: "/rx", icon: FileText },
+  { label: "Cultural Lens", href: "/cultural-lens", icon: Globe },
+  { label: "Messages", href: "/messages", icon: MessageSquare },
+  { label: "Book a visit", href: "/book", icon: Calendar },
+];
 
-function Router() {
+function ShellRoutes() {
+  const { user, loading } = useAuth();
+  if (loading) {
+    return <div className="min-h-screen grid place-items-center text-muted-foreground">Loading…</div>;
+  }
+  if (!user) {
+    return (
+      <Switch>
+        <Route path="/onboarding" component={Onboarding} />
+        <Route path="/login" component={Login} />
+        <Route><Redirect to="/login" /></Route>
+      </Switch>
+    );
+  }
+
+  if (user.role === "admin") {
+    return (
+      <AppLayout nav={ADMIN_NAV}>
+        <Switch>
+          <Route path="/" component={AdminDashboard} />
+          <Route path="/patients" component={ProviderPatients} />
+          <Route path="/patients/:id" component={PatientDetail} />
+          <Route path="/providers" component={AdminProviders} />
+          <Route path="/session/:id" component={SessionFlow} />
+          <Route path="/rx/:id" component={IssueRx} />
+          <Route component={NotFound} />
+        </Switch>
+      </AppLayout>
+    );
+  }
+
+  if (user.role === "provider") {
+    return (
+      <AppLayout nav={PROVIDER_NAV}>
+        <Switch>
+          <Route path="/" component={ProviderDashboard} />
+          <Route path="/patients" component={ProviderPatients} />
+          <Route path="/patients/:id" component={PatientDetail} />
+          <Route path="/session/:id" component={SessionFlow} />
+          <Route path="/rx/:id" component={IssueRx} />
+          <Route component={NotFound} />
+        </Switch>
+      </AppLayout>
+    );
+  }
+
+  // patient
   return (
-    <Switch>
-      <Route path="/" component={Welcome} />
-
-      <Route path="/provider" component={wrapProvider(ProviderDashboard)} />
-      <Route path="/provider/patients" component={wrapProvider(Patients)} />
-      <Route path="/provider/patients/:id" component={wrapProvider(PatientDetail)} />
-      <Route path="/provider/patients/:id/session" component={wrapProvider(SessionFlow)} />
-      <Route path="/provider/patients/:id/wellness-rx" component={wrapProvider(IssueRx)} />
-      <Route path="/provider/cultural-lens" component={wrapProvider(CulturalLens)} />
-      <Route path="/provider/onboarding" component={wrapProvider(Onboarding)} />
-
-      <Route path="/patient" component={wrapPatient(PatientDashboard)} />
-      <Route path="/patient/wellness-map" component={wrapPatient(WellnessMap)} />
-      <Route path="/patient/care-plan" component={wrapPatient(CarePlan)} />
-      <Route path="/patient/wellness-rx" component={wrapPatient(PatientWellnessRx)} />
-      <Route path="/patient/journey" component={wrapPatient(Journey)} />
-      <Route path="/patient/about" component={wrapPatient(About)} />
-      <Route path="/patient/book" component={wrapPatient(Book)} />
-
-      <Route component={NotFound} />
-    </Switch>
+    <AppLayout nav={PATIENT_NAV}>
+      <Switch>
+        <Route path="/" component={PatientDashboard} />
+        <Route path="/wellness-map" component={PatientWellnessMap} />
+        <Route path="/care-plan" component={PatientCarePlan} />
+        <Route path="/rx" component={PatientRx} />
+        <Route path="/cultural-lens" component={PatientCulturalLens} />
+        <Route path="/messages" component={PatientMessages} />
+        <Route path="/book" component={PatientBook} />
+        <Route component={NotFound} />
+      </Switch>
+    </AppLayout>
   );
 }
 
 function App() {
+  const base = (import.meta.env.BASE_URL || "/").replace(/\/$/, "");
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-          <Router />
+      <AuthProvider>
+        <WouterRouter base={base}>
+          <ShellRoutes />
+          <Toaster />
         </WouterRouter>
-        <Toaster />
-      </TooltipProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

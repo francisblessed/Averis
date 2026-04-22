@@ -1,63 +1,43 @@
-import { Brain, Activity, Apple, Compass, Users, type LucideIcon } from 'lucide-react';
-import type { DomainKey } from './store';
+export const DOMAINS = [
+  { key: "mind", label: "Mind", color: "hsl(var(--mind))", description: "Mental health, mood, anxiety, sleep" },
+  { key: "body", label: "Body", color: "hsl(var(--body))", description: "Movement, fitness, physical health" },
+  { key: "nutrition", label: "Nutrition", color: "hsl(var(--nutrition))", description: "Food, hydration, eating patterns" },
+  { key: "spirit", label: "Spirit", color: "hsl(var(--spirit))", description: "Faith, meaning, mindfulness, values" },
+  { key: "community", label: "Community", color: "hsl(var(--community))", description: "Relationships, family, support network" },
+] as const;
 
-export const DOMAIN_ICON: Record<DomainKey, LucideIcon> = {
-  mind: Brain,
-  body: Activity,
-  nutrition: Apple,
-  spirit: Compass,
-  community: Users,
+export type DomainKey = (typeof DOMAINS)[number]["key"];
+
+export const DOMAIN_SERVICES: Record<string, string[]> = {
+  Mind: ["Individual Therapy", "Group Therapy", "Mindfulness Coaching", "Sleep Coaching", "Cognitive Skills Coaching"],
+  Body: ["Physical Therapy", "Yoga/Breathwork", "Fitness Program", "Massage Therapy", "Acupuncture"],
+  Nutrition: ["Nutritionist Consultation", "Cooking Coach", "Meal Planning", "Eating Disorder Support"],
+  Spirit: ["Spiritual Care", "Mindfulness/Spiritual Care", "Meditation Coaching", "Faith Community Connection"],
+  Community: ["Peer Support Group", "Family Therapy", "Community Connection Specialist", "Recreation Group"],
 };
 
-export const DOMAIN_THEME: Record<DomainKey, { fg: string; bg: string; ring: string; bar: string }> = {
-  mind: {
-    fg: 'text-indigo-700',
-    bg: 'bg-indigo-50',
-    ring: 'ring-indigo-200',
-    bar: 'bg-indigo-500',
-  },
-  body: {
-    fg: 'text-emerald-700',
-    bg: 'bg-emerald-50',
-    ring: 'ring-emerald-200',
-    bar: 'bg-emerald-500',
-  },
-  nutrition: {
-    fg: 'text-amber-700',
-    bg: 'bg-amber-50',
-    ring: 'ring-amber-200',
-    bar: 'bg-amber-500',
-  },
-  spirit: {
-    fg: 'text-[#a44a32]',
-    bg: 'bg-[#fbe9e1]',
-    ring: 'ring-[#f0c9b5]',
-    bar: 'bg-[#a44a32]',
-  },
-  community: {
-    fg: 'text-rose-700',
-    bg: 'bg-rose-50',
-    ring: 'ring-rose-200',
-    bar: 'bg-rose-500',
-  },
-};
+export function fmtDate(d: Date | string | null | undefined) {
+  if (!d) return "—";
+  const date = typeof d === "string" ? new Date(d) : d;
+  return date.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+}
 
-export const scoreColor = (score: number) => {
-  if (score < 40) return { text: 'text-red-700', bg: 'bg-red-50', bar: 'bg-red-500', label: 'Needs support' };
-  if (score < 60) return { text: 'text-amber-700', bg: 'bg-amber-50', bar: 'bg-amber-500', label: 'Building' };
-  return { text: 'text-emerald-700', bg: 'bg-emerald-50', bar: 'bg-emerald-500', label: 'Thriving' };
-};
+export function fmtRelative(d: Date | string | null | undefined) {
+  if (!d) return "—";
+  const date = typeof d === "string" ? new Date(d) : d;
+  const diff = (Date.now() - date.getTime()) / 86400000;
+  if (diff < 1) return "today";
+  if (diff < 2) return "yesterday";
+  if (diff < 30) return `${Math.floor(diff)} days ago`;
+  if (diff < 60) return "1 month ago";
+  return `${Math.floor(diff / 30)} months ago`;
+}
 
-export const formatDate = (iso: string) =>
-  new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-
-export const formatRelative = (iso: string) => {
-  const diff = Date.now() - new Date(iso).getTime();
-  const days = Math.floor(diff / 86400000);
-  if (days === 0) return 'Today';
-  if (days === 1) return 'Yesterday';
-  if (days < 0) return `In ${Math.abs(days)} day${Math.abs(days) === 1 ? '' : 's'}`;
-  if (days < 30) return `${days} day${days === 1 ? '' : 's'} ago`;
-  const months = Math.floor(days / 30);
-  return `${months} month${months === 1 ? '' : 's'} ago`;
-};
+export function flagLabel(flag: string) {
+  switch (flag) {
+    case "30_day_review_due": return "30-day review due";
+    case "90_day_kel_review_due": return "90-day Kel Review due";
+    case "rx_followup_needed": return "Rx follow-up needed";
+    default: return flag;
+  }
+}
