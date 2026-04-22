@@ -1,0 +1,85 @@
+Add a Verified Provider Marketplace to the existing platform. This allows mental health AND wellness providers from any practice — not just Kel Health — to create verified provider accounts, get vetted, and be discoverable by patients. Patients can browse, filter, and choose providers from across the full mental health and wellness spectrum. Providers only see patients who have selected them.
+
+PROVIDER TYPES — who can apply
+The platform accepts ALL of the following provider categories. Each has its own verification requirements:
+Clinical / Medical:
+
+Psychiatrist (MD / DO)
+Psychiatric Mental Health Nurse Practitioner (PMHNP-BC)
+Licensed Clinical Social Worker (LCSW)
+Licensed Marriage and Family Therapist (LMFT)
+Licensed Professional Counselor (LPC)
+Licensed Clinical Psychologist (PhD / PsyD)
+Primary Care Physician (MD / DO) — for integrated care
+Pediatric Mental Health Specialist
+
+Wellness / Holistic:
+
+Registered Dietitian / Nutritionist (RD / RDN)
+Certified Nutritionist (CN)
+Personal Trainer (NASM / ACE / ISSA certified)
+Yoga Instructor (RYT-200 / RYT-500)
+Pilates Instructor (certified)
+Mindfulness / Meditation Coach
+Breathwork Facilitator
+Sound Bath / Sound Healing Practitioner
+Life Coach (ICF certified preferred)
+Spiritual Director / Chaplain
+Faith-based Counselor
+Recovery Coach (CARC / CCAR certified)
+Somatic Therapist
+Reiki / Energy Healing Practitioner
+Gym / Fitness Center (business account)
+Wellness Spa (business account)
+Community Group / Peer Support Facilitator
+Cultural Wellness Practitioner (indigenous healing, traditional practices)
+Other (with description — reviewed manually)
+
+
+PROVIDER ONBOARDING — VERIFICATION FLOW
+Build a multi-step onboarding form. Each step saves as a draft so providers can return and complete it.
+Step 1 — Account Type Selection
+Ask: Are you an Individual Provider or a Business/Organization?
+Individual = one person with credentials
+Business = gym, spa, wellness center, community group
+Step 2 — Basic Information
+
+Full legal name
+Preferred display name (can be different from legal name)
+Provider type (dropdown — full list above)
+License / Certification number (required for clinical providers, optional for wellness)
+Issuing organization (e.g., California Board of Registered Nursing, NASM, Yoga Alliance)
+State(s) of licensure or practice
+NPI number (for clinical providers only — National Provider Identifier)
+Years in practice
+Primary practice location (city, state — telehealth providers can select "Telehealth Only")
+Practice address (optional — shown on profile only if provider chooses to display it)
+
+Step 3 — Cultural Competency Profile
+This is what makes this different from every other provider directory.
+
+Cultural/ethnic identity (multi-select — optional)
+Languages spoken (multi-select — required)
+Faith traditions you are knowledgeable about or practice in (multi-select — optional)
+Cultural communities you have specific experience serving (text + checkboxes — e.g., BIPOC, LGBTQ+, immigrant communities, veterans, elderly, youth, faith communities)
+Cultural competency training completed (text — e.g., specific certifications or workshops)
+Do you have lived experience relevant to the communities you serve? (yes/no + optional brief description — never required)
+
+Step 4 — Services & Specializations
+
+Primary services offered (multi-select from comprehensive list)
+Specializations / conditions treated or supported (multi-select — e.g., anxiety, depression, ADHD, trauma, eating disorders, addiction, chronic pain, grief, relationship issues, spiritual crisis, burnout, etc.)
+Age groups served (children 0–12 / adolescents 13–17 / adults 18–64 / older adults 65+ / all ages)
+Session format (in-person / telehealth / hybrid / home visits / group)
+Average session length
+Session fee range (optional — some providers prefer to share, some don't)
+Insurance accepted (multi-select — or "self-pay only" or "sliding scale available")
+Do you accept Wellness Rx referrals from Kel Health providers? (yes/no — if yes, they get priority placement in Wellness Rx results)
+
+Step 5 — Provider Bio & Photos
+
+Professional headshot upload (required for verification badge — must show face clearly)
+Practice/space photos (optional — up to 5, for wellness providers like gyms, spas, yoga studios)
+Professional bio (500 words max — shown on public profile)
+Why I do this work (200 words max — personal statement, shown on profile)
+Approach to culturally competent care (200 words max — how do you honor cultural identity in your practice?)

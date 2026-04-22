@@ -109,6 +109,52 @@ practices, users, providers, patients, wellness_checkins, care_plans, care_plan_
 
 5. **30-day consultation prompt** (PatientDashboard.tsx): If a patient has never had a clinical visit OR their last check-in was 30+ days ago, a coral-bordered card prompts them to book with their provider. Monthly dismissible via localStorage.
 
+## Verified Provider Marketplace (April 2026)
+A dedicated sub-platform allowing independent wellness and mental health providers to apply, get verified, and be discovered by Kel patients.
+
+### New role: `marketplace_provider`
+- Registers at `/marketplace/join` (linked from login page as "Join the Marketplace")
+- After registration → lands on 5-step onboarding wizard at `/onboarding`
+- Has its own sidebar nav (My Dashboard, My Application, Settings)
+
+### 5-step onboarding (`/onboarding`)
+1. **Account Type** — Individual practitioner vs. business/organization
+2. **Basic Info** — Legal name, display name, provider type (28 types), license #, NPI, states of practice, years of experience, location, address
+3. **Cultural Profile** — Cultural identities, languages spoken, faith traditions, communities served, competency training, lived experience
+4. **Services** — Services offered, specializations (12 topics), age groups, session formats, fee range, insurance, Wellness Rx opt-in
+5. **Bio & Photos** — Headshot URL, 500-word bio, "Why I do this work", cultural approach statement. Submit for verification.
+
+### Public Marketplace (patients, `/marketplace`)
+- Search bar + filter panel (provider type, language, specialization, format, Wellness Rx acceptance)
+- Provider cards with headshot, type, location, languages, session formats, specialization badges, bio excerpt
+- "Connect" / "Disconnect" buttons for each provider (persisted in `marketplace_patient_selections`)
+- Full provider profile page (`/marketplace/:id`) — bio, "why I do this work", cultural approach, specializations, practical info, communities served
+
+### Marketplace provider dashboard (`/`)
+- Status card: Draft → Under Review → Verified (with Verified badge) or Not Approved (with notes and resubmit button)
+- Progress alert cards guiding through draft / pending / rejected states
+- Stats: connected patients count, Wellness Rx enrollment status
+- Profile preview with live headshot, bio excerpt, specialization badges
+- Connected patients list with name, email, and connect date
+
+### Admin verification queue (`/marketplace-admin`)
+- Lists all `pending` applications sorted by submission date
+- Shows license #, NPI, issuing organization, states, years, languages, communities served, bio excerpt
+- Reviewer notes textarea (shown to provider if rejected)
+- Three action buttons: **Verify & Publish**, **Request more info**, **Reject**
+- After verification, provider appears in browse directory with ✓ Verified badge
+
+### New DB tables (3)
+- `marketplace_providers` — full profile, 35 columns, status enum (draft/pending/under_review/verified/rejected)
+- `marketplace_provider_photos` — gallery photos linked to provider
+- `marketplace_patient_selections` — many-to-many patient↔marketplace_provider connections
+
+### Backend endpoints (11)
+`GET /marketplace/me`, `PUT /marketplace/onboarding`, `POST /marketplace/submit`,
+`GET /marketplace/providers`, `GET /marketplace/providers/:id`,
+`POST /marketplace/select/:id`, `DELETE /marketplace/select/:id`,
+`GET /marketplace/my-patients`, `GET /marketplace/admin/queue`, `PUT /marketplace/admin/:id/status`
+
 ## Key features
 - 5-domain wellness check-ins with radar + trendline visualization
 - Wellness Rx with PDF download via pdfkit

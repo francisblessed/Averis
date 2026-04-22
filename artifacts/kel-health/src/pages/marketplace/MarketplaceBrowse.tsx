@@ -1,0 +1,266 @@
+import { useEffect, useState } from "react";
+import { Link } from "wouter";
+import { api } from "@/lib/api";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { toast } from "@/components/ui/sonner";
+import { Search, MapPin, Globe, Heart, HeartOff, ShieldCheck, Filter, X } from "lucide-react";
+
+const SESSION_FORMAT_ICONS: Record<string, string> = {
+  "In-person": "🏢", "Telehealth": "💻", "Hybrid (both)": "🔄",
+  "Home visits": "🏠", "Group sessions": "👥",
+};
+
+const ALL_TYPES = [
+  "Psychiatrist (MD / DO)", "Licensed Clinical Social Worker (LCSW)",
+  "Licensed Marriage and Family Therapist (LMFT)", "Licensed Professional Counselor (LPC)",
+  "Licensed Clinical Psychologist (PhD / PsyD)", "Registered Dietitian / Nutritionist (RD / RDN)",
+  "Personal Trainer (NASM / ACE / ISSA)", "Yoga Instructor (RYT-200 / RYT-500)",
+  "Mindfulness / Meditation Coach", "Life Coach (ICF certified)", "Spiritual Director / Chaplain",
+  "Faith-based Counselor", "Recovery Coach (CARC / CCAR)", "Somatic Therapist",
+  "Cultural Wellness Practitioner", "Other",
+];
+
+const LANGUAGES = ["English","Spanish","French","Portuguese","Arabic","Mandarin","Haitian Creole","Tagalog","Korean","Vietnamese","Amharic","Yoruba"];
+const FORMATS = ["In-person","Telehealth","Hybrid (both)","Home visits","Group sessions"];
+const SPECIALIZATIONS = ["Anxiety","Depression","ADHD / ADD","Trauma / PTSD","Grief & loss","Relationship issues","Addiction / Substance use","Eating disorders","Chronic pain","Spiritual crisis","Burnout","Cultural identity"];
+
+function ProviderCard({ p, onConnect }: { p: any; onConnect: (id: string, connect: boolean) => void }) {
+  const [busy, setBusy] = useState(false);
+
+  const toggle = async () => {
+    setBusy(true);
+    try {
+      if (p.isSelected) {
+        await api(`/marketplace/select/${p.id}`, { method: "DELETE" });
+        toast.success("Disconnected from provider.");
+      } else {
+        await api(`/marketplace/select/${p.id}`, { method: "POST" });
+        toast.success("Connected! This provider can now see your profile.", { style: { background: "#00B4A0", color: "#fff" } });
+      }
+      onConnect(p.id, !p.isSelected);
+    } catch (e: any) {
+      toast.error(e.message || "Could not update connection.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Card className="hover:shadow-md transition-shadow">
+      <CardContent className="p-5">
+        <div className="flex gap-4">
+          {p.headshot ? (
+            <img src={p.headshot} alt={p.displayName} className="h-16 w-16 rounded-full object-cover shrink-0 border-2 border-[hsl(var(--teal))]/20" onError={(e) => { e.currentTarget.style.display = "none"; }} />
+          ) : (
+            <div className="h-16 w-16 rounded-full bg-[hsl(var(--teal))]/10 text-[hsl(var(--teal))] flex items-center justify-center text-2xl font-bold shrink-0">
+              {p.displayName?.[0] ?? "?"}
+            </div>
+          )}
+          <div className="flex-1 min-w-0 space-y-1">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <div className="font-semibold text-navy flex items-center gap-1.5">
+                  {p.displayName}
+                  <ShieldCheck className="h-3.5 w-3.5 text-[hsl(var(--teal))] shrink-0" aria-label="Verified" />
+                </div>
+                <p className="text-xs text-[hsl(var(--teal))] font-medium">{p.providerType}</p>
+              </div>
+              {p.acceptsWellnessRx && (
+                <Badge className="bg-navy/10 text-navy text-[10px] shrink-0">Wellness Rx</Badge>
+              )}
+            </div>
+
+            {p.practiceLocation && (
+              <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                <MapPin className="h-3 w-3 shrink-0" />
+                {p.practiceLocation}
+              </div>
+            )}
+
+            {p.languagesSpoken?.length > 0 && (
+              <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                <Globe className="h-3 w-3 shrink-0" />
+                {p.languagesSpoken.slice(0, 3).join(", ")}
+                {p.languagesSpoken.length > 3 && ` +${p.languagesSpoken.length - 3}`}
+              </div>
+            )}
+
+            {p.sessionFormats?.length > 0 && (
+              <div className="flex flex-wrap gap-1">
+                {p.sessionFormats.map((f: string) => (
+                  <span key={f} className="text-xs text-muted-foreground">{SESSION_FORMAT_ICONS[f] ?? "📍"} {f}</span>
+                ))}
+              </div>
+            )}
+
+            {p.specializations?.length > 0 && (
+              <div className="flex flex-wrap gap-1 mt-1">
+                {p.specializations.slice(0, 4).map((s: string) => (
+                  <Badge key={s} variant="secondary" className="text-[10px] py-0">{s}</Badge>
+                ))}
+                {p.specializations.length > 4 && <Badge variant="secondary" className="text-[10px] py-0">+{p.specializations.length - 4} more</Badge>}
+              </div>
+            )}
+
+            {p.bio && (
+              <p className="text-xs text-muted-foreground line-clamp-2 mt-1">{p.bio}</p>
+            )}
+
+            <div className="flex gap-2 pt-2">
+              <Link href={`/marketplace/${p.id}`}>
+                <Button variant="outline" size="sm" className="h-7 text-xs">View profile</Button>
+              </Link>
+              <Button
+                size="sm"
+                className={`h-7 text-xs ${p.isSelected ? "bg-red-50 text-red-600 border border-red-200 hover:bg-red-100" : "bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90 text-white"}`}
+                disabled={busy}
+                onClick={toggle}
+              >
+                {p.isSelected ? <><HeartOff className="h-3 w-3 mr-1" /> Disconnect</> : <><Heart className="h-3 w-3 mr-1" /> Connect</>}
+              </Button>
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+export default function MarketplaceBrowse() {
+  const [providers, setProviders] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const [filters, setFilters] = useState({
+    type: "", language: "", specialization: "", format: "", acceptsWellnessRx: false,
+  });
+  const [showFilters, setShowFilters] = useState(false);
+
+  const load = () => {
+    setLoading(true);
+    const params = new URLSearchParams();
+    if (search) params.set("search", search);
+    if (filters.type) params.set("type", filters.type);
+    if (filters.language) params.set("language", filters.language);
+    if (filters.specialization) params.set("specialization", filters.specialization);
+    if (filters.format) params.set("format", filters.format);
+    if (filters.acceptsWellnessRx) params.set("acceptsWellnessRx", "true");
+    api(`/marketplace/providers?${params}`)
+      .then(setProviders)
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  };
+
+  useEffect(() => { load(); }, [search, filters]);
+
+  const handleConnect = (id: string, connected: boolean) => {
+    setProviders((ps) => ps.map((p) => p.id === id ? { ...p, isSelected: connected } : p));
+  };
+
+  const activeFilterCount = [filters.type, filters.language, filters.specialization, filters.format, filters.acceptsWellnessRx].filter(Boolean).length;
+  const setFilter = (key: string, val: any) => setFilters((f) => ({ ...f, [key]: val }));
+  const clearFilters = () => setFilters({ type: "", language: "", specialization: "", format: "", acceptsWellnessRx: false });
+
+  return (
+    <div className="p-6 lg:p-8 space-y-6">
+      <div>
+        <h1 className="text-3xl font-bold text-navy">Provider Marketplace</h1>
+        <p className="text-muted-foreground mt-1">Find a verified wellness or mental health provider who truly sees you.</p>
+      </div>
+
+      {/* Search + filter bar */}
+      <div className="flex gap-3">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Input
+            className="pl-9"
+            placeholder="Search by name, specialty, or keyword…"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
+        <Button
+          variant="outline"
+          onClick={() => setShowFilters((v) => !v)}
+          className={activeFilterCount > 0 ? "border-[hsl(var(--teal))] text-[hsl(var(--teal))]" : ""}
+        >
+          <Filter className="h-4 w-4 mr-1.5" />
+          Filters {activeFilterCount > 0 && <Badge className="ml-1 bg-[hsl(var(--teal))] text-white h-5 w-5 p-0 flex items-center justify-center text-[10px]">{activeFilterCount}</Badge>}
+        </Button>
+      </div>
+
+      {/* Filter panel */}
+      {showFilters && (
+        <Card className="border-[hsl(var(--teal))]/20">
+          <CardContent className="p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-semibold">Filter results</span>
+              {activeFilterCount > 0 && (
+                <button onClick={clearFilters} className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1">
+                  <X className="h-3 w-3" /> Clear all
+                </button>
+              )}
+            </div>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Provider type</label>
+                <select className="flex h-8 w-full rounded-md border border-input bg-transparent px-2 py-0 text-xs shadow-sm" value={filters.type} onChange={(e) => setFilter("type", e.target.value)}>
+                  <option value="">All types</option>
+                  {ALL_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
+                </select>
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Language</label>
+                <select className="flex h-8 w-full rounded-md border border-input bg-transparent px-2 py-0 text-xs shadow-sm" value={filters.language} onChange={(e) => setFilter("language", e.target.value)}>
+                  <option value="">Any language</option>
+                  {LANGUAGES.map((l) => <option key={l} value={l}>{l}</option>)}
+                </select>
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Specialization</label>
+                <select className="flex h-8 w-full rounded-md border border-input bg-transparent px-2 py-0 text-xs shadow-sm" value={filters.specialization} onChange={(e) => setFilter("specialization", e.target.value)}>
+                  <option value="">All specializations</option>
+                  {SPECIALIZATIONS.map((s) => <option key={s} value={s}>{s}</option>)}
+                </select>
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Session format</label>
+                <select className="flex h-8 w-full rounded-md border border-input bg-transparent px-2 py-0 text-xs shadow-sm" value={filters.format} onChange={(e) => setFilter("format", e.target.value)}>
+                  <option value="">Any format</option>
+                  {FORMATS.map((f) => <option key={f} value={f}>{f}</option>)}
+                </select>
+              </div>
+            </div>
+            <label className="flex items-center gap-2 cursor-pointer w-fit">
+              <input type="checkbox" checked={filters.acceptsWellnessRx} onChange={(e) => setFilter("acceptsWellnessRx", e.target.checked)} className="rounded" />
+              <span className="text-sm">Accepts Wellness Rx referrals from Kel Health</span>
+            </label>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Results */}
+      <div>
+        {loading ? (
+          <div className="py-12 text-center text-muted-foreground">Searching providers…</div>
+        ) : providers.length === 0 ? (
+          <div className="py-12 text-center space-y-2">
+            <p className="font-medium text-navy">No providers found</p>
+            <p className="text-sm text-muted-foreground">Try adjusting your search or filters. More providers join every week.</p>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <p className="text-sm text-muted-foreground">{providers.length} verified provider{providers.length !== 1 ? "s" : ""}</p>
+            <div className="grid gap-4 lg:grid-cols-2">
+              {providers.map((p) => (
+                <ProviderCard key={p.id} p={p} onConnect={handleConnect} />
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

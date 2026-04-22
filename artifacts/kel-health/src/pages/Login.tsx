@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAuth } from "@/lib/auth";
-import { ArrowRight, Loader2, ShieldCheck, Users, Stethoscope } from "lucide-react";
+import { ArrowRight, Loader2, ShieldCheck, Users, Stethoscope, Store } from "lucide-react";
 
 const DEMO_ACCOUNTS = [
   { label: "Login as Admin",    email: "admin@kel.health",       icon: ShieldCheck, color: "#00B4A0" },
@@ -138,12 +138,21 @@ export default function Login() {
               </div>
             </div>
 
-            <p className="text-xs text-center text-muted-foreground">
-              New patient?{" "}
-              <Link href="/onboarding" className="text-[#00B4A0] font-semibold hover:underline">
-                Create your account
-              </Link>
-            </p>
+            <div className="space-y-1.5 text-center">
+              <p className="text-xs text-muted-foreground">
+                New patient?{" "}
+                <Link href="/onboarding" className="text-[#00B4A0] font-semibold hover:underline">
+                  Create your account
+                </Link>
+              </p>
+              <p className="text-xs text-muted-foreground flex items-center justify-center gap-1">
+                <Store className="h-3 w-3 text-[#7F77DD] shrink-0" />
+                Wellness or mental health provider?{" "}
+                <Link href="/marketplace/join" className="text-[#7F77DD] font-semibold hover:underline">
+                  Join the Marketplace
+                </Link>
+              </p>
+            </div>
           </CardContent>
         </Card>
       </div>

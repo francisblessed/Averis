@@ -9,6 +9,7 @@ import wellnessContentRouter from "./wellness-content";
 import journalRouter from "./journal";
 import activitiesRouter from "./activities";
 import providerNotificationsRouter from "./providerNotifications";
+import marketplaceRouter from "./marketplace";
 
 const router: IRouter = Router();
 
@@ -22,5 +23,6 @@ router.use(wellnessContentRouter);
 router.use(journalRouter);
 router.use(activitiesRouter);
 router.use(providerNotificationsRouter);
+router.use(marketplaceRouter);
 
 export default router;

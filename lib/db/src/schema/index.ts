@@ -10,7 +10,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
-export const roleEnum = pgEnum("user_role", ["admin", "provider", "patient"]);
+export const roleEnum = pgEnum("user_role", ["admin", "provider", "patient", "marketplace_provider"]);
 export const rxStatusEnum = pgEnum("rx_status", [
   "active",
   "completed",
@@ -339,3 +339,71 @@ export type PatientSavedContent = typeof patientSavedContent.$inferSelect;
 export type PatientJournalEntry = typeof patientJournal.$inferSelect;
 export type PatientNotification = typeof patientNotifications.$inferSelect;
 export type ProviderNotification = typeof providerNotifications.$inferSelect;
+
+// ── Marketplace ───────────────────────────────────────────────────────────────
+export const marketplaceProviders = pgTable("marketplace_providers", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  accountType: text("account_type").notNull().default("individual"),
+  // Step 2 — Basic info
+  legalName: text("legal_name").notNull().default(""),
+  displayName: text("display_name").notNull().default(""),
+  providerType: text("provider_type").notNull().default(""),
+  licenseNumber: text("license_number").notNull().default(""),
+  issuingOrganization: text("issuing_organization").notNull().default(""),
+  statesOfPractice: text("states_of_practice").array().notNull().default(sql`'{}'::text[]`),
+  npiNumber: text("npi_number"),
+  yearsInPractice: integer("years_in_practice"),
+  practiceLocation: text("practice_location").notNull().default(""),
+  showAddress: boolean("show_address").notNull().default(false),
+  practiceAddress: text("practice_address"),
+  // Step 3 — Cultural competency
+  culturalIdentities: text("cultural_identities").array().notNull().default(sql`'{}'::text[]`),
+  languagesSpoken: text("languages_spoken").array().notNull().default(sql`'{}'::text[]`),
+  faithTraditions: text("faith_traditions").array().notNull().default(sql`'{}'::text[]`),
+  communitiesServed: text("communities_served").array().notNull().default(sql`'{}'::text[]`),
+  culturalCompetencyTraining: text("cultural_competency_training"),
+  hasLivedExperience: boolean("has_lived_experience"),
+  livedExperienceDescription: text("lived_experience_description"),
+  // Step 4 — Services
+  servicesOffered: text("services_offered").array().notNull().default(sql`'{}'::text[]`),
+  specializations: text("specializations").array().notNull().default(sql`'{}'::text[]`),
+  ageGroupsServed: text("age_groups_served").array().notNull().default(sql`'{}'::text[]`),
+  sessionFormats: text("session_formats").array().notNull().default(sql`'{}'::text[]`),
+  avgSessionLength: text("avg_session_length"),
+  feeRange: text("fee_range"),
+  insuranceAccepted: text("insurance_accepted").array().notNull().default(sql`'{}'::text[]`),
+  acceptsWellnessRx: boolean("accepts_wellness_rx").notNull().default(false),
+  // Step 5 — Bio & photos
+  bio: text("bio"),
+  whyIDoThis: text("why_i_do_this"),
+  culturalApproach: text("cultural_approach"),
+  headshot: text("headshot"),
+  // Verification status
+  status: text("status").notNull().default("draft"),
+  verificationNotes: text("verification_notes"),
+  onboardingStep: integer("onboarding_step").notNull().default(1),
+  submittedAt: timestamp("submitted_at"),
+  verifiedAt: timestamp("verified_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const marketplaceProviderPhotos = pgTable("marketplace_provider_photos", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  marketplaceProviderId: uuid("marketplace_provider_id").notNull().references(() => marketplaceProviders.id, { onDelete: "cascade" }),
+  url: text("url").notNull(),
+  photoType: text("photo_type").notNull().default("space"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const marketplacePatientSelections = pgTable("marketplace_patient_selections", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  patientId: uuid("patient_id").notNull().references(() => patients.id, { onDelete: "cascade" }),
+  marketplaceProviderId: uuid("marketplace_provider_id").notNull().references(() => marketplaceProviders.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export type MarketplaceProvider = typeof marketplaceProviders.$inferSelect;
+export type MarketplaceProviderPhoto = typeof marketplaceProviderPhotos.$inferSelect;
+export type MarketplacePatientSelection = typeof marketplacePatientSelections.$inferSelect;
