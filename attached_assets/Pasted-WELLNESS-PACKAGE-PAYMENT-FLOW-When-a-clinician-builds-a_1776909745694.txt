@@ -1,0 +1,105 @@
+WELLNESS PACKAGE PAYMENT FLOW
+When a clinician builds a Wellness Package and sends it to a patient for approval:
+Patient receives:
+
+A notification: "Your care team has created a Wellness Package for you"
+A package summary page showing: package name, goal, timeline, all included services, which providers are assigned, and the total price broken down by component
+A "Review & Purchase" button
+
+Patient payment:
+
+Stripe Checkout for one-time payment
+Show itemized breakdown: "12 yoga sessions with [Provider Name] — $X, 6 nutrition check-ins with [Provider Name] — $X, 90-day Premium App Access — $X, Total — $X"
+Patient can also choose a payment plan: Pay in full OR split into 3 monthly payments (use Stripe's payment installment feature)
+On successful payment: package activates immediately, all providers are notified, appointments are pre-scheduled, patient's dashboard updates to show active package progress
+
+Package revenue distribution (automated via Stripe Connect):
+When a package payment is received, the platform automatically splits and routes the funds:
+
+Each external provider receives their portion based on the services they're providing in the package
+Payout to providers happens on a 7-day rolling basis (industry standard for marketplace payouts)
+The platform retains the coordination fee (set by admin — default 12%) on the wellness components
+Clinical sessions (billed to insurance) are handled completely separately through normal billing — not through Stripe
+
+Store in database: package_payments table with package_id, patient_id, total_amount, platform_fee, provider_payouts (JSON), stripe_payment_intent_id, status, created_at
+
+DIRECT SESSION BOOKING PAYMENT
+When a patient books a session directly with an external provider through the platform (outside of a Wellness Package):
+
+Patient selects provider and service type
+Provider's session rate is shown (if they've set one)
+Patient pays through Stripe Checkout
+Stripe Connect routes the payment to the provider's connected account
+Platform does NOT take a percentage of direct bookings — this is part of the retainer value proposition
+Both patient and provider receive a booking confirmation email
+Session is automatically added to the patient's Journey Tracker
+
+
+ADMIN PAYMENT DASHBOARD
+Add a Payments section to the admin dashboard showing:
+
+Monthly Recurring Revenue (MRR) from provider subscriptions — broken down by tier
+MRR trend chart (last 12 months line chart using Recharts)
+Total active subscriptions by tier (stat cards)
+Churn rate (providers who cancelled this month vs last month)
+Failed payment count (how many providers are in grace period)
+Wellness Package revenue this month
+Total platform coordination fees collected
+Provider payout volume (how much has been paid out to external providers)
+New subscriptions this month vs last month
+
+Show all numbers in real time pulled from Stripe API using the stripe.subscriptions.list and stripe.charges.list endpoints.
+
+PRICING PAGE — PUBLIC FACING
+Build a public pricing page at /pricing that non-logged-in providers can view before signing up.
+Design requirements:
+
+Clean white background
+Navy (#0A1628) header
+Four tier cards in a row
+Pro tier card has a "Most Popular" badge and a teal border
+Each card shows: tier name, price, key features list (5–6 bullets), and a CTA button
+Monthly/Annual toggle at the top
+A comparison table below the cards showing all features across all tiers with checkmarks
+An FAQ section below the table answering: "What happens if I cancel?", "Can I switch plans?", "Do you take a percentage of my sessions?", "What is a Wellness Rx and how does I receive them?", "How does verification work?"
+A "Questions? Contact us" section at the bottom with email link
+
+
+EMAIL NOTIFICATIONS — triggered by Stripe webhooks
+Set up webhook handling for these Stripe events and send the following emails:
+
+invoice.payment_succeeded → "Payment confirmed — your subscription is active" (with invoice PDF attached)
+invoice.payment_failed → "Action required — your payment failed" (with update card link)
+customer.subscription.deleted → "Your subscription has been cancelled" (with reactivation link)
+customer.subscription.updated → "Your plan has been updated" (show old plan, new plan, new price)
+payment_intent.succeeded (patient package purchase) → "Your Wellness Package is now active" (with package summary)
+transfer.created (provider payout) → "You have a payout on its way" (with amount and expected arrival date)
+
+
+DATABASE — add or update these tables:
+provider_subscriptions (id, provider_id, stripe_customer_id, stripe_subscription_id, plan_tier, status, current_period_start, current_period_end, cancel_at_period_end, created_at, updated_at)
+provider_stripe_connect (id, provider_id, stripe_account_id, payouts_enabled, charges_enabled, onboarding_complete, created_at)
+wellness_package_payments (id, package_id, patient_id, stripe_payment_intent_id, total_amount, platform_fee, status, paid_at, created_at)
+wellness_package_payouts (id, package_payment_id, provider_id, amount, stripe_transfer_id, status, paid_out_at)
+direct_session_payments (id, patient_id, provider_id, session_type, amount, stripe_payment_intent_id, status, created_at)
+
+ENVIRONMENT VARIABLES NEEDED
+Add these to your .env file:
+STRIPE_SECRET_KEY=sk_live_... (or sk_test_... for development)
+STRIPE_PUBLISHABLE_KEY=pk_live_...
+STRIPE_WEBHOOK_SECRET=whsec_...
+STRIPE_BASIC_PRICE_ID=price_...
+STRIPE_PRO_PRICE_ID=price_...
+STRIPE_CLINICAL_PRICE_ID=price_...
+STRIPE_ENTERPRISE_PRICE_ID=price_...
+STRIPE_BASIC_ANNUAL_PRICE_ID=price_...
+STRIPE_PRO_ANNUAL_PRICE_ID=price_...
+STRIPE_CLINICAL_ANNUAL_PRICE_ID=price_...
+STRIPE_ENTERPRISE_ANNUAL_PRICE_ID=price_...
+Create these price IDs in your Stripe Dashboard before running. Go to Stripe Dashboard → Products → Create Product for each tier → Add monthly and annual prices.
+
+IMPORTANT NOTES FOR THE BUILD
+Use test mode keys (sk_test_ and pk_test_) during development. Never commit real Stripe keys to the codebase.
+For the webhook endpoint: create a POST route at /api/webhooks/stripe. Use the stripe.webhooks.constructEvent method with the webhook secret to verify all incoming webhook payloads before processing them.
+For Stripe Connect, use Express accounts (not Standard or Custom) — they require the least setup from providers while giving the platform sufficient control.
+All prices displayed to users should be pulled from Stripe in real time using stripe.prices.retrieve — never hardcode prices in the frontend. This way if you update a price in Stripe it automatically updates everywhere in the app.

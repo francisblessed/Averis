@@ -345,6 +345,16 @@ export const marketplaceProviders = pgTable("marketplace_providers", {
   id: uuid("id").primaryKey().defaultRandom(),
   userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   accountType: text("account_type").notNull().default("individual"),
+  // Subscription & billing
+  stripeCustomerId: text("stripe_customer_id"),
+  stripeSubscriptionId: text("stripe_subscription_id"),
+  stripeConnectAccountId: text("stripe_connect_account_id"),
+  connectOnboardingComplete: boolean("connect_onboarding_complete").notNull().default(false),
+  subscriptionTier: text("subscription_tier"),
+  subscriptionStatus: text("subscription_status"),
+  paymentFailedAt: timestamp("payment_failed_at"),
+  cancelAtPeriodEnd: boolean("cancel_at_period_end").notNull().default(false),
+  currentPeriodEnd: timestamp("current_period_end"),
   // Step 2 — Basic info
   legalName: text("legal_name").notNull().default(""),
   displayName: text("display_name").notNull().default(""),
@@ -444,3 +454,79 @@ export type MarketplaceProvider = typeof marketplaceProviders.$inferSelect;
 export type MarketplaceProviderPhoto = typeof marketplaceProviderPhotos.$inferSelect;
 export type MarketplacePatientSelection = typeof marketplacePatientSelections.$inferSelect;
 export type MarketplaceProviderReview = typeof marketplaceProviderReviews.$inferSelect;
+
+// ── Wellness Packages ─────────────────────────────────────────────────────────
+export const wellnessPackages = pgTable("wellness_packages", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull(),
+  goal: text("goal"),
+  timeline: text("timeline"),
+  status: text("status").notNull().default("draft"),
+  createdByProviderId: uuid("created_by_provider_id").references(() => marketplaceProviders.id, { onDelete: "set null" }),
+  patientId: uuid("patient_id").references(() => patients.id, { onDelete: "cascade" }),
+  totalAmount: integer("total_amount").notNull().default(0),
+  platformFeePct: integer("platform_fee_pct").notNull().default(12),
+  stripePaymentIntentId: text("stripe_payment_intent_id"),
+  paymentStatus: text("payment_status").notNull().default("pending"),
+  paidAt: timestamp("paid_at"),
+  activatedAt: timestamp("activated_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const wellnessPackageItems = pgTable("wellness_package_items", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  packageId: uuid("package_id").notNull().references(() => wellnessPackages.id, { onDelete: "cascade" }),
+  marketplaceProviderId: uuid("marketplace_provider_id").references(() => marketplaceProviders.id, { onDelete: "set null" }),
+  serviceDescription: text("service_description").notNull(),
+  sessionCount: integer("session_count").notNull().default(1),
+  pricePerSession: integer("price_per_session").notNull().default(0),
+  totalPrice: integer("total_price").notNull().default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const wellnessPackagePayments = pgTable("wellness_package_payments", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  packageId: uuid("package_id").notNull().references(() => wellnessPackages.id, { onDelete: "cascade" }),
+  patientId: uuid("patient_id").notNull().references(() => patients.id, { onDelete: "cascade" }),
+  stripePaymentIntentId: text("stripe_payment_intent_id"),
+  stripeSessionId: text("stripe_session_id"),
+  totalAmount: integer("total_amount").notNull(),
+  platformFee: integer("platform_fee").notNull().default(0),
+  providerPayouts: jsonb("provider_payouts").default([]).$type<Array<{ providerId: string; amount: number; transferId?: string }>>(),
+  status: text("status").notNull().default("pending"),
+  paidAt: timestamp("paid_at"),
+  installmentPlan: boolean("installment_plan").notNull().default(false),
+  installmentCount: integer("installment_count"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const wellnessPackagePayouts = pgTable("wellness_package_payouts", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  packagePaymentId: uuid("package_payment_id").notNull().references(() => wellnessPackagePayments.id, { onDelete: "cascade" }),
+  marketplaceProviderId: uuid("marketplace_provider_id").notNull().references(() => marketplaceProviders.id, { onDelete: "cascade" }),
+  amount: integer("amount").notNull(),
+  stripeTransferId: text("stripe_transfer_id"),
+  status: text("status").notNull().default("pending"),
+  paidOutAt: timestamp("paid_out_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const directSessionPayments = pgTable("direct_session_payments", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  patientId: uuid("patient_id").notNull().references(() => patients.id, { onDelete: "cascade" }),
+  marketplaceProviderId: uuid("marketplace_provider_id").notNull().references(() => marketplaceProviders.id, { onDelete: "cascade" }),
+  sessionType: text("session_type").notNull(),
+  amount: integer("amount").notNull(),
+  stripePaymentIntentId: text("stripe_payment_intent_id"),
+  stripeSessionId: text("stripe_session_id"),
+  status: text("status").notNull().default("pending"),
+  paidAt: timestamp("paid_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export type WellnessPackage = typeof wellnessPackages.$inferSelect;
+export type WellnessPackageItem = typeof wellnessPackageItems.$inferSelect;
+export type WellnessPackagePayment = typeof wellnessPackagePayments.$inferSelect;
+export type WellnessPackagePayout = typeof wellnessPackagePayouts.$inferSelect;
+export type DirectSessionPayment = typeof directSessionPayments.$inferSelect;

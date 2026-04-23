@@ -8,6 +8,7 @@ import { toast } from "@/components/ui/sonner";
 import { VerificationBadge } from "@/components/VerificationBadge";
 import {
   Star, Users, MessageSquare, ShieldCheck, Settings2, TrendingUp, CheckCircle2, XCircle, Bell, Clock,
+  CreditCard, AlertTriangle, Link2, Zap,
 } from "lucide-react";
 
 const AVAILABILITY_OPTIONS = [
@@ -38,6 +39,7 @@ export default function MarketplaceDashboard() {
   const [incomingRequests, setIncomingRequests] = useState<any[]>([]);
   const [reviews, setReviews] = useState<any[]>([]);
   const [stats, setStats] = useState<any>(null);
+  const [subscription, setSubscription] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [availSaving, setAvailSaving] = useState(false);
   const [respondingId, setRespondingId] = useState<string | null>(null);
@@ -49,6 +51,7 @@ export default function MarketplaceDashboard() {
       api("/marketplace/my-patients").then(setPatientsData).catch(() => {}),
       api("/marketplace/my-incoming-requests").then(setIncomingRequests).catch(() => {}),
       api("/marketplace/my-reviews").then((r: any) => { setReviews(r.reviews ?? []); setStats(r.stats); }).catch(() => {}),
+      api("/marketplace/billing/subscription").then(setSubscription).catch(() => {}),
     ]).finally(() => setLoading(false));
   };
 
@@ -115,8 +118,55 @@ export default function MarketplaceDashboard() {
     { id: "settings",  label: "Settings",            icon: Settings2 },
   ] as const;
 
+  const noSubscription = !subscription?.subscriptionTier || subscription?.subscriptionStatus === "inactive";
+  const paymentFailed = !!subscription?.paymentFailedAt;
+
   return (
     <div className="p-6 lg:p-8 space-y-6">
+      {/* Payment failed banner */}
+      {paymentFailed && (
+        <div className="flex items-start gap-3 px-4 py-3 rounded-lg border border-red-300 bg-red-50">
+          <AlertTriangle className="h-5 w-5 text-red-600 shrink-0 mt-0.5" />
+          <div className="flex-1">
+            <p className="text-sm font-semibold text-red-800">Your payment failed</p>
+            <p className="text-xs text-red-700 mt-0.5">Please update your payment method to keep your profile active. You have a 7-day grace period.</p>
+          </div>
+          <Link href="/billing">
+            <Button size="sm" className="bg-red-600 hover:bg-red-700 text-white text-xs shrink-0">Update billing</Button>
+          </Link>
+        </div>
+      )}
+
+      {/* No subscription banner */}
+      {noSubscription && !paymentFailed && (
+        <div className="flex items-start gap-3 px-4 py-3 rounded-lg border border-[hsl(var(--teal))]/40 bg-[hsl(var(--teal))]/5">
+          <CreditCard className="h-5 w-5 text-[hsl(var(--teal))] shrink-0 mt-0.5" />
+          <div className="flex-1">
+            <p className="text-sm font-semibold text-navy">Choose a subscription plan</p>
+            <p className="text-xs text-muted-foreground mt-0.5">Select a plan to stay listed in the marketplace and connect with new patients.</p>
+          </div>
+          <Link href="/pricing">
+            <Button size="sm" className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90 text-white text-xs shrink-0">
+              <Zap className="h-3 w-3 mr-1" />View plans
+            </Button>
+          </Link>
+        </div>
+      )}
+
+      {/* Connect onboarding prompt */}
+      {subscription?.subscriptionTier && subscription.subscriptionTier !== "basic" && !subscription.connectOnboardingComplete && !paymentFailed && (
+        <div className="flex items-start gap-3 px-4 py-3 rounded-lg border border-amber-300 bg-amber-50">
+          <Link2 className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
+          <div className="flex-1">
+            <p className="text-sm font-semibold text-amber-800">Complete your payout setup</p>
+            <p className="text-xs text-amber-700 mt-0.5">Connect a bank account to receive payments from patients through the platform.</p>
+          </div>
+          <Link href="/billing">
+            <Button size="sm" className="bg-amber-600 hover:bg-amber-700 text-white text-xs shrink-0">Set up payouts</Button>
+          </Link>
+        </div>
+      )}
+
       {/* Header */}
       <div className="flex items-start gap-4 flex-wrap">
         <div className="flex-1 min-w-0">
@@ -124,6 +174,11 @@ export default function MarketplaceDashboard() {
           <div className="flex items-center gap-2 mt-1 flex-wrap">
             <span className="text-sm text-[hsl(var(--teal))] font-medium">{profile.providerType}</span>
             <VerificationBadge tier={profile.verificationTier ?? "pending"} size="sm" showLabel={true} />
+            {subscription?.subscriptionTier && (
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[hsl(var(--teal))]/10 text-[hsl(var(--teal))] capitalize">
+                {subscription.plan?.name ?? subscription.subscriptionTier} plan
+              </span>
+            )}
           </div>
         </div>
         <Link href={`/marketplace/${profile.id}`}>
@@ -243,6 +298,56 @@ export default function MarketplaceDashboard() {
                 {profile.verificationTier === "self_reported" && "Your profile is complete and listed. No credential upload was required for your provider type."}
                 {profile.verificationTier === "pending" && "Your application is under review."}
               </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-sm flex items-center gap-2">
+                <CreditCard className="h-4 w-4" />Subscription
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {subscription?.subscriptionTier ? (
+                <>
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-semibold text-navy capitalize">{subscription.plan?.name ?? subscription.subscriptionTier}</span>
+                    <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full capitalize ${
+                      subscription.subscriptionStatus === "active" ? "bg-green-100 text-green-700" :
+                      subscription.subscriptionStatus === "past_due" ? "bg-red-50 text-red-600" :
+                      "bg-gray-100 text-gray-600"
+                    }`}>
+                      {subscription.subscriptionStatus}
+                    </span>
+                  </div>
+                  {subscription.currentPeriodEnd && (
+                    <p className="text-xs text-muted-foreground">
+                      {subscription.cancelAtPeriodEnd ? "Cancels" : "Renews"} {new Date(subscription.currentPeriodEnd).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                    </p>
+                  )}
+                  <div className="flex gap-2">
+                    <Link href="/billing">
+                      <Button variant="outline" size="sm" className="text-xs">Manage billing</Button>
+                    </Link>
+                    {(subscription.subscriptionTier === "basic" || subscription.subscriptionTier === "pro") && (
+                      <Link href="/pricing">
+                        <Button size="sm" className="text-xs bg-[hsl(var(--teal))] text-white hover:bg-[hsl(var(--teal))]/90">
+                          <Zap className="h-3 w-3 mr-1" />Upgrade
+                        </Button>
+                      </Link>
+                    )}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <p className="text-xs text-muted-foreground">No active plan.</p>
+                  <Link href="/pricing">
+                    <Button size="sm" className="text-xs bg-[hsl(var(--teal))] text-white hover:bg-[hsl(var(--teal))]/90">
+                      <Zap className="h-3 w-3 mr-1" />View plans
+                    </Button>
+                  </Link>
+                </>
+              )}
             </CardContent>
           </Card>
         </div>

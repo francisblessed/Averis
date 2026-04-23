@@ -10,6 +10,9 @@ import journalRouter from "./journal";
 import activitiesRouter from "./activities";
 import providerNotificationsRouter from "./providerNotifications";
 import marketplaceRouter from "./marketplace";
+import billingRouter from "./billing";
+import packagesRouter from "./packages";
+import adminBillingRouter from "./adminBilling";
 
 const router: IRouter = Router();
 
@@ -24,5 +27,8 @@ router.use(journalRouter);
 router.use(activitiesRouter);
 router.use(providerNotificationsRouter);
 router.use(marketplaceRouter);
+router.use(billingRouter);
+router.use(packagesRouter);
+router.use(adminBillingRouter);
 
 export default router;

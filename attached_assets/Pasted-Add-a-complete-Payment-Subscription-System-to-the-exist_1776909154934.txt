@@ -1,0 +1,108 @@
+Add a complete Payment & Subscription System to the existing platform using Stripe. This covers provider monthly retainer subscriptions, Wellness Package purchases by patients, and provider payouts. Use Stripe Connect for multi-provider payments.
+
+PRICING TIERS — PROVIDER SUBSCRIPTIONS
+These are the four provider subscription tiers. All prices are monthly recurring:
+TierPriceWho It's ForBasic Listing$49/monthSolo wellness providers — yoga instructors, nutritionists, life coaches, somatic therapists, coachesPro Provider$124/monthEstablished wellness businesses — studios, gyms, nutrition practices, group wellness providersClinical Provider$174/monthLicensed clinicians from other practices — PMHNP, LCSW, LMFT, LPC, PhD/PsyDEnterprise Partner$299/monthGroup practices, wellness centers, community health orgs, large gyms with multiple providers
+
+WHAT EACH TIER INCLUDES
+Build a features table that shows on the pricing page. Implement access control so each feature is gated by subscription tier.
+Basic — $49/month:
+
+Verified provider badge on public profile
+Listed in patient search and discovery
+Receive patient connection requests
+Basic messaging with connected patients
+Listed as Wellness Rx recipient
+Basic analytics: profile views, connection requests received
+Up to 1 provider profile
+
+Pro — $124/month:
+
+Everything in Basic
+Priority placement in search results (appears above Basic tier)
+Build and offer independent Wellness Packages to patients
+Detailed analytics dashboard (patient demographics, specialty views, cultural match performance)
+Direct Wellness Rx inbox with priority routing
+Featured in "Recommended Providers" section once per month
+Up to 3 team member profiles under one account
+Ability to add practice/studio photos (up to 10)
+
+Clinical — $174/month:
+
+Everything in Pro
+Access to the full Kel 5-Domain Wellness Check-In tool for their own patients
+Ability to build and update Kel Care Plans for their caseload
+Issue Wellness Rx to patients in their own practice
+Collaborative Care messaging with Kel Health providers for shared patients
+Clinical outcome data reports (monthly — shows domain score improvements across their caseload)
+Two-way Wellness Rx (can send referrals to Kel Health clinical providers)
+Up to 5 team member profiles
+
+Enterprise — $299/month:
+
+Everything in Clinical
+Unlimited team member profiles
+Custom practice branding on profile page
+Dedicated account support
+Co-marketing with Kel Health (featured in email campaigns and social posts)
+First access to new platform features
+Verified Partner Practice badge (distinct from individual verified badge)
+Custom analytics reports (downloadable CSV)
+Direct integration with Kel Health's referral pipeline
+
+
+STRIPE INTEGRATION — TECHNICAL REQUIREMENTS
+Use the following Stripe products:
+
+Stripe Billing — for all provider monthly subscriptions (recurring billing, invoicing, failed payment handling, cancellation, upgrades/downgrades)
+Stripe Connect (Express accounts) — for provider payouts when patients pay for sessions or packages through the platform
+Stripe Checkout — for one-time Wellness Package purchases by patients
+Stripe Customer Portal — so providers can manage their own subscription (update card, cancel, view invoices) without contacting support
+
+
+PROVIDER SUBSCRIPTION FLOW
+Build this complete flow:
+Step 1 — Provider selects a plan
+During provider onboarding (after completing verification application), show a pricing page with all four tiers in a comparison table. Each tier has a "Get Started" button. Highlight the Pro tier as "Most Popular."
+Show an annual pricing option alongside monthly: annual = 2 months free (multiply monthly × 10 for annual price). Show both options as a toggle.
+Step 2 — Stripe Checkout for subscription
+When provider clicks "Get Started" on a tier, redirect to Stripe Checkout with the appropriate price ID. Collect: card details, billing name, billing address.
+On successful payment: create a Stripe customer record, store the customer_id and subscription_id in the database against the provider's account, activate their subscription tier in the platform, send a welcome email.
+Step 3 — Subscription management
+Add a "Billing" section to the provider settings page. Show:
+
+Current plan name and price
+Next billing date
+Payment method on file (last 4 digits)
+"Manage Billing" button — links to Stripe Customer Portal where they can update card, cancel, or switch plans
+Invoice history (last 6 invoices with download links)
+"Upgrade Plan" button if they're on Basic or Pro
+
+Step 4 — Failed payments
+When Stripe webhooks indicate a failed payment:
+
+Send the provider an email immediately: "Your payment failed — please update your card to keep your profile active"
+Give a 7-day grace period before downgrading
+After 7 days, downgrade to a "Payment Failed" state — profile goes hidden from patient search, they receive a banner in their dashboard
+When payment is resolved, reactivate immediately
+
+Step 5 — Cancellation
+When a provider cancels through the Stripe Customer Portal:
+
+Their profile stays active until the end of the current billing period
+They receive a cancellation confirmation email
+At period end: profile status changes to "Inactive" — hidden from patient search but account data preserved for 90 days in case they return
+30 days before data deletion, send a "Your account will be deleted in 30 days" warning email
+
+
+STRIPE CONNECT — PROVIDER ONBOARDING FOR PAYOUTS
+When a provider is approved and selects a paid tier, prompt them to connect a Stripe Express account for receiving payments from patients. This is required for Pro, Clinical, and Enterprise tiers. Basic tier providers are listed but cannot receive payments through the platform directly.
+Connect onboarding flow:
+
+After subscription payment succeeds, show a banner: "Complete your payout setup to receive payments from patients through the platform"
+Button: "Set up payouts" — triggers Stripe Connect Express onboarding
+Provider completes Stripe's identity verification and bank account setup (Stripe handles all of this)
+On completion: store the connected account ID against the provider record
+Show a green "Payouts Active" badge in their dashboard
+
+If a provider hasn't completed Connect onboarding, they can still receive Wellness Rx referrals and patient connections, but patients cannot pay them directly through the platform — show a note on their profile: "Book directly with this provider" with a link to their external website if provided.

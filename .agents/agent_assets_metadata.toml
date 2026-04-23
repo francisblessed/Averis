@@ -6,6 +6,12 @@ uri = "file://artifacts/provider-commercial/public/images/trust-shield.png"
 type = "image"
 title = "trust shield icon"
 
+[[generated]]
+id = "POzeSDdzMAUlbJ4eiJHnz"
+uri = "file://artifacts/kel-health-mobile/assets/images/icon.png"
+type = "image"
+title = "kel health mobile icon"
+
 [[outputs]]
 id = "EZ1hnFhJDvcFDhtIPPpI_"
 uri = "file://artifacts/patient-commercial/public/images/community.jpg"

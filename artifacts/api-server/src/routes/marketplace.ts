@@ -170,9 +170,41 @@ router.put("/marketplace/onboarding", requireAuth, requireRole("marketplace_prov
     "agreementTosSigned", "agreementPrivacySigned",
     "onboardingStep",
   ];
+
+  // Fields whose values were reviewed by an admin during verification.
+  // Changing any of these after approval invalidates the existing verification
+  // and requires a fresh admin review before the verified badge is restored.
+  const verificationSensitiveFields = new Set([
+    "legalName", "displayName", "providerType", "licenseNumber",
+    "issuingOrganization", "statesOfPractice", "npiNumber",
+    "credentialDocUrl", "credentialDocType", "liabilityInsuranceUrl",
+    "idDocUrl", "idDocType", "providerReferences",
+  ]);
+
   const patch: Record<string, unknown> = { updatedAt: new Date() };
+  let touchesVerificationFields = false;
+
   for (const f of allowedFields) {
-    if (req.body[f] !== undefined) patch[f] = req.body[f];
+    if (req.body[f] !== undefined) {
+      patch[f] = req.body[f];
+      if (verificationSensitiveFields.has(f)) {
+        // Only flag as changed if the new value actually differs from what is stored
+        const existingValue = existing[f as keyof typeof existing];
+        const newValue = req.body[f];
+        if (JSON.stringify(existingValue) !== JSON.stringify(newValue)) {
+          touchesVerificationFields = true;
+        }
+      }
+    }
+  }
+
+  // If the provider is currently verified and is changing identity/credential
+  // fields, revoke the verified status so the admin must re-review.
+  if (existing.status === "verified" && touchesVerificationFields) {
+    patch.status = "pending";
+    patch.verificationTier = "pending";
+    patch.verifiedAt = null;
+    patch.submittedAt = new Date();
   }
 
   const [updated] = await db
@@ -335,12 +367,52 @@ router.get("/marketplace/providers/:id", requireAuth, async (req, res) => {
     }
   }
 
-  // Never expose ID doc to non-admins
-  const safeProfile: any = { ...profile };
-  if (req.user!.role !== "admin") {
-    delete safeProfile.idDocUrl;
-    delete safeProfile.idDocType;
-    delete safeProfile.autoCheckResults;
+  let safeProfile: any;
+  if (req.user!.role === "admin") {
+    safeProfile = { ...profile };
+  } else {
+    // Non-admins only receive public-facing fields — sensitive verification
+    // data (documents, references, legal name, practice address, internal
+    // notes, etc.) must never be returned to patients or other low-privilege
+    // callers regardless of what the database row contains.
+    safeProfile = {
+      id: profile.id,
+      displayName: profile.displayName,
+      providerType: profile.providerType,
+      languagesSpoken: profile.languagesSpoken,
+      communitiesServed: profile.communitiesServed,
+      culturalIdentities: profile.culturalIdentities,
+      faithTraditions: profile.faithTraditions,
+      specializations: profile.specializations,
+      servicesOffered: profile.servicesOffered,
+      ageGroupsServed: profile.ageGroupsServed,
+      sessionFormats: profile.sessionFormats,
+      feeRange: profile.feeRange,
+      insuranceAccepted: profile.insuranceAccepted,
+      acceptsWellnessRx: profile.acceptsWellnessRx,
+      practiceLocation: profile.practiceLocation,
+      // Only include street address when provider opted in
+      ...(profile.showAddress ? { practiceAddress: profile.practiceAddress } : {}),
+      headshot: profile.headshot,
+      bio: profile.bio,
+      whyIDoThis: profile.whyIDoThis,
+      culturalApproach: profile.culturalApproach,
+      yearsInPractice: profile.yearsInPractice,
+      status: profile.status,
+      verificationTier: profile.verificationTier,
+      verifiedAt: profile.verifiedAt,
+      availabilityStatus: profile.availabilityStatus,
+      publicProfileLinks: profile.publicProfileLinks,
+      culturalCompetencyTraining: profile.culturalCompetencyTraining,
+      hasLivedExperience: profile.hasLivedExperience,
+      livedExperienceDescription: profile.livedExperienceDescription,
+      avgSessionLength: profile.avgSessionLength,
+      showAddress: profile.showAddress,
+      accountType: profile.accountType,
+      onboardingStep: profile.onboardingStep,
+      createdAt: profile.createdAt,
+      updatedAt: profile.updatedAt,
+    };
   }
 
   return res.json({ ...safeProfile, photos, isSelected });
@@ -424,7 +496,9 @@ router.get("/marketplace/providers/:id/reviews", requireAuth, async (req, res) =
         reviewerName = parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1][0]}.` : parts[0];
       }
     }
-    return { ...r, reviewerName };
+    // Never expose patientId to callers — anonymous reviews must stay anonymous
+    const { patientId: _removed, ...safeReview } = r;
+    return { ...safeReview, reviewerName };
   }));
 
   const stats = await getReviewStats(req.params.id);
@@ -443,6 +517,21 @@ router.post("/marketplace/providers/:id/reviews", requireAuth, requireRole("pati
 
   const patient = await getPatientForUser(req.user!);
   if (!patient) return res.status(404).json({ error: "Patient not found" });
+
+  // Require an accepted connection — patients may only review providers they
+  // are actually connected with, preventing fabricated or malicious reviews.
+  const [connection] = await db
+    .select({ id: marketplacePatientSelections.id })
+    .from(marketplacePatientSelections)
+    .where(and(
+      eq(marketplacePatientSelections.patientId, patient.id),
+      eq(marketplacePatientSelections.marketplaceProviderId, req.params.id),
+      eq(marketplacePatientSelections.status, "accepted"),
+    ))
+    .limit(1);
+  if (!connection) {
+    return res.status(403).json({ error: "You can only review providers you are connected with" });
+  }
 
   const [existing] = await db
     .select()
