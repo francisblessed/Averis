@@ -12,7 +12,7 @@ version = "1.0.0"
 [[services]]
 name = "web"
 paths = [ "/patient-commercial/" ]
-localPort = 20323
+localPort = 20330
 
 [services.development]
 run = "pnpm --filter @workspace/patient-commercial run dev"
@@ -27,5 +27,5 @@ from = "/*"
 to = "/index.html"
 
 [services.env]
-PORT = "20323"
+PORT = "20330"
 BASE_PATH = "/patient-commercial/"

@@ -32,6 +32,15 @@ export default defineConfig({
     react(),
     runtimeErrorOverlay(),
     tailwindcss(),
+    {
+      name: "health-check",
+      configureServer(server) {
+        server.middlewares.use("/_health", (_req, res) => {
+          res.writeHead(200, { "Content-Type": "text/plain" });
+          res.end("ok");
+        });
+      },
+    },
     ...(process.env.NODE_ENV !== "production" &&
     process.env.REPL_ID !== undefined
       ? [

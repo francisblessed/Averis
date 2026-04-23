@@ -24,8 +24,20 @@ localPort = 8082
 externalPort = 80
 
 [[ports]]
+localPort = 20330
+externalPort = 3003
+
+[[ports]]
+localPort = 21161
+externalPort = 3001
+
+[[ports]]
 localPort = 21162
 externalPort = 3000
+
+[[ports]]
+localPort = 24360
+externalPort = 4200
 
 [nix]
 channel = "stable-25_05"
