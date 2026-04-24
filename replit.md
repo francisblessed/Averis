@@ -35,6 +35,53 @@ The platform is built with a monorepo structure.
       - **Login Demo**: 4th demo button "Login as Marketplace Provider" (marcus@demo.provider). All demo passwords: "password".
 - **Cross-Feature Integrations**: Seamless connections between self-tracking, gamification, and clinical workflows, including provider notifications for patient milestones, "Celebrate with Patient" functionality, ghost suggested scores in session flows, and personalized patient prompts.
 
+## Mobile App — Kel Health Patient App (Expo)
+The Expo React Native mobile app (`artifacts/kel-health-mobile`) is the full patient-facing mobile experience.
+
+### Tab Navigation (5 tabs)
+1. **Home** — Dashboard with wellness domain bars, quick actions, provider card, daily wellness content
+2. **Mind** (`app/(tabs)/mind.tsx`) — 3 sub-tabs:
+   - *Journal*: API-backed journal entries with mood/domain tags, today's writing prompt, new entry modal
+   - *Mood*: Emoji mood check-in grid, 7-day SVG line trend chart, recent mood history
+   - *Meditate*: Session selector (4 types × 2 durations), animated breathing ring timer, session log, total minutes
+3. **Body** (`app/(tabs)/body.tsx`) — 2 sub-tabs:
+   - *Body*: SVG step counter ring (goal: 10,000), weekly bar chart, workout log modal (6 types), recent workouts
+   - *Nutrition*: Today's calorie/protein totals, meal log (from food library), habit streaks bar chart with toggle completion
+4. **Spirit** (`app/(tabs)/spirit.tsx`) — 2 sub-tabs:
+   - *Spirit*: Daily rotating faith prompt (navy card), 4 category cards (Prayer/Reflection/Gratitude/Faith Note), recent reflections list, Faith-Based Events (5 seeded events)
+   - *Community*: 3 sub-tabs (Cultural/Connections/Protocols) — community feed posts, cultural groups with join/leave, seeded community posts
+5. **Me** (`app/(tabs)/profile.tsx`) — 3 sections:
+   - *Score*: Holistic wellness score ring (SVG), 5-pillar domain bar chart, domain breakdown bars, care team preview
+   - *Identity*: Cultural Identity Profile — ethnicity multi-select (max 3), faith picker, family structure, role/position, languages — all auto-saved to AsyncStorage
+   - *Settings*: Account menu, notification toggles (4 settings with live toggle UI), privacy/help/about
+
+### Local Storage Layer (`lib/storage.ts`)
+AsyncStorage-backed local data for offline-first tracking:
+- `moodStorage` — mood logs with valence (1-5), 7-day query, today check
+- `meditationStorage` — session log with total minutes computed
+- `workoutStorage` — workout entries (6 types: strength/cardio/yoga/run/walk/stretch)
+- `stepStorage` — daily step count, 7-day history
+- `mealStorage` — meal entries (breakfast/lunch/dinner/snack) with items + calorie totals
+- `habitStorage` — 5 default habits across domains, streak calculation, daily toggle
+- `prayerStorage` — prayer/reflection/gratitude/faith entries
+- `communityStorage` — seeded community posts + cultural groups with like/join toggles
+- `culturalProfileStorage` — full cultural identity profile (ethnicity, faith, family, position, languages)
+
+### Pre-seeded Community Content
+- 6 community posts across Cultural/Connections/Protocols categories
+- 6 cultural groups (Black Wellness Circle, Latina Health Collective, Asian Wellness Network, Faith & Healing, LGBTQ+ Wellness, Indigenous Wellness)
+- 10 rotating daily faith prompts
+- 8 rotating daily journal prompts
+- 5 faith-based events
+
+### Charts (react-native-svg)
+- `MoodTrendChart` — 7-day line chart with data-point dots
+- `StepRing` — circular progress ring (SVG)
+- `WeeklyStepsChart` — day-labeled bar chart
+- `WeeklyTrendChart` (Me/Score) — domain bar chart with rounded tops
+- `HolisticScoreRing` — animated progress ring showing overall wellness score
+- `HabitStreakBar` — inline progress bars for each habit
+
 ## External Dependencies
 - **PostgreSQL**: Primary database for all application data.
 - **JWT (JSON Web Tokens)**: Used for secure authentication.

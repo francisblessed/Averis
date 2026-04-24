@@ -121,7 +121,7 @@ export default function HomeScreen() {
                 <TouchableOpacity
                   onPress={() => {
                     void Haptics.selectionAsync();
-                    router.push("/(tabs)/wellness");
+                    router.push("/(tabs)/profile");
                   }}
                 >
                   <Text style={[styles.seeAll, { color: colors.teal, fontFamily: "Inter_500Medium" }]}>
@@ -143,9 +143,9 @@ export default function HomeScreen() {
           <View style={styles.quickActions}>
             {[
               { label: "Book Visit", icon: "calendar" as const, route: "/(tabs)/explore" },
-              { label: "Message", icon: "message-circle" as const, route: "/(tabs)/wellness" },
-              { label: "Journal", icon: "edit-3" as const, route: "/(tabs)/journal" },
-              { label: "Care Plan", icon: "clipboard" as const, route: "/(tabs)/wellness" },
+              { label: "Community", icon: "users" as const, route: "/(tabs)/spirit" },
+              { label: "Journal", icon: "edit-3" as const, route: "/(tabs)/mind" },
+              { label: "My Score", icon: "bar-chart-2" as const, route: "/(tabs)/profile" },
             ].map((action) => (
               <TouchableOpacity
                 key={action.label}
@@ -206,7 +206,7 @@ export default function HomeScreen() {
                   style={[styles.msgBtn, { backgroundColor: `${colors.teal}18`, borderRadius: colors.radius - 2 }]}
                   onPress={() => {
                     void Haptics.selectionAsync();
-                    router.push("/(tabs)/wellness");
+                    router.push("/(tabs)/spirit");
                   }}
                 >
                   <Feather name="message-circle" size={18} color={colors.teal} />
@@ -240,7 +240,7 @@ export default function HomeScreen() {
               <TouchableOpacity
                 onPress={() => {
                   void Haptics.selectionAsync();
-                  router.push("/(tabs)/journal");
+                  router.push("/(tabs)/mind");
                 }}
                 style={[styles.reflectBtn, { borderColor: "rgba(255,255,255,0.3)", borderRadius: colors.radius - 2 }]}
               >
