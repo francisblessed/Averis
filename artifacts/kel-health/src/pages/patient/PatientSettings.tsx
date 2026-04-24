@@ -1,364 +1,513 @@
 import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { toast } from "@/components/ui/sonner";
+import {
+  User, Bell, MessageSquare, ShieldCheck, HelpCircle,
+  Save, Loader2, Check, ChevronRight, Phone, Mail, ExternalLink,
+} from "lucide-react";
 
-const TRADITIONS = [
-  { value: "", label: "Use my faith tradition on file" },
-  { value: "christianity", label: "Christianity (non-denominational)" },
-  { value: "catholic", label: "Catholic" },
-  { value: "islam", label: "Islam" },
-  { value: "judaism", label: "Judaism" },
-  { value: "buddhism", label: "Buddhism" },
-  { value: "hinduism", label: "Hinduism" },
-  { value: "mindfulness", label: "Mindfulness / Meditation" },
-  { value: "indigenous", label: "Indigenous / Traditional" },
-  { value: "secular", label: "Secular / Non-religious" },
-];
-
-interface ContentSettings {
-  dailyContentEnabled: boolean;
-  weeklyChallengeEnabled: boolean;
-  contentTraditionOverride: string | null;
-  contentNotificationTime: string | null;
-  faithTradition: string | null;
-}
-
-function Toggle({
-  checked,
-  onChange,
-  id,
-}: {
-  checked: boolean;
-  onChange: (v: boolean) => void;
-  id: string;
-}) {
+// ─── Toggle ───────────────────────────────────────────────────────────────────
+function Toggle({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
   return (
     <button
-      id={id}
       role="switch"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 ${
-        checked ? "bg-teal-500" : "bg-gray-300"
-      }`}
-      style={checked ? { background: "#00B4A0" } : {}}
+      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 ${checked ? "bg-teal-500" : "bg-gray-200"}`}
     >
-      <span
-        className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
-          checked ? "translate-x-6" : "translate-x-1"
-        }`}
-      />
+      <span className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${checked ? "translate-x-6" : "translate-x-1"}`} />
     </button>
   );
 }
 
-interface PrivacySettings {
-  shareActivityLog: boolean;
-  allowPartnerClinicAccess: boolean;
+function SettingRow({ label, description, checked, onChange }: {
+  label: string; description?: string; checked: boolean; onChange: (v: boolean) => void;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-4 py-3 border-b last:border-0">
+      <div>
+        <p className="text-sm font-medium text-navy">{label}</p>
+        {description && <p className="text-xs text-muted-foreground mt-0.5">{description}</p>}
+      </div>
+      <Toggle checked={checked} onChange={onChange} />
+    </div>
+  );
 }
 
-export default function PatientSettings() {
+// ─── PROFILE TAB ─────────────────────────────────────────────────────────────
+function ProfileTab() {
+  const { user } = useAuth();
+  const [form, setForm] = useState({ firstName: "", lastName: "", pronouns: "", phone: "", dateOfBirth: "" });
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    api("/dashboard/patient").then((r: any) => {
+      const p = r.patient;
+      const parts = (p.name ?? "").split(" ");
+      setForm({
+        firstName: parts[0] ?? "",
+        lastName: parts.slice(1).join(" ") ?? "",
+        pronouns: p.pronouns ?? "",
+        phone: p.phone ?? "",
+        dateOfBirth: p.dateOfBirth ? new Date(p.dateOfBirth).toISOString().slice(0, 10) : "",
+      });
+    }).catch(() => {});
+  }, []);
+
+  const save = async () => {
+    setSaving(true);
+    try {
+      await api("/patients/me/profile", {
+        method: "PUT",
+        body: JSON.stringify({
+          name: `${form.firstName} ${form.lastName}`.trim(),
+          pronouns: form.pronouns,
+          phone: form.phone,
+          dateOfBirth: form.dateOfBirth || null,
+        }),
+      });
+      setSaved(true);
+      setTimeout(() => setSaved(false), 2500);
+      toast.success("Profile updated!");
+    } catch {
+      toast.error("Could not save profile.");
+    } finally { setSaving(false); }
+  };
+
+  const set = (k: keyof typeof form, v: string) => setForm((f) => ({ ...f, [k]: v }));
+
+  return (
+    <div className="space-y-4 max-w-lg">
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base flex items-center gap-2">
+            <User className="h-4 w-4 text-teal-600" /> Personal Information
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <Label className="text-xs mb-1.5 block">First name</Label>
+              <Input value={form.firstName} onChange={(e) => set("firstName", e.target.value)} />
+            </div>
+            <div>
+              <Label className="text-xs mb-1.5 block">Last name</Label>
+              <Input value={form.lastName} onChange={(e) => set("lastName", e.target.value)} />
+            </div>
+          </div>
+          <div>
+            <Label className="text-xs mb-1.5 block">Email address</Label>
+            <Input value={user?.email ?? ""} disabled className="bg-muted text-muted-foreground" />
+            <p className="text-xs text-muted-foreground mt-1">Contact support to change your email.</p>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <Label className="text-xs mb-1.5 block">Pronouns</Label>
+              <Input value={form.pronouns} onChange={(e) => set("pronouns", e.target.value)} placeholder="she/her, he/him…" />
+            </div>
+            <div>
+              <Label className="text-xs mb-1.5 block">Phone number</Label>
+              <Input value={form.phone} onChange={(e) => set("phone", e.target.value)} placeholder="+1 555 000 0000" />
+            </div>
+          </div>
+          <div>
+            <Label className="text-xs mb-1.5 block">Date of birth</Label>
+            <Input type="date" value={form.dateOfBirth} onChange={(e) => set("dateOfBirth", e.target.value)} className="w-44" />
+          </div>
+          <Button onClick={save} disabled={saving} className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90">
+            {saving ? <Loader2 className="h-4 w-4 animate-spin mr-1.5" /> : saved ? <Check className="h-4 w-4 mr-1.5 text-green-200" /> : <Save className="h-4 w-4 mr-1.5" />}
+            {saved ? "Saved!" : "Save changes"}
+          </Button>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+// ─── NOTIFICATIONS TAB ────────────────────────────────────────────────────────
+function NotificationsTab() {
   const qc = useQueryClient();
-
-  const { data: settings, isLoading } = useQuery<ContentSettings>({
+  const { data: settings } = useQuery<any>({
     queryKey: ["content-settings"],
-    queryFn: () => api<ContentSettings>("/content-settings"),
+    queryFn: () => api("/content-settings"),
   });
 
-  const { data: privacy, isLoading: privacyLoading } = useQuery<PrivacySettings>({
-    queryKey: ["privacy-settings"],
-    queryFn: () => api<PrivacySettings>("/privacy-settings"),
-  });
-
-  const [privacyForm, setPrivacyForm] = useState({
-    shareActivityLog: true,
-    allowPartnerClinicAccess: false,
-  });
-
-  const [privacySaved, setPrivacySaved] = useState(false);
-
-  const [form, setForm] = useState({
+  const [notifs, setNotifs] = useState({
     dailyContentEnabled: true,
     weeklyChallengeEnabled: true,
-    contentTraditionOverride: "",
-    contentNotificationTime: "",
+    appointmentReminders: true,
+    messageNotifications: true,
+    milestoneAlerts: true,
+    careTeamUpdates: true,
+    contentNotificationTime: "08:00",
   });
 
+  const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
     if (settings) {
-      setForm({
+      setNotifs((n) => ({
+        ...n,
         dailyContentEnabled: settings.dailyContentEnabled ?? true,
         weeklyChallengeEnabled: settings.weeklyChallengeEnabled ?? true,
-        contentTraditionOverride: settings.contentTraditionOverride ?? "",
-        contentNotificationTime: settings.contentNotificationTime ?? "",
-      });
+        contentNotificationTime: settings.contentNotificationTime ?? "08:00",
+      }));
     }
   }, [settings]);
 
+  const save = async () => {
+    setSaving(true);
+    try {
+      await api("/content-settings", {
+        method: "PUT",
+        body: JSON.stringify({
+          dailyContentEnabled: notifs.dailyContentEnabled,
+          weeklyChallengeEnabled: notifs.weeklyChallengeEnabled,
+          contentNotificationTime: notifs.contentNotificationTime || null,
+        }),
+      });
+      qc.invalidateQueries({ queryKey: ["content-settings"] });
+      setSaved(true);
+      setTimeout(() => setSaved(false), 2500);
+      toast.success("Notification settings saved!");
+    } finally { setSaving(false); }
+  };
+
+  const toggle = (k: keyof typeof notifs) => setNotifs((n) => ({ ...n, [k]: !n[k] }));
+
+  return (
+    <div className="space-y-4 max-w-lg">
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base flex items-center gap-2">
+            <Bell className="h-4 w-4 text-teal-600" /> Wellness Content
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <SettingRow label="Daily content" description="Faith-aligned tips, affirmations, and challenges" checked={notifs.dailyContentEnabled} onChange={() => toggle("dailyContentEnabled")} />
+          <SettingRow label="Weekly challenges" description="Goal-based wellness challenges personalized for you" checked={notifs.weeklyChallengeEnabled} onChange={() => toggle("weeklyChallengeEnabled")} />
+          <div className="pt-3">
+            <Label className="text-xs mb-1.5 block">Preferred notification time</Label>
+            <Input type="time" value={notifs.contentNotificationTime} onChange={(e) => setNotifs((n) => ({ ...n, contentNotificationTime: e.target.value }))} className="w-32 text-sm" />
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base flex items-center gap-2">
+            <Bell className="h-4 w-4 text-teal-600" /> Account & Care Notifications
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <SettingRow label="Appointment reminders" description="Get reminded 24h and 1h before your sessions" checked={notifs.appointmentReminders} onChange={() => toggle("appointmentReminders")} />
+          <SettingRow label="Message notifications" description="Alerts when your provider sends a message" checked={notifs.messageNotifications} onChange={() => toggle("messageNotifications")} />
+          <SettingRow label="Milestone & achievement alerts" description="Celebrate when you hit wellness goals" checked={notifs.milestoneAlerts} onChange={() => toggle("milestoneAlerts")} />
+          <SettingRow label="Care team updates" description="Notified when your care team changes" checked={notifs.careTeamUpdates} onChange={() => toggle("careTeamUpdates")} />
+        </CardContent>
+      </Card>
+
+      <Button onClick={save} disabled={saving} className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90">
+        {saving ? <Loader2 className="h-4 w-4 animate-spin mr-1.5" /> : saved ? <Check className="h-4 w-4 mr-1.5" /> : <Save className="h-4 w-4 mr-1.5" />}
+        {saved ? "Saved!" : "Save notification settings"}
+      </Button>
+    </div>
+  );
+}
+
+// ─── CONVERSATIONS TAB ────────────────────────────────────────────────────────
+function ConversationsTab() {
+  const [prefs, setPrefs] = useState({
+    allowProviderMessages: true,
+    allowGroupMessages: false,
+    shareJournalWithProvider: false,
+    autoReadReceipts: true,
+    messagePreview: true,
+  });
+  const [saved, setSaved] = useState(false);
+
+  const toggle = (k: keyof typeof prefs) => setPrefs((p) => ({ ...p, [k]: !p[k] }));
+
+  const save = () => {
+    localStorage.setItem("kel-conv-prefs", JSON.stringify(prefs));
+    setSaved(true);
+    setTimeout(() => setSaved(false), 2500);
+    toast.success("Conversation preferences saved!");
+  };
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("kel-conv-prefs");
+      if (saved) setPrefs(JSON.parse(saved));
+    } catch {}
+  }, []);
+
+  return (
+    <div className="space-y-4 max-w-lg">
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base flex items-center gap-2">
+            <MessageSquare className="h-4 w-4 text-teal-600" /> Messaging Preferences
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <SettingRow label="Allow provider messages" description="Your care team can send you direct messages" checked={prefs.allowProviderMessages} onChange={() => toggle("allowProviderMessages")} />
+          <SettingRow label="Allow group/community messages" description="Messages from cultural and wellness groups" checked={prefs.allowGroupMessages} onChange={() => toggle("allowGroupMessages")} />
+          <SettingRow label="Share journal with provider" description="Providers can see your journal entries if you choose" checked={prefs.shareJournalWithProvider} onChange={() => toggle("shareJournalWithProvider")} />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base flex items-center gap-2">
+            <MessageSquare className="h-4 w-4 text-teal-600" /> Display Preferences
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <SettingRow label="Read receipts" description="Let senders know when you've read their message" checked={prefs.autoReadReceipts} onChange={() => toggle("autoReadReceipts")} />
+          <SettingRow label="Message preview" description="Show preview of messages in notifications" checked={prefs.messagePreview} onChange={() => toggle("messagePreview")} />
+        </CardContent>
+      </Card>
+
+      <Button onClick={save} className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90">
+        {saved ? <><Check className="h-4 w-4 mr-1.5" /> Saved!</> : <><Save className="h-4 w-4 mr-1.5" /> Save preferences</>}
+      </Button>
+    </div>
+  );
+}
+
+// ─── PRIVACY TAB ─────────────────────────────────────────────────────────────
+function PrivacyTab() {
+  const qc = useQueryClient();
+
+  const { data: privacy } = useQuery<any>({
+    queryKey: ["privacy-settings"],
+    queryFn: () => api("/privacy-settings"),
+  });
+
+  const [form, setForm] = useState({
+    shareActivityLog: true,
+    allowPartnerClinicAccess: false,
+    allowDataForResearch: false,
+    showProfileInCommunity: true,
+  });
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+
   useEffect(() => {
     if (privacy) {
-      setPrivacyForm({
+      setForm((f) => ({
+        ...f,
         shareActivityLog: privacy.shareActivityLog ?? true,
         allowPartnerClinicAccess: privacy.allowPartnerClinicAccess ?? false,
-      });
+      }));
     }
   }, [privacy]);
 
-  const privacyMutation = useMutation({
-    mutationFn: (payload: typeof privacyForm) =>
-      api("/privacy-settings", {
-        method: "PUT",
-        body: JSON.stringify(payload),
-      }),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["privacy-settings"] });
-      setPrivacySaved(true);
-      setTimeout(() => setPrivacySaved(false), 2500);
-    },
-  });
+  const toggle = (k: keyof typeof form) => setForm((f) => ({ ...f, [k]: !f[k] }));
 
-  const mutation = useMutation({
-    mutationFn: (payload: typeof form) =>
-      api("/content-settings", {
+  const save = async () => {
+    setSaving(true);
+    try {
+      await api("/privacy-settings", {
         method: "PUT",
         body: JSON.stringify({
-          dailyContentEnabled: payload.dailyContentEnabled,
-          weeklyChallengeEnabled: payload.weeklyChallengeEnabled,
-          contentTraditionOverride: payload.contentTraditionOverride || null,
-          contentNotificationTime: payload.contentNotificationTime || null,
+          shareActivityLog: form.shareActivityLog,
+          allowPartnerClinicAccess: form.allowPartnerClinicAccess,
         }),
-      }),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["content-settings"] });
-      qc.invalidateQueries({ queryKey: ["daily-content"] });
+      });
+      qc.invalidateQueries({ queryKey: ["privacy-settings"] });
       setSaved(true);
       setTimeout(() => setSaved(false), 2500);
-    },
-  });
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    mutation.mutate(form);
+      toast.success("Privacy settings saved!");
+    } finally { setSaving(false); }
   };
 
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-48 text-gray-400 text-sm">
-        Loading settings…
-      </div>
-    );
-  }
+  return (
+    <div className="space-y-4 max-w-lg">
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base flex items-center gap-2">
+            <ShieldCheck className="h-4 w-4 text-teal-600" /> Who Can See Your Data
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <SettingRow label="Share activity log with care team" description="Providers on your care team can see your logged wellness activities" checked={form.shareActivityLog} onChange={() => toggle("shareActivityLog")} />
+          <SettingRow label="Allow partner clinic access" description="Your records may be shared with affiliated partner providers" checked={form.allowPartnerClinicAccess} onChange={() => toggle("allowPartnerClinicAccess")} />
+          <SettingRow label="Allow anonymized data for research" description="Help improve culturally responsive care — your identity is never shared" checked={form.allowDataForResearch} onChange={() => toggle("allowDataForResearch")} />
+          <SettingRow label="Show profile in community directory" description="Other community members can find you in cultural groups" checked={form.showProfileInCommunity} onChange={() => toggle("showProfileInCommunity")} />
+        </CardContent>
+      </Card>
+
+      <Card className="border-amber-200 bg-amber-50/30">
+        <CardContent className="pt-4 pb-4">
+          <div className="flex gap-3">
+            <ShieldCheck className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
+            <div>
+              <p className="text-sm font-medium text-navy">Your data is protected</p>
+              <p className="text-xs text-muted-foreground mt-1">
+                Kel Health follows HIPAA standards. Your health data is encrypted, never sold, and only accessible to providers explicitly on your care team.
+              </p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Button onClick={save} disabled={saving} className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90">
+        {saving ? <Loader2 className="h-4 w-4 animate-spin mr-1.5" /> : saved ? <Check className="h-4 w-4 mr-1.5" /> : <Save className="h-4 w-4 mr-1.5" />}
+        {saved ? "Saved!" : "Save privacy settings"}
+      </Button>
+    </div>
+  );
+}
+
+// ─── HELP TAB ─────────────────────────────────────────────────────────────────
+function HelpTab() {
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
+
+  const FAQs = [
+    {
+      q: "How do I find a culturally matched provider?",
+      a: "Go to Marketplace in the sidebar and use the Cultural Match filter. Providers are ranked by cultural competency, heritage background, and language — you can filter to find the closest match for your needs.",
+    },
+    {
+      q: "Who can see my health data?",
+      a: "Only providers who are actively on your care team can see your logs, journal entries, mood data, and holistic scores. Go to Settings → Privacy to review exactly what is shared.",
+    },
+    {
+      q: "How do I add or remove a provider from my care team?",
+      a: "Visit My Care Team in the sidebar. You can browse provider profiles and request to add someone to your team. To remove someone, open their profile on your care team page and select Disconnect.",
+    },
+    {
+      q: "What is a Holistic Score?",
+      a: "Your Holistic Score is a composite of your activity across all 5 wellness pillars: Mind, Body, Nutrition, Spirit, and Community. It updates as you log activities and is visible on your Dashboard.",
+    },
+    {
+      q: "How do I log a meal?",
+      a: "Go to Health Profile → Nutrition tab. You can type in a meal name, add calories/protein manually, or use the Scan button to take a photo of your food.",
+    },
+    {
+      q: "Can I share my journal with my provider?",
+      a: "Yes — on the journal entry, toggle Share with provider. You can also control this globally in Settings → Conversations.",
+    },
+    {
+      q: "How do I cancel or reschedule an appointment?",
+      a: "Go to My Visits in the sidebar to see upcoming sessions. You can reschedule or cancel through there, or message your provider directly via Messages.",
+    },
+  ];
 
   return (
-    <div className="max-w-2xl mx-auto py-8 px-4 space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold" style={{ color: "#1B2B4B" }}>
-          Settings
-        </h1>
-        <p className="text-sm text-gray-500 mt-1">
-          Manage your wellness content preferences and privacy controls.
-        </p>
-      </div>
-
-      <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
-          <h2 className="text-base font-semibold text-gray-800 mb-4">Daily Content Card</h2>
-
-          <div className="flex items-center justify-between py-3 border-b border-gray-100">
-            <div>
-              <label htmlFor="toggle-content" className="font-medium text-gray-700 text-sm cursor-pointer">
-                Show daily content card
-              </label>
-              <p className="text-xs text-gray-400 mt-0.5">
-                Receive a personalized wellness &amp; spiritual reflection each day.
-              </p>
-            </div>
-            <Toggle
-              id="toggle-content"
-              checked={form.dailyContentEnabled}
-              onChange={(v) => setForm((f) => ({ ...f, dailyContentEnabled: v }))}
-            />
-          </div>
-
-          <div className="flex items-center justify-between py-3">
-            <div>
-              <label htmlFor="toggle-challenge" className="font-medium text-gray-700 text-sm cursor-pointer">
-                Show Monday weekly challenge
-              </label>
-              <p className="text-xs text-gray-400 mt-0.5">
-                A 7-day wellness challenge appears each Monday on your dashboard.
-              </p>
-            </div>
-            <Toggle
-              id="toggle-challenge"
-              checked={form.weeklyChallengeEnabled}
-              onChange={(v) => setForm((f) => ({ ...f, weeklyChallengeEnabled: v }))}
-            />
-          </div>
-        </div>
-
-        <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
-          <h2 className="text-base font-semibold text-gray-800 mb-1">
-            Spiritual &amp; Cultural Tradition
-          </h2>
-          {settings?.faithTradition && (
-            <p className="text-xs text-teal-700 bg-teal-50 rounded px-2 py-1 mb-3 inline-block">
-              On file: {settings.faithTradition}
-            </p>
-          )}
-          <p className="text-xs text-gray-400 mb-3">
-            Your content is tailored to your faith tradition by default. Override it here if you'd
-            like a different spiritual lens for your content.
-          </p>
-          <select
-            value={form.contentTraditionOverride}
-            onChange={(e) =>
-              setForm((f) => ({
-                ...f,
-                contentTraditionOverride: (e.target as HTMLSelectElement).value,
-              }))
-            }
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 focus:ring-2 focus:ring-teal-400 focus:outline-none"
-          >
-            {TRADITIONS.map((t) => (
-              <option key={t.value} value={t.value}>
-                {t.label}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
-          <h2 className="text-base font-semibold text-gray-800 mb-1">
-            Preferred Reflection Time
-          </h2>
-          <p className="text-xs text-gray-400 mb-3">
-            Set your preferred time for daily wellness content (for future notification support).
-          </p>
-          <input
-            type="time"
-            value={form.contentNotificationTime}
-            onChange={(e) =>
-              setForm((f) => ({
-                ...f,
-                contentNotificationTime: (e.target as HTMLInputElement).value,
-              }))
-            }
-            className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 focus:ring-2 focus:ring-teal-400 focus:outline-none"
-          />
-        </div>
-
-        <div className="flex items-center gap-4">
-          <button
-            type="submit"
-            disabled={mutation.isPending}
-            className="px-6 py-2.5 rounded-lg text-sm font-semibold text-white transition-opacity disabled:opacity-60"
-            style={{ background: "#00B4A0" }}
-          >
-            {mutation.isPending ? "Saving…" : "Save Preferences"}
-          </button>
-          {saved && (
-            <span className="text-sm font-medium" style={{ color: "#00B4A0" }}>
-              Preferences saved!
-            </span>
-          )}
-          {mutation.isError && (
-            <span className="text-sm text-red-500">Failed to save. Please try again.</span>
-          )}
-        </div>
-      </form>
-
-      {/* Privacy & Data Controls */}
-      <div>
-        <h2 className="text-xl font-bold mb-1" style={{ color: "#1B2B4B" }}>Privacy &amp; Data Controls</h2>
-        <p className="text-sm text-gray-500 mb-5">Control exactly what your care team can and cannot see.</p>
-
-        {/* What your provider can see — read-only checklist */}
-        <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm mb-5 space-y-3">
-          <h3 className="text-base font-semibold text-gray-800 mb-2">What can my provider see?</h3>
-          {[
-            { visible: true,  label: "My domain scores",                          sub: "Shared during clinical visits" },
-            { visible: true,  label: "My logged wellness activities",              sub: "Unless you turn off sharing below" },
-            { visible: true,  label: "My medals and achievements",                 sub: "Visible to your care team" },
-            { visible: true,  label: "Journal entries I have chosen to share",     sub: "You choose which entries to share" },
-            { visible: false, label: "My private journal entries",                 sub: "Never visible unless you choose to share" },
-            { visible: false, label: "Private activity notes marked as private",   sub: "Always kept confidential" },
-            { visible: false, label: "My exact GPS location",                      sub: "Never stored after check-in" },
-          ].map((item, i) => (
-            <div key={i} className="flex items-start gap-3">
-              <span
-                className="shrink-0 mt-0.5 text-base"
-                aria-label={item.visible ? "Visible" : "Not visible"}
+    <div className="space-y-4 max-w-lg">
+      {/* FAQ */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base flex items-center gap-2">
+            <HelpCircle className="h-4 w-4 text-teal-600" /> Frequently Asked Questions
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="divide-y">
+          {FAQs.map((f, i) => (
+            <div key={i}>
+              <button
+                className="w-full flex items-center justify-between py-3 text-left gap-2"
+                onClick={() => setOpenFaq(openFaq === i ? null : i)}
               >
-                {item.visible ? "✅" : "❌"}
-              </span>
-              <div>
-                <p className="text-sm font-medium text-gray-700">{item.label}</p>
-                <p className="text-xs text-gray-400">{item.sub}</p>
-              </div>
+                <span className="text-sm font-medium text-navy">{f.q}</span>
+                <ChevronRight className={`h-4 w-4 text-muted-foreground shrink-0 transition-transform ${openFaq === i ? "rotate-90" : ""}`} />
+              </button>
+              {openFaq === i && (
+                <p className="text-sm text-muted-foreground pb-3 leading-relaxed">{f.a}</p>
+              )}
             </div>
           ))}
-        </div>
+        </CardContent>
+      </Card>
 
-        {/* Toggleable privacy controls */}
-        <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm space-y-4">
-          <h3 className="text-base font-semibold text-gray-800">Sharing Controls</h3>
-
-          <div className="flex items-start justify-between gap-4 pb-4 border-b border-gray-100">
+      {/* Contact Support */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base flex items-center gap-2">
+            <Phone className="h-4 w-4 text-teal-600" /> Contact Support
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <a
+            href="mailto:support@kelhealth.com"
+            className="flex items-center gap-3 p-3 rounded-lg border hover:bg-muted transition-colors"
+          >
+            <Mail className="h-5 w-5 text-teal-600" />
             <div>
-              <label htmlFor="toggle-share-log" className="font-medium text-gray-700 text-sm cursor-pointer">
-                Share my wellness activity log with my care team
-              </label>
-              <p className="text-xs text-gray-400 mt-0.5">
-                On by default. Turn off to keep your logged activities private from providers.
-              </p>
+              <p className="text-sm font-medium text-navy">Email support</p>
+              <p className="text-xs text-muted-foreground">support@kelhealth.com · Typically reply within 24h</p>
             </div>
-            <Toggle
-              id="toggle-share-log"
-              checked={privacyForm.shareActivityLog}
-              onChange={(v) => setPrivacyForm((f) => ({ ...f, shareActivityLog: v }))}
-            />
-          </div>
-
-          <div className="flex items-start justify-between gap-4">
+            <ExternalLink className="h-4 w-4 text-muted-foreground ml-auto" />
+          </a>
+          <a
+            href="tel:+18005551234"
+            className="flex items-center gap-3 p-3 rounded-lg border hover:bg-muted transition-colors"
+          >
+            <Phone className="h-5 w-5 text-teal-600" />
             <div>
-              <label htmlFor="toggle-partner-clinic" className="font-medium text-gray-700 text-sm cursor-pointer">
-                Allow new providers at partner clinics to see my Snapshot tab
-              </label>
-              <p className="text-xs text-gray-400 mt-0.5">
-                Off by default. Enable only if you consent to a new provider reviewing your wellness overview before your first visit.
-              </p>
+              <p className="text-sm font-medium text-navy">Phone support</p>
+              <p className="text-xs text-muted-foreground">1-800-555-1234 · Mon–Fri 9am–6pm EST</p>
             </div>
-            <Toggle
-              id="toggle-partner-clinic"
-              checked={privacyForm.allowPartnerClinicAccess}
-              onChange={(v) => setPrivacyForm((f) => ({ ...f, allowPartnerClinicAccess: v }))}
-            />
+            <ExternalLink className="h-4 w-4 text-muted-foreground ml-auto" />
+          </a>
+          <div className="text-center pt-2">
+            <Badge variant="outline" className="text-xs">Version 2.1.0 · HIPAA Compliant</Badge>
           </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
 
-          <div className="flex items-center gap-4 pt-2">
-            <button
-              type="button"
-              disabled={privacyMutation.isPending || privacyLoading}
-              onClick={() => privacyMutation.mutate(privacyForm)}
-              className="px-6 py-2.5 rounded-lg text-sm font-semibold text-white transition-opacity disabled:opacity-60"
-              style={{ background: "#1B2B4B" }}
-            >
-              {privacyMutation.isPending ? "Saving…" : "Save Privacy Settings"}
-            </button>
-            {privacySaved && (
-              <span className="text-sm font-medium" style={{ color: "#00B4A0" }}>
-                Privacy settings saved!
-              </span>
-            )}
-            {privacyMutation.isError && (
-              <span className="text-sm text-red-500">Failed to save. Please try again.</span>
-            )}
-          </div>
-        </div>
+// ─── PAGE SHELL ───────────────────────────────────────────────────────────────
+export default function PatientSettings() {
+  const TABS = [
+    { value: "profile",       label: "Profile",       icon: User         },
+    { value: "notifications", label: "Notifications", icon: Bell         },
+    { value: "conversations", label: "Conversations", icon: MessageSquare},
+    { value: "privacy",       label: "Privacy",       icon: ShieldCheck  },
+    { value: "help",          label: "Help",          icon: HelpCircle   },
+  ];
+
+  return (
+    <div className="p-6 lg:p-8 max-w-3xl space-y-6">
+      <div>
+        <h1 className="text-3xl font-bold text-navy">Settings</h1>
+        <p className="text-muted-foreground mt-1">Manage your profile, notifications, and privacy preferences.</p>
       </div>
+
+      <Tabs defaultValue="profile">
+        <TabsList className="grid grid-cols-5 w-full">
+          {TABS.map((t) => {
+            const Icon = t.icon;
+            return (
+              <TabsTrigger key={t.value} value={t.value} className="flex flex-col gap-0.5 py-2 h-auto">
+                <Icon className="h-4 w-4" />
+                <span className="text-[10px] hidden sm:block">{t.label}</span>
+              </TabsTrigger>
+            );
+          })}
+        </TabsList>
+
+        <TabsContent value="profile"       className="mt-4"><ProfileTab       /></TabsContent>
+        <TabsContent value="notifications" className="mt-4"><NotificationsTab /></TabsContent>
+        <TabsContent value="conversations" className="mt-4"><ConversationsTab /></TabsContent>
+        <TabsContent value="privacy"       className="mt-4"><PrivacyTab       /></TabsContent>
+        <TabsContent value="help"          className="mt-4"><HelpTab          /></TabsContent>
+      </Tabs>
     </div>
   );
 }

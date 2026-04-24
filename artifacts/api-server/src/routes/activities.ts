@@ -498,4 +498,104 @@ router.get("/achievements", requireAuth, async (req, res) => {
   });
 });
 
+// ─── Mood Check-ins ──────────────────────────────────────────────────────────
+router.post("/mood-checkins", requireAuth, async (req, res) => {
+  const u = req.user!;
+  if (u.role !== "patient") return res.status(403).json({ error: "Patient only" });
+  const me = await getPatientForUser(u);
+  if (!me) return res.status(404).json({ error: "Patient not found" });
+  const { mood, note } = req.body;
+  if (!mood || Number(mood) < 1 || Number(mood) > 5) return res.status(400).json({ error: "mood 1-5 required" });
+  const [row] = await db.insert(patientActivities).values({
+    patientId: me.id, domain: "Mind", activityType: "mood_checkin",
+    mood: Number(mood), notes: note || null, pointsEarned: 2,
+  }).returning();
+  res.status(201).json(row);
+});
+
+router.get("/mood-checkins", requireAuth, async (req, res) => {
+  const u = req.user!;
+  if (u.role !== "patient") return res.status(403).json({ error: "Patient only" });
+  const me = await getPatientForUser(u);
+  if (!me) return res.status(404).json({ error: "Patient not found" });
+  const sevenDaysAgo = new Date();
+  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+  const rows = await db.select({
+    id: patientActivities.id, mood: patientActivities.mood,
+    notes: patientActivities.notes, loggedAt: patientActivities.loggedAt,
+  }).from(patientActivities)
+    .where(and(eq(patientActivities.patientId, me.id), eq(patientActivities.activityType, "mood_checkin"), gte(patientActivities.loggedAt, sevenDaysAgo)))
+    .orderBy(desc(patientActivities.loggedAt));
+  res.json(rows);
+});
+
+// ─── Step Logs ───────────────────────────────────────────────────────────────
+router.post("/steps/today", requireAuth, async (req, res) => {
+  const u = req.user!;
+  if (u.role !== "patient") return res.status(403).json({ error: "Patient only" });
+  const me = await getPatientForUser(u);
+  if (!me) return res.status(404).json({ error: "Patient not found" });
+  const { steps, goal = 10000, activeMinutes = 0 } = req.body;
+  if (!steps) return res.status(400).json({ error: "steps required" });
+  const s = Number(steps); const g = Number(goal);
+  const pts = s >= g ? 10 : Math.max(1, Math.floor((s / g) * 10));
+  const [row] = await db.insert(patientActivities).values({
+    patientId: me.id, domain: "Body", activityType: "step_log",
+    notes: JSON.stringify({ steps: s, goal: g, activeMinutes: Number(activeMinutes) }),
+    pointsEarned: pts,
+  }).returning();
+  res.status(201).json(row);
+});
+
+router.get("/steps", requireAuth, async (req, res) => {
+  const u = req.user!;
+  if (u.role !== "patient") return res.status(403).json({ error: "Patient only" });
+  const me = await getPatientForUser(u);
+  if (!me) return res.status(404).json({ error: "Patient not found" });
+  const sevenDaysAgo = new Date();
+  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+  const rows = await db.select({
+    id: patientActivities.id, notes: patientActivities.notes, loggedAt: patientActivities.loggedAt,
+  }).from(patientActivities)
+    .where(and(eq(patientActivities.patientId, me.id), eq(patientActivities.activityType, "step_log"), gte(patientActivities.loggedAt, sevenDaysAgo)))
+    .orderBy(desc(patientActivities.loggedAt));
+  const parsed = rows.map((r) => {
+    try { return { ...r, ...(JSON.parse(r.notes ?? "{}") as Record<string, unknown>) }; } catch { return r; }
+  });
+  res.json(parsed);
+});
+
+// ─── Meal Logs ───────────────────────────────────────────────────────────────
+router.post("/meals", requireAuth, async (req, res) => {
+  const u = req.user!;
+  if (u.role !== "patient") return res.status(403).json({ error: "Patient only" });
+  const me = await getPatientForUser(u);
+  if (!me) return res.status(404).json({ error: "Patient not found" });
+  const { mealType, name, calories, protein, userNote } = req.body;
+  if (!name) return res.status(400).json({ error: "name required" });
+  const [row] = await db.insert(patientActivities).values({
+    patientId: me.id, domain: "Nutrition", activityType: "meal_log",
+    notes: JSON.stringify({ mealType: mealType || "snack", name, calories: Number(calories) || 0, protein: Number(protein) || 0, userNote: userNote || "" }),
+    pointsEarned: 8,
+  }).returning();
+  res.status(201).json(row);
+});
+
+router.get("/meals", requireAuth, async (req, res) => {
+  const u = req.user!;
+  if (u.role !== "patient") return res.status(403).json({ error: "Patient only" });
+  const me = await getPatientForUser(u);
+  if (!me) return res.status(404).json({ error: "Patient not found" });
+  const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
+  const rows = await db.select({
+    id: patientActivities.id, notes: patientActivities.notes, loggedAt: patientActivities.loggedAt,
+  }).from(patientActivities)
+    .where(and(eq(patientActivities.patientId, me.id), eq(patientActivities.activityType, "meal_log"), gte(patientActivities.loggedAt, todayStart)))
+    .orderBy(desc(patientActivities.loggedAt));
+  const parsed = rows.map((r) => {
+    try { return { ...r, ...(JSON.parse(r.notes ?? "{}") as Record<string, unknown>) }; } catch { return r; }
+  });
+  res.json(parsed);
+});
+
 export default router;

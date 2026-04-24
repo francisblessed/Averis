@@ -1,0 +1,21 @@
+Continue building the Kel Health app. Add the following features to both the web and mobile views:
+1. Patient Health Profile (Patient-Facing)
+Each patient has a personal holistic profile organized into 5 pillars: Mind, Body, Nutrition, Spirit, and Community. Add the following logging features:
+	•	Mind: Daily journaling with prompts, mood logging with emoji selectors, mood trend chart, and a meditation timer
+	•	Body: Exercise/gym log, step tracker with daily goal ring, activity tracker (active minutes, physical steps, physical activity)
+	•	Nutrition: Meal scanner (camera or image upload for food logging), nutrition insights summary, habit streaks with weekly bar chart
+	•	Spirit: Prayers & reflections log, faith prompts, gratitude journal, faith-based community event listings
+	•	Community: Community feed with Cultural / Connections / Protocols tabs, cultural groups, group chats
+2. Cultural Identity Profile (Patient Setup)
+During onboarding or in settings, patients can set up their cultural identity profile including: Ethnicity/Heritage, Faith/Belief System, Family Structure, and Position/Career. This data personalizes their experience across all pillars.
+3. Holistic Score Dashboard
+Show a unified Holistic Score summary with weekly trend line charts for each of the 5 pillars (Mind, Body, Nutrition, Spirit, Community). This is the patient’s overall wellness snapshot.
+4. Care Team Access Control (Provider-Facing)
+	•	Patients are assigned a Care Team (one or more providers)
+	•	Only providers who are part of a patient’s active Care Team can view that patient’s health logs, mood data, journal entries, activity, nutrition, spirit reflections, and holistic score
+	•	Providers NOT on the care team cannot access or see any patient data
+	•	In the provider dashboard, add a “Patient Progress” view that shows the patient’s holistic score trends and pillar-by-pillar breakdown
+	•	Add a care team management section where admins or providers can add/remove themselves or colleagues from a patient’s care team
+5. Settings Page
+Add a settings screen for both patient and provider with: Profile, Notifications, Conversations, Help, and Privacy/Views options
+Use the existing Kel Health design system — earthy tones (terracotta, olive green, gold, dark green), rounded cards, and the 5-pillar navigation structure already in the app.
