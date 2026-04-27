@@ -858,6 +858,129 @@ function GoalsRewardsTab({ patientId }: { patientId: string }) {
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
+// CARE TEAM TAB
+// ══════════════════════════════════════════════════════════════════════════════
+const CARE_TEAM_DEMO = [
+  { name: "Dr. Priya Sharma", type: "Psychiatrist",          access: "Clinical summary",          status: "accepted", since: "Jan 2025", badge: "Clinical" },
+  { name: "Marcus Williams, LCSW", type: "Therapist",        access: "Care plan summary",         status: "accepted", since: "Feb 2025", badge: "Clinical" },
+  { name: "Sofia Reyes, RDN",  type: "Registered Dietitian", access: "Wellness activities only",  status: "accepted", since: "Mar 2025", badge: "Wellness" },
+  { name: "Carlos Mendez",     type: "Fitness Trainer",       access: "Goals only",                status: "pending",  since: "Apr 2025", badge: "Wellness" },
+];
+
+const ACCESS_COLORS: Record<string, string> = {
+  "Clinical summary":         "bg-purple-100 text-purple-700",
+  "Care plan summary":        "bg-blue-100 text-blue-700",
+  "Wellness activities only": "bg-teal-100 text-teal-700",
+  "Goals only":               "bg-green-100 text-green-700",
+  "No health information":    "bg-gray-100 text-gray-600",
+};
+
+function CareTeamTab({ patientId: _patientId }: { patientId: string }) {
+  const [removingId, setRemovingId] = useState<string | null>(null);
+  const [localMembers, setLocalMembers] = useState(CARE_TEAM_DEMO);
+
+  const remove = (name: string) => {
+    setRemovingId(name);
+    setTimeout(() => {
+      setLocalMembers((m) => m.filter((x) => x.name !== name));
+      setRemovingId(null);
+      toast.success("Provider removed from care team.");
+    }, 600);
+  };
+
+  return (
+    <div className="space-y-4">
+      {/* Access control warning */}
+      <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 flex items-start gap-3">
+        <AlertTriangle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
+        <div>
+          <p className="text-sm font-semibold text-amber-900">Provider access is patient-controlled</p>
+          <p className="text-xs text-amber-800 mt-0.5">
+            Each provider below can only see the information the patient explicitly approved. Diagnosis, medications, and psychiatric notes are never shared with wellness partners. All access is audit logged.
+          </p>
+        </div>
+      </div>
+
+      {/* Summary stats */}
+      <div className="grid grid-cols-3 gap-3">
+        <Card className="text-center"><CardContent className="pt-4 pb-3">
+          <p className="text-2xl font-bold text-navy">{localMembers.filter((m) => m.status === "accepted").length}</p>
+          <p className="text-xs text-muted-foreground">Active providers</p>
+        </CardContent></Card>
+        <Card className="text-center"><CardContent className="pt-4 pb-3">
+          <p className="text-2xl font-bold text-amber-600">{localMembers.filter((m) => m.status === "pending").length}</p>
+          <p className="text-xs text-muted-foreground">Pending</p>
+        </CardContent></Card>
+        <Card className="text-center"><CardContent className="pt-4 pb-3">
+          <p className="text-2xl font-bold text-purple-600">{localMembers.filter((m) => m.badge === "Clinical").length}</p>
+          <p className="text-xs text-muted-foreground">Clinical providers</p>
+        </CardContent></Card>
+      </div>
+
+      {/* Team members */}
+      <div className="space-y-3">
+        {localMembers.map((m) => (
+          <Card key={m.name} className={`transition-opacity ${removingId === m.name ? "opacity-40" : ""}`}>
+            <CardContent className="pt-4 pb-4">
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex items-start gap-3">
+                  <div className={`h-10 w-10 rounded-full flex items-center justify-center font-bold text-sm shrink-0 ${m.badge === "Clinical" ? "bg-purple-100 text-purple-700" : "bg-teal-100 text-teal-700"}`}>
+                    {m.name.split(" ").map((n) => n[0]).join("").slice(0, 2)}
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <p className="text-sm font-semibold text-navy">{m.name}</p>
+                      <Badge variant="outline" className={`text-[10px] px-1.5 py-0 ${m.badge === "Clinical" ? "border-purple-200 text-purple-700" : "border-teal-200 text-teal-700"}`}>
+                        {m.badge}
+                      </Badge>
+                      {m.status === "pending" && (
+                        <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-amber-200 text-amber-700">Pending</Badge>
+                      )}
+                    </div>
+                    <p className="text-xs text-muted-foreground">{m.type} · Connected since {m.since}</p>
+                    <div className="flex items-center gap-1.5 mt-1.5">
+                      <Eye className="h-3 w-3 text-muted-foreground" />
+                      <span className="text-xs text-muted-foreground">Patient approved:</span>
+                      <span className={`text-xs px-1.5 py-0.5 rounded font-medium ${ACCESS_COLORS[m.access] ?? "bg-gray-100 text-gray-600"}`}>{m.access}</span>
+                    </div>
+                  </div>
+                </div>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-7 text-xs text-muted-foreground hover:text-red-600 hover:border-red-300 shrink-0"
+                  disabled={removingId === m.name}
+                  onClick={() => remove(m.name)}
+                >
+                  Remove
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+        {localMembers.length === 0 && (
+          <Card><CardContent className="py-10 text-center text-muted-foreground text-sm">No care team members yet.</CardContent></Card>
+        )}
+      </div>
+
+      {/* Access level legend */}
+      <Card className="bg-muted/20 border-muted/60">
+        <CardHeader className="pb-2"><CardTitle className="text-xs text-muted-foreground uppercase tracking-wide">Patient-Controlled Access Levels</CardTitle></CardHeader>
+        <CardContent>
+          <div className="grid sm:grid-cols-2 gap-2">
+            {Object.entries(ACCESS_COLORS).map(([level, cls]) => (
+              <div key={level} className="flex items-center gap-2">
+                <span className={`text-xs px-1.5 py-0.5 rounded font-medium ${cls}`}>{level}</span>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
 // EXISTING PANEL COMPONENTS (moved from old tabs to Clinical Record sub-tabs)
 // ══════════════════════════════════════════════════════════════════════════════
 function CulturalLensPanel({ patient, onSaved }: { patient: any; onSaved: () => void }) {
@@ -1299,14 +1422,23 @@ export default function PatientDetail() {
         </div>
       </div>
 
-      {/* 5 main tabs */}
+      {/* Provider access warning banner */}
+      <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 flex items-center gap-2.5">
+        <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0" />
+        <p className="text-xs text-amber-800 font-medium">
+          Only access patient information necessary for your role and authorized by the patient. All data access is audit logged.
+        </p>
+      </div>
+
+      {/* 6 main tabs */}
       <Tabs defaultValue="snapshot" className="space-y-4">
-        <TabsList className="grid grid-cols-5 w-full max-w-3xl">
+        <TabsList className="grid grid-cols-6 w-full max-w-4xl">
           <TabsTrigger value="snapshot">Snapshot</TabsTrigger>
           <TabsTrigger value="journey">Journey</TabsTrigger>
           <TabsTrigger value="clinical">Clinical</TabsTrigger>
           <TabsTrigger value="appcontext">App Context</TabsTrigger>
           <TabsTrigger value="goals">Goals</TabsTrigger>
+          <TabsTrigger value="careteam">Care Team</TabsTrigger>
         </TabsList>
 
         <TabsContent value="snapshot">
@@ -1327,6 +1459,10 @@ export default function PatientDetail() {
 
         <TabsContent value="goals">
           <GoalsRewardsTab patientId={p.id} />
+        </TabsContent>
+
+        <TabsContent value="careteam">
+          <CareTeamTab patientId={p.id} />
         </TabsContent>
       </Tabs>
     </div>

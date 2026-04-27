@@ -6,9 +6,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/sonner";
 import {
-  MapPin, Globe, Heart, HeartOff, ArrowLeft, Clock, Loader2, ExternalLink, Star, CheckCircle2, XCircle,
+  MapPin, Globe, Heart, HeartOff, ArrowLeft, Clock, Loader2, ExternalLink, Star, CheckCircle2, XCircle, ShieldCheck, Lock,
 } from "lucide-react";
 import { VerificationBadge, VerificationTierLegend } from "@/components/VerificationBadge";
 
@@ -45,6 +46,8 @@ export default function MarketplaceProviderProfile() {
   const [reviewStats, setReviewStats] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [toggling, setToggling] = useState(false);
+  const [showPermissionDialog, setShowPermissionDialog] = useState(false);
+  const [dataAccessLevel, setDataAccessLevel] = useState("goals_only");
 
   // Review form state
   const [showReviewForm, setShowReviewForm] = useState(false);
@@ -61,19 +64,32 @@ export default function MarketplaceProviderProfile() {
 
   const toggle = async () => {
     if (!provider) return;
+    if (!provider.isSelected) {
+      setShowPermissionDialog(true);
+      return;
+    }
     setToggling(true);
     try {
-      if (provider.isSelected) {
-        await api(`/marketplace/select/${provider.id}`, { method: "DELETE" });
-        toast.success("Disconnected from provider.");
-        setProvider((p: any) => ({ ...p, isSelected: false }));
-      } else {
-        await api(`/marketplace/select/${provider.id}`, { method: "POST" });
-        toast.success("Request sent! The provider will be notified.", { style: { background: "#00B4A0", color: "#fff" } });
-        setProvider((p: any) => ({ ...p, isSelected: true }));
-      }
+      await api(`/marketplace/select/${provider.id}`, { method: "DELETE" });
+      toast.success("Disconnected from provider.");
+      setProvider((p: any) => ({ ...p, isSelected: false }));
     } catch (e: any) {
       toast.error(e.message || "Could not update connection.");
+    } finally {
+      setToggling(false);
+    }
+  };
+
+  const confirmConnect = async () => {
+    if (!provider) return;
+    setToggling(true);
+    setShowPermissionDialog(false);
+    try {
+      await api(`/marketplace/select/${provider.id}`, { method: "POST", body: JSON.stringify({ dataAccessLevel }) });
+      toast.success("Request sent! The provider will be notified.", { style: { background: "#00B4A0", color: "#fff" } });
+      setProvider((p: any) => ({ ...p, isSelected: true }));
+    } catch (e: any) {
+      toast.error(e.message || "Could not send request.");
     } finally {
       setToggling(false);
     }
@@ -428,6 +444,70 @@ export default function MarketplaceProviderProfile() {
           </Card>
         </div>
       </div>
+
+      {/* ── Patient data-sharing permission dialog ────────────────────────── */}
+      <Dialog open={showPermissionDialog} onOpenChange={setShowPermissionDialog}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-navy">
+              <ShieldCheck className="h-5 w-5 text-[hsl(var(--teal))]" />
+              Choose what to share
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 pt-1">
+            <p className="text-sm text-muted-foreground">
+              <strong className="text-navy">{provider?.displayName}</strong> will only see the information you choose. You can change or revoke access at any time from My Care Team.
+            </p>
+
+            <div className="space-y-2">
+              {[
+                { value: "no_info",       label: "No health information",     desc: "Connection request only — provider sees your name and that you reached out." },
+                { value: "goals_only",    label: "Goals only",                desc: "Your wellness goals in each pillar (Mind, Body, Nutrition, Spirit, Community)." },
+                { value: "activities",    label: "Wellness activities only",   desc: "Your logged activities, steps, meals, and mood check-ins." },
+                { value: "care_plan",     label: "Limited care plan summary",  desc: "Your active care plan goals and domain focus areas — no clinical notes." },
+                { value: "clinical",      label: "Clinical summary",           desc: "Broader access for licensed clinical providers when clinically appropriate." },
+              ].map((opt) => (
+                <label
+                  key={opt.value}
+                  className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${dataAccessLevel === opt.value ? "border-[hsl(var(--teal))] bg-[hsl(var(--teal))]/5" : "border-border hover:border-[hsl(var(--teal))]/40"}`}
+                >
+                  <input
+                    type="radio"
+                    name="dataAccess"
+                    value={opt.value}
+                    checked={dataAccessLevel === opt.value}
+                    onChange={() => setDataAccessLevel(opt.value)}
+                    className="mt-0.5 accent-[hsl(var(--teal))]"
+                  />
+                  <div>
+                    <p className="text-sm font-medium text-navy">{opt.label}</p>
+                    <p className="text-xs text-muted-foreground">{opt.desc}</p>
+                  </div>
+                </label>
+              ))}
+            </div>
+
+            {dataAccessLevel === "clinical" && (
+              <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 flex gap-2 text-xs text-amber-800">
+                <Lock className="h-4 w-4 shrink-0 mt-0.5" />
+                Clinical summaries are only appropriate for licensed providers on your care team. Diagnosis, medications, and psychiatric notes are never shared with wellness providers.
+              </div>
+            )}
+
+            <div className="flex gap-2 pt-1">
+              <Button variant="outline" className="flex-1" onClick={() => setShowPermissionDialog(false)}>Cancel</Button>
+              <Button
+                className="flex-1 bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90 text-white"
+                onClick={confirmConnect}
+                disabled={toggling}
+              >
+                {toggling ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Heart className="h-4 w-4 mr-2" />}
+                Send Request
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

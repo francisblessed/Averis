@@ -5,7 +5,9 @@ import { AppLayout, type NavItem } from "@/components/AppLayout";
 import { Toaster } from "@/components/ui/sonner";
 import {
   LayoutDashboard, Users, UserCog, BarChart3, Settings, ClipboardList,
-  AlertCircle, FileText, MessageSquare, Activity, Heart, Plus, MapPin, BookOpen, TrendingUp, Trophy, Store, HeartHandshake, CreditCard, DollarSign, Package,
+  AlertCircle, FileText, MessageSquare, Activity, Heart, Plus, MapPin,
+  BookOpen, TrendingUp, Trophy, Store, HeartHandshake, CreditCard,
+  DollarSign, Package, Fingerprint, ShieldAlert,
 } from "lucide-react";
 
 import Login from "@/pages/Login";
@@ -13,6 +15,7 @@ import Onboarding from "@/pages/Onboarding";
 import AdminDashboard from "@/pages/admin/AdminDashboard";
 import AdminProviders from "@/pages/admin/AdminProviders";
 import AdminReports from "@/pages/admin/AdminReports";
+import AdminTrustSafety from "@/pages/admin/AdminTrustSafety";
 import SettingsPage from "@/pages/Settings";
 import ProviderDashboard from "@/pages/provider/ProviderDashboard";
 import ProviderPatients from "@/pages/provider/ProviderPatients";
@@ -33,6 +36,7 @@ import PatientJournal from "@/pages/patient/PatientJournal";
 import PatientSettings from "@/pages/patient/PatientSettings";
 import PatientSelfTracking from "@/pages/patient/PatientSelfTracking";
 import PatientAchievements from "@/pages/patient/PatientAchievements";
+import PatientHealthProfile from "@/pages/patient/PatientHealthProfile";
 import MarketplaceRegister from "@/pages/marketplace/MarketplaceRegister";
 import MarketplaceOnboarding from "@/pages/marketplace/MarketplaceOnboarding";
 import MarketplaceBrowse from "@/pages/marketplace/MarketplaceBrowse";
@@ -50,13 +54,14 @@ import NotFound from "@/pages/not-found";
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000 } } });
 
 const ADMIN_NAV: NavItem[] = [
-  { label: "Dashboard",  href: "/",           icon: LayoutDashboard },
-  { label: "Patients",   href: "/patients",    icon: Users           },
-  { label: "Providers",  href: "/providers",   icon: UserCog         },
-  { label: "Marketplace",href: "/marketplace-admin", icon: Store     },
-  { label: "Payments",   href: "/payments",    icon: DollarSign      },
-  { label: "Reports",    href: "/reports",     icon: BarChart3       },
-  { label: "Settings",   href: "/settings",    icon: Settings        },
+  { label: "Dashboard",     href: "/",                  icon: LayoutDashboard },
+  { label: "Patients",      href: "/patients",           icon: Users           },
+  { label: "Providers",     href: "/providers",          icon: UserCog         },
+  { label: "Marketplace",   href: "/marketplace-admin",  icon: Store           },
+  { label: "Payments",      href: "/payments",           icon: DollarSign      },
+  { label: "Trust & Safety",href: "/trust-safety",       icon: ShieldAlert     },
+  { label: "Reports",       href: "/reports",            icon: BarChart3       },
+  { label: "Settings",      href: "/settings",           icon: Settings        },
 ];
 
 const PROVIDER_NAV: NavItem[] = [
@@ -69,6 +74,7 @@ const PROVIDER_NAV: NavItem[] = [
 
 const PATIENT_NAV: NavItem[] = [
   { label: "Dashboard",       href: "/",               icon: LayoutDashboard },
+  { label: "Health Profile",  href: "/health-profile", icon: Fingerprint     },
   { label: "My Progress",     href: "/progress",       icon: TrendingUp      },
   { label: "Achievements",    href: "/achievements",   icon: Trophy          },
   { label: "My Wellness Map", href: "/wellness-map",   icon: Activity        },
@@ -129,6 +135,7 @@ function ShellRoutes() {
           <Route path="/marketplace-admin"      component={() => <MarketplaceAdminQueue />} />
           <Route path="/marketplace/:id"        component={MarketplaceProviderProfile} />
           <Route path="/payments"               component={AdminPayments}            />
+          <Route path="/trust-safety"           component={AdminTrustSafety}         />
           <Route path="/reports"                component={AdminReports}             />
           <Route path="/settings"               component={SettingsPage}             />
           <Route path="/session/:id"            component={SessionFlow}              />
@@ -186,29 +193,29 @@ function ShellRoutes() {
     <AppLayout nav={PATIENT_NAV}>
       <Switch>
         <Route path="/login"><Redirect to="/" /></Route>
-        <Route path="/"             component={PatientDashboard}    />
-        <Route path="/wellness-map"  component={PatientWellnessMap} />
-        <Route path="/care-plan"    component={PatientCarePlan}     />
-        <Route path="/rx"           component={PatientRx}           />
-        <Route path="/messages"     component={PatientMessages}     />
-        <Route path="/book"         component={PatientBook}         />
-        <Route path="/cultural-lens" component={PatientCulturalLens} />
-        <Route path="/progress"      component={PatientSelfTracking}  />
-        <Route path="/achievements" component={PatientAchievements} />
-        <Route path="/visits"       component={PatientVisits}        />
-        <Route path="/journal"      component={PatientJournal}      />
-        <Route path="/marketplace"  component={MarketplaceBrowse}   />
+        <Route path="/"                component={PatientDashboard}      />
+        <Route path="/health-profile"  component={PatientHealthProfile}  />
+        <Route path="/wellness-map"    component={PatientWellnessMap}    />
+        <Route path="/care-plan"       component={PatientCarePlan}       />
+        <Route path="/rx"              component={PatientRx}             />
+        <Route path="/messages"        component={PatientMessages}       />
+        <Route path="/book"            component={PatientBook}           />
+        <Route path="/cultural-lens"   component={PatientCulturalLens}   />
+        <Route path="/progress"        component={PatientSelfTracking}   />
+        <Route path="/achievements"    component={PatientAchievements}   />
+        <Route path="/visits"          component={PatientVisits}         />
+        <Route path="/journal"         component={PatientJournal}        />
+        <Route path="/marketplace"     component={MarketplaceBrowse}     />
         <Route path="/marketplace/:id" component={MarketplaceProviderProfile} />
-        <Route path="/my-care-team" component={MyCareTeam}         />
-        <Route path="/packages"    component={PatientPackages}     />
-        <Route path="/packages/:id" component={PatientPackages}   />
-        <Route path="/settings"    component={PatientSettings}     />
+        <Route path="/my-care-team"    component={MyCareTeam}           />
+        <Route path="/packages"        component={PatientPackages}       />
+        <Route path="/packages/:id"    component={PatientPackages}       />
+        <Route path="/settings"        component={PatientSettings}       />
         <Route component={NotFound} />
       </Switch>
     </AppLayout>
   );
 }
-
 
 function App() {
   const base = (import.meta.env.BASE_URL || "/").replace(/\/$/, "");

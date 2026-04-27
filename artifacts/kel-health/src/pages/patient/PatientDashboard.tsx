@@ -7,7 +7,8 @@ import { Badge } from "@/components/ui/badge";
 import { WellnessRadar } from "@/components/WellnessRadar";
 import { DailyContentCard } from "@/components/DailyContentCard";
 import { fmtDate, fmtRelative, DOMAINS } from "@/lib/domain";
-import { Calendar, MessageSquare, FileText, Heart, BookOpen, TrendingUp, Target, Stethoscope, X, CheckCircle2 } from "lucide-react";
+import { Calendar, MessageSquare, FileText, Heart, BookOpen, TrendingUp, Target, Stethoscope, X, CheckCircle2, Activity } from "lucide-react";
+import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } from "recharts";
 
 const DOMAIN_EMOJI: Record<string, string> = {
   Mind: "🧠", Body: "💚", Nutrition: "🌿", Spirit: "✨", Community: "🤝",
@@ -200,6 +201,68 @@ function WeeklyHighlightsCard() {
   );
 }
 
+const PILLAR_LINES = [
+  { key: "mindScore",      name: "Mind",      color: "#7F77DD" },
+  { key: "bodyScore",      name: "Body",      color: "#00B4A0" },
+  { key: "nutritionScore", name: "Nutrition", color: "#639922" },
+  { key: "spiritScore",    name: "Spirit",    color: "#BA7517" },
+  { key: "communityScore", name: "Community", color: "#378ADD" },
+];
+
+function HolisticSnapshotCard({ checkins }: { checkins: any[] }) {
+  if (!checkins || checkins.length < 2) return null;
+
+  const chartData = checkins
+    .slice(0, 12)
+    .reverse()
+    .map((c: any) => ({
+      date: new Date(c.visitDate).toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+      mindScore:      c.mindScore,
+      bodyScore:      c.bodyScore,
+      nutritionScore: c.nutritionScore,
+      spiritScore:    c.spiritScore,
+      communityScore: c.communityScore,
+    }));
+
+  return (
+    <Card>
+      <CardHeader className="pb-2">
+        <div className="flex items-center gap-2">
+          <Activity className="h-5 w-5 text-[hsl(var(--teal))]" />
+          <CardTitle className="text-base">Holistic Score Trends</CardTitle>
+          <Badge variant="outline" className="text-xs ml-auto">All 5 Pillars</Badge>
+        </div>
+        <p className="text-xs text-muted-foreground">Your pillar scores across your last {checkins.length} check-ins</p>
+      </CardHeader>
+      <CardContent>
+        <ResponsiveContainer width="100%" height={200}>
+          <LineChart data={chartData} margin={{ top: 4, right: 8, left: -28, bottom: 0 }}>
+            <XAxis dataKey="date" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
+            <YAxis domain={[0, 10]} tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
+            <Tooltip
+              contentStyle={{ fontSize: 11, borderRadius: 8, border: "1px solid #e5e7eb" }}
+              formatter={(val: any, name: string) => [`${val}/10`, name]}
+            />
+            <Legend iconType="circle" iconSize={6} wrapperStyle={{ fontSize: 11 }} />
+            {PILLAR_LINES.map((p) => (
+              <Line
+                key={p.key}
+                type="monotone"
+                dataKey={p.key}
+                name={p.name}
+                stroke={p.color}
+                strokeWidth={2}
+                dot={false}
+                activeDot={{ r: 4 }}
+              />
+            ))}
+          </LineChart>
+        </ResponsiveContainer>
+      </CardContent>
+    </Card>
+  );
+}
+
 export default function PatientDashboard() {
   const [d, setD] = useState<any | null>(null);
   const isMonday = new Date().getDay() === 1;
@@ -310,6 +373,8 @@ export default function PatientDashboard() {
           <Link href="/messages"><Button variant="outline" className="w-full"><MessageSquare className="h-4 w-4 mr-1.5" /> Message your provider</Button></Link>
         </div>
       </div>
+
+      <HolisticSnapshotCard checkins={d.checkins ?? []} />
 
       {d.activeRx.length > 0 && (
         <Card>

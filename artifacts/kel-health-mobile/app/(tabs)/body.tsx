@@ -1,8 +1,10 @@
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import * as ImagePicker from "expo-image-picker";
 import React, { useEffect, useState } from "react";
 import {
   FlatList,
+  Image,
   Modal,
   Platform,
   ScrollView,
@@ -164,6 +166,12 @@ export default function BodyScreen() {
   const [selectedFoods, setSelectedFoods] = useState<typeof SAMPLE_FOODS>([]);
   const [mealNotes, setMealNotes] = useState("");
   const [stepsInput, setStepsInput] = useState("");
+  const [showScanModal, setShowScanModal] = useState(false);
+  const [scannedImage, setScannedImage] = useState<string | null>(null);
+  const [scanFoodName, setScanFoodName] = useState("");
+  const [scanCalories, setScanCalories] = useState("");
+  const [scanProtein, setScanProtein] = useState("");
+  const [scanMealType, setScanMealType] = useState<MealLog["mealType"]>("lunch");
 
   useEffect(() => {
     void loadData();
@@ -202,6 +210,50 @@ export default function BodyScreen() {
     setShowMealModal(false);
     setSelectedFoods([]);
     setMealNotes("");
+    await loadData();
+    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+  }
+
+  async function openScanMeal() {
+    void Haptics.selectionAsync();
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) {
+      const camera = await ImagePicker.requestCameraPermissionsAsync();
+      if (!camera.granted) { setShowScanModal(true); return; }
+      const result = await ImagePicker.launchCameraAsync({ quality: 0.7 });
+      if (!result.canceled && result.assets[0]) {
+        setScannedImage(result.assets[0].uri);
+        setScanFoodName("");
+        setScanCalories("");
+        setScanProtein("");
+        setShowScanModal(true);
+      }
+      return;
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({ quality: 0.7, mediaTypes: ["images"] });
+    if (!result.canceled && result.assets[0]) {
+      setScannedImage(result.assets[0].uri);
+      setScanFoodName("");
+      setScanCalories("");
+      setScanProtein("");
+    }
+    setShowScanModal(true);
+  }
+
+  async function saveScanMeal() {
+    const cal = parseInt(scanCalories) || 0;
+    const prot = parseInt(scanProtein) || 0;
+    const name = scanFoodName.trim() || "Scanned meal";
+    await mealStorage.addMeal({
+      mealType: scanMealType,
+      items: [{ name, calories: cal, protein: prot }],
+      totalCalories: cal,
+    });
+    setShowScanModal(false);
+    setScannedImage(null);
+    setScanFoodName("");
+    setScanCalories("");
+    setScanProtein("");
     await loadData();
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
   }
@@ -325,10 +377,16 @@ export default function BodyScreen() {
           <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
             <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
               <Text style={[styles.cardTitle, { color: colors.foreground, fontFamily: "Inter_600SemiBold" }]}>Today's Nutrition</Text>
-              <TouchableOpacity style={[styles.logBtn, { backgroundColor: colors.teal, borderRadius: colors.radius - 4 }]} onPress={() => { void Haptics.selectionAsync(); setShowMealModal(true); }}>
-                <Feather name="plus" size={14} color="#FFF" />
-                <Text style={{ color: "#FFF", fontFamily: "Inter_600SemiBold", fontSize: 12 }}>Log Meal</Text>
-              </TouchableOpacity>
+              <View style={{ flexDirection: "row", gap: 8 }}>
+                <TouchableOpacity style={[styles.logBtn, { backgroundColor: `${colors.coral}20`, borderRadius: colors.radius - 4, borderWidth: 1, borderColor: colors.coral }]} onPress={() => void openScanMeal()}>
+                  <Feather name="camera" size={14} color={colors.coral} />
+                  <Text style={{ color: colors.coral, fontFamily: "Inter_600SemiBold", fontSize: 12 }}>Scan</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={[styles.logBtn, { backgroundColor: colors.teal, borderRadius: colors.radius - 4 }]} onPress={() => { void Haptics.selectionAsync(); setShowMealModal(true); }}>
+                  <Feather name="plus" size={14} color="#FFF" />
+                  <Text style={{ color: "#FFF", fontFamily: "Inter_600SemiBold", fontSize: 12 }}>Log Meal</Text>
+                </TouchableOpacity>
+              </View>
             </View>
             <View style={{ flexDirection: "row", gap: 16, marginTop: 4 }}>
               <View style={[styles.nutCard, { backgroundColor: `${colors.teal}12`, borderRadius: colors.radius - 4 }]}>
@@ -500,6 +558,93 @@ export default function BodyScreen() {
           />
           <TouchableOpacity style={[styles.saveBtn, { backgroundColor: colors.teal, borderRadius: colors.radius }]} onPress={() => void updateSteps()}>
             <Text style={{ color: "#FFF", fontFamily: "Inter_600SemiBold", fontSize: 16 }}>Update</Text>
+          </TouchableOpacity>
+        </View>
+      </Modal>
+
+      {/* ── Scan Meal Modal ─────────────────────────────────────────────────── */}
+      <Modal visible={showScanModal} animationType="slide" presentationStyle="formSheet" onRequestClose={() => setShowScanModal(false)}>
+        <View style={[styles.modal, { backgroundColor: colors.background, paddingTop: 24 }]}>
+          <View style={styles.modalHeader}>
+            <Text style={[styles.modalTitle, { color: colors.foreground, fontFamily: "Inter_700Bold" }]}>Scan Meal</Text>
+            <TouchableOpacity onPress={() => setShowScanModal(false)}><Feather name="x" size={22} color={colors.mutedForeground} /></TouchableOpacity>
+          </View>
+
+          {/* Image Preview */}
+          {scannedImage ? (
+            <View style={{ borderRadius: 12, overflow: "hidden", height: 180, backgroundColor: colors.muted }}>
+              <Image source={{ uri: scannedImage }} style={{ width: "100%", height: "100%" }} resizeMode="cover" />
+              <TouchableOpacity
+                style={{ position: "absolute", top: 8, right: 8, backgroundColor: "rgba(0,0,0,0.5)", borderRadius: 16, padding: 6 }}
+                onPress={() => void openScanMeal()}
+              >
+                <Feather name="camera" size={14} color="#FFF" />
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <TouchableOpacity
+              style={{ height: 140, borderRadius: 12, borderWidth: 2, borderColor: colors.border, borderStyle: "dashed", alignItems: "center", justifyContent: "center", gap: 8, backgroundColor: colors.muted }}
+              onPress={() => void openScanMeal()}
+            >
+              <Feather name="camera" size={28} color={colors.mutedForeground} />
+              <Text style={{ color: colors.mutedForeground, fontFamily: "Inter_400Regular", fontSize: 13 }}>Tap to capture or choose photo</Text>
+            </TouchableOpacity>
+          )}
+
+          {/* Meal type */}
+          <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>MEAL TYPE</Text>
+          <View style={{ flexDirection: "row", gap: 8 }}>
+            {MEAL_TYPES.map((t) => (
+              <TouchableOpacity
+                key={t}
+                style={{ flex: 1, paddingVertical: 8, borderRadius: 8, alignItems: "center", backgroundColor: scanMealType === t ? colors.teal : colors.muted }}
+                onPress={() => setScanMealType(t)}
+              >
+                <Text style={{ fontSize: 11, fontFamily: "Inter_500Medium", color: scanMealType === t ? "#FFF" : colors.mutedForeground }}>
+                  {t.charAt(0).toUpperCase() + t.slice(1)}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          {/* Food name */}
+          <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>FOOD / MEAL NAME</Text>
+          <TextInput
+            style={[styles.inputSm, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius, color: colors.foreground, fontFamily: "Inter_400Regular" }]}
+            value={scanFoodName}
+            onChangeText={setScanFoodName}
+            placeholder="e.g. Grilled salmon with rice"
+            placeholderTextColor={colors.mutedForeground}
+          />
+
+          {/* Calories + Protein */}
+          <View style={{ flexDirection: "row", gap: 12 }}>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>CALORIES (kcal)</Text>
+              <TextInput
+                style={[styles.inputSm, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius, color: colors.foreground, fontFamily: "Inter_400Regular" }]}
+                value={scanCalories}
+                onChangeText={setScanCalories}
+                keyboardType="numeric"
+                placeholder="0"
+                placeholderTextColor={colors.mutedForeground}
+              />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>PROTEIN (g)</Text>
+              <TextInput
+                style={[styles.inputSm, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius, color: colors.foreground, fontFamily: "Inter_400Regular" }]}
+                value={scanProtein}
+                onChangeText={setScanProtein}
+                keyboardType="numeric"
+                placeholder="0"
+                placeholderTextColor={colors.mutedForeground}
+              />
+            </View>
+          </View>
+
+          <TouchableOpacity style={[styles.saveBtn, { backgroundColor: colors.teal, borderRadius: colors.radius }]} onPress={() => void saveScanMeal()}>
+            <Text style={{ color: "#FFF", fontFamily: "Inter_600SemiBold", fontSize: 16 }}>Save Scanned Meal</Text>
           </TouchableOpacity>
         </View>
       </Modal>

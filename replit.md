@@ -35,6 +35,15 @@ The platform is built with a monorepo structure.
       - **Login Demo**: 4th demo button "Login as Marketplace Provider" (marcus@demo.provider). All demo passwords: "password".
 - **Cross-Feature Integrations**: Seamless connections between self-tracking, gamification, and clinical workflows, including provider notifications for patient milestones, "Celebrate with Patient" functionality, ghost suggested scores in session flows, and personalized patient prompts.
 
+## Recent Additions (Session Plan + Master Build Prompt)
+- **Admin Trust & Safety** (`/trust-safety`) — Audit Log (all provider data access events), Reports (patient complaints with Investigate/Resolve/Dismiss), Anomalies (suspicious access pattern detection with Suspend action). 3-tab layout. All access events seeded for demo. Route: admin only.
+- **Patient Health Profile** (`/health-profile`) — 5-pillar tab page (Mind/mood chart + journal, Body/step ring, Nutrition/meal log, Spirit/faith prompts, Community/feed). Added to patient nav as "Health Profile".
+- **Holistic Score Trends** — Recharts LineChart on PatientDashboard showing all 5 pillar scores across the last 12 check-ins.
+- **Provider Access Warning Banner** — Amber banner in PatientDetail: "Only access patient information necessary for your role and authorized by the patient. All data access is audit logged."
+- **Care Team Tab (6th tab in PatientDetail)** — Shows all marketplace providers connected to a patient, their access level (patient-approved), clinical vs. wellness badge, pending/accepted status, and remove capability. Access levels: No health information / Goals only / Wellness activities only / Care plan summary / Clinical summary.
+- **Patient Data Permission Dialog** — When patient clicks "Request to Connect" on a marketplace provider profile, a dialog appears ("Choose what to share") with 5 radio options for data access level. Clinical summary shows amber warning. Confirmed connection passes `dataAccessLevel` to API.
+- **Mobile Meal Scanner** — "Scan" button (coral, camera icon) next to "Log Meal" in Nutrition tab. Opens image picker (camera or library), then shows modal with image preview + food name + calories + protein fields. Saves to mealStorage. Uses expo-image-picker (already installed).
+
 ## Mobile App — Kel Health Patient App (Expo)
 The Expo React Native mobile app (`artifacts/kel-health-mobile`) is the full patient-facing mobile experience.
 
