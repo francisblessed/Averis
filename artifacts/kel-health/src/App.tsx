@@ -47,6 +47,7 @@ import MarketplacePricing from "@/pages/marketplace/MarketplacePricing";
 import MarketplaceBilling from "@/pages/marketplace/MarketplaceBilling";
 import MyCareTeam from "@/pages/marketplace/MyCareTeam";
 import PublicPricing from "@/pages/PublicPricing";
+import InvestorDemo from "@/pages/InvestorDemo";
 import AdminPayments from "@/pages/admin/AdminPayments";
 import PatientPackages from "@/pages/patient/PatientPackages";
 import NotFound from "@/pages/not-found";
@@ -115,6 +116,7 @@ function ShellRoutes() {
     return (
       <Switch>
         <Route path="/pricing"          component={PublicPricing}        />
+        <Route path="/demo"             component={InvestorDemo}         />
         <Route path="/onboarding"       component={Onboarding}           />
         <Route path="/marketplace/join" component={MarketplaceRegister}  />
         <Route path="/login"            component={Login}                />
@@ -128,6 +130,7 @@ function ShellRoutes() {
       <AppLayout nav={ADMIN_NAV}>
         <Switch>
           <Route path="/login"><Redirect to="/" /></Route>
+          <Route path="/demo"                   component={InvestorDemo}             />
           <Route path="/"                       component={AdminDashboard}           />
           <Route path="/patients"               component={ProviderPatients}         />
           <Route path="/patients/:id"           component={PatientDetail}            />
@@ -151,6 +154,7 @@ function ShellRoutes() {
       <AppLayout nav={PROVIDER_NAV}>
         <Switch>
           <Route path="/login"><Redirect to="/" /></Route>
+          <Route path="/demo"            component={InvestorDemo}      />
           <Route path="/"                component={ProviderDashboard} />
           <Route path="/patients"        component={ProviderPatients}  />
           <Route path="/patients/:id"    component={PatientDetail}     />
@@ -174,6 +178,7 @@ function ShellRoutes() {
         <Route>
           <AppLayout nav={MARKETPLACE_PROVIDER_NAV}>
             <Switch>
+              <Route path="/demo"             component={InvestorDemo}             />
               <Route path="/" component={MarketplaceDashboard} />
               <Route path="/marketplace" component={MarketplaceBrowse} />
               <Route path="/marketplace/:id" component={MarketplaceProviderProfile} />
@@ -193,6 +198,7 @@ function ShellRoutes() {
     <AppLayout nav={PATIENT_NAV}>
       <Switch>
         <Route path="/login"><Redirect to="/" /></Route>
+        <Route path="/demo"            component={InvestorDemo}          />
         <Route path="/"                component={PatientDashboard}      />
         <Route path="/health-profile"  component={PatientHealthProfile}  />
         <Route path="/wellness-map"    component={PatientWellnessMap}    />

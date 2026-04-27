@@ -3,6 +3,16 @@
 ## Overview
 Kel Holistic Care Platform is a full-stack SaaS designed for comprehensive, culturally-sensitive clinical care across five key domains: Mind, Body, Nutrition, Spirit, and Community. It aims to provide whole-person care, incorporating cultural affirmation into its services. The platform supports various user roles, including Admins, Providers, and Patients, offering tailored dashboards and functionalities for each. Key capabilities include wellness check-ins, personalized care plans, a robust patient self-tracking system, a gamification and rewards system to encourage engagement, and a marketplace for verified wellness providers. The project envisions becoming a leading platform for inclusive and holistic health management.
 
+## Investor Demo
+A dedicated guided demo page lives at `/demo` (no login required — accessible to anyone with the link).
+- **13-step walkthrough**: Patient intake → Provider snapshot → AI care plan → Provider approves → Patient views plan → Browse marketplace → Select provider → Data permission screen → Marketplace provider restricted view → Care team tab → Admin audit logs → Subscription tiers → Investor takeaway
+- **Sidebar navigation**: All 13 steps listed; completed steps show a checkmark
+- **Role quick-jump**: Bottom grid lets investors jump directly to Patient / Provider / Marketplace / Admin view
+- **Auto-login**: "View in App" buttons auto-login as the correct demo user (maya, ferdinand, marcus, admin) before navigating
+- **Investor takeaway card**: Three revenue streams (SaaS, patient subs, provider retainers) shown on the final step
+- **Subscription tier grid**: $49.99 / $99.99 / $199 / $299 shown on step 12
+- Route added to all four role guards + unauthenticated guard
+
 ## User Preferences
 I prefer iterative development, with a focus on delivering functional features incrementally. I appreciate clear and concise communication, avoiding overly technical jargon when possible. Please ask before making any major architectural changes or significant modifications to existing features. I value detailed explanations for complex implementations but prefer high-level summaries for routine updates.
 
