@@ -1,0 +1,94 @@
+The "Book a Visit" feature is broken. When a patient clicks Book Visit no providers appear in the list even though a provider has registered. Fix all of the following:
+ISSUE 1 — Provider visibility logic is wrong
+The Book Visit page is either showing no providers or filtering them out incorrectly. Fix the provider query logic:
+A provider should appear in the booking directory when ALL of these are true:
+
+Their account status is "approved" OR "verified"
+Their profile is marked as accepting_patients = true
+They have completed their provider profile (license type, specialty, bio)
+
+A provider should NOT appear when:
+
+Status is "pending" or "rejected"
+accepting_patients = false
+Profile is incomplete
+
+Right now check what status the newly registered provider has. If they are still "pending" either:
+Option A — Auto-approve providers for the demo environment so the booking flow can be tested
+Option B — Show me how to manually approve them in the admin panel
+Do both — auto-approve for demo AND fix the admin approval button so it actually updates the database.
+ISSUE 2 — Booking page is not fetching from the database
+Check the Book Visit page component. It may be using hardcoded empty data or a broken API call. Fix it:
+
+The booking page must call GET /api/providers with these query parameters available:
+
+?specialty= (filter by specialty)
+?language= (filter by language)
+?accepting_patients=true (default filter)
+?cultural_identity= (filter by cultural background)
+
+
+The API endpoint must return providers with these fields:
+
+id, display_name, credentials, specialty, bio, languages, cultural_identity, accepting_patients, profile_photo_url, session_formats, fee_range, verification_status, cultural_competency_statement
+
+
+If no providers match the filters show a message: "No providers found matching your preferences. Try adjusting your filters." — NOT a blank screen
+If the API call fails show an error message with a retry button — NOT a blank screen
+
+ISSUE 3 — Provider profile is incomplete
+When a provider registers they may not have filled in all the fields needed for the booking card to display correctly. Fix the provider onboarding flow:
+After registration and approval a provider should be prompted to complete their profile before patients can book with them. Required fields for booking visibility:
+
+Display name
+Credentials (MD / PMHNP-BC / LCSW etc.)
+Specialty (at least one)
+Bio (minimum 50 characters)
+Languages spoken (at least one)
+Session formats (telehealth / in-person / hybrid)
+Accepting new patients toggle set to ON
+
+Add a profile completion percentage bar on the provider dashboard. If profile is under 80% complete show a banner: "Complete your profile to appear in patient searches."
+ISSUE 4 — Booking card design
+Each provider card in the Book Visit page must show:
+
+Provider photo or initials avatar
+Display name + credentials
+Verification badge (Fully Verified / Credential Verified / Self-Reported)
+Specialty tags (pill badges)
+Languages spoken
+Cultural background (if provider has shared it)
+Session format icons (telehealth / in-person / hybrid)
+Accepting new patients: green dot + "Accepting New Clients" OR amber dot + "Waitlist"
+Wellness Rx Partner badge (teal Kel badge if they accept Wellness Rx)
+A "View Profile" button and a "Request Appointment" button
+
+ISSUE 5 — Cultural match score
+When a logged-in patient views the provider list show a cultural match indicator on each card. Calculate it as:
+
+Language match: patient preferred language matches provider languages = +30 points
+Cultural background match: patient cultural identity matches provider cultural identity = +30 points
+Specialty match: provider specialty matches patient primary concern from intake = +25 points
+Faith tradition match: patient faith preference matches provider knowledge = +15 points
+
+Show as a colored bar under each provider card labeled "Match for you" with the percentage. Sort providers by match score highest first by default.
+ISSUE 6 — Request Appointment flow
+When patient clicks "Request Appointment" the following must happen:
+
+Show a booking modal with:
+
+Selected provider name and photo
+Reason for visit (dropdown: Initial Evaluation / Follow-up / Medication Management / Therapy / Other)
+Preferred date (date picker — next 30 days only)
+Preferred time (Morning / Afternoon / Evening)
+Message to provider (optional text field)
+Confirm and Send button
+
+
+On submit: create a booking_requests record in the database with status "pending"
+Provider sees the request in their dashboard under "Appointment Requests" with Accept and Decline buttons
+Patient receives confirmation: "Your appointment request has been sent to [Provider Name]. You will be notified when they confirm."
+Add booking_requests table if it does not exist:
+id, patient_id, provider_id, reason, preferred_date, preferred_time, message, status, created_at, responded_at
+
+Fix all six issues now. Start with Issue 1 since nothing else works until providers appear in the list. Confirm each issue is fixed before moving to the next.

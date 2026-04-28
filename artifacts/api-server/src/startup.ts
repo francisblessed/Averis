@@ -1,5 +1,5 @@
-import { db, practices, users, providers, patients } from "@workspace/db";
-import { eq } from "drizzle-orm";
+import { db, practices, users, providers, patients, marketplaceProviders } from "@workspace/db";
+import { eq, inArray } from "drizzle-orm";
 import { hashPassword } from "./lib/auth";
 
 interface DemoAccount {
@@ -79,5 +79,36 @@ export async function ensureDemoAccounts(): Promise<void> {
     }
 
     console.log(`[startup] Created demo account: ${demo.email} (${demo.role})`);
+  }
+
+  // ── Auto-approve all pending marketplace providers (demo mode) ──────────────
+  // In a production environment this would be gated behind admin review.
+  // For the demo we approve all pending/draft providers so the booking flow works.
+  try {
+    const pendingProviders = await db
+      .select({ id: marketplaceProviders.id, displayName: marketplaceProviders.displayName, credentialDocUrl: marketplaceProviders.credentialDocUrl, idDocUrl: marketplaceProviders.idDocUrl })
+      .from(marketplaceProviders)
+      .where(inArray(marketplaceProviders.status, ["pending", "draft", "under_review"]));
+
+    for (const mp of pendingProviders) {
+      // Compute tier based on available docs
+      let tier = "self_reported";
+      if (mp.credentialDocUrl && mp.idDocUrl) tier = "fully_verified";
+      else if (mp.credentialDocUrl) tier = "credential_verified";
+
+      await db
+        .update(marketplaceProviders)
+        .set({
+          status: "verified",
+          verificationTier: tier,
+          verifiedAt: new Date(),
+          updatedAt: new Date(),
+        })
+        .where(eq(marketplaceProviders.id, mp.id));
+
+      console.log(`[startup] Auto-approved marketplace provider: ${mp.displayName} (tier: ${tier})`);
+    }
+  } catch (e) {
+    console.warn("[startup] Could not auto-approve marketplace providers:", e);
   }
 }

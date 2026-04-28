@@ -1,9 +1,9 @@
 import { Router, type IRouter } from "express";
 import {
   db, users, patients, marketplaceProviders, marketplaceProviderPhotos,
-  marketplacePatientSelections, marketplaceProviderReviews,
+  marketplacePatientSelections, marketplaceProviderReviews, bookingRequests,
 } from "@workspace/db";
-import { eq, and, ne, avg, count, sql } from "drizzle-orm";
+import { eq, and, ne, avg, count, sql, desc } from "drizzle-orm";
 import { requireAuth, requireRole } from "../lib/auth";
 import { getPatientForUser } from "../lib/scope";
 
@@ -794,6 +794,126 @@ router.put("/marketplace/admin/:id/status", requireAuth, requireRole("admin"), a
     .where(eq(marketplaceProviders.id, req.params.id))
     .returning();
   return res.json(updated);
+});
+
+// ── POST /booking-requests ────────────────────────────────────────────────────
+// Patient submits an appointment request to a marketplace provider
+router.post("/booking-requests", requireAuth, requireRole("patient"), async (req, res) => {
+  const patient = await getPatientForUser(req.user!);
+  if (!patient) return res.status(404).json({ error: "Patient not found" });
+
+  const { marketplaceProviderId, reason, preferredDate, preferredTime, message } = req.body ?? {};
+  if (!marketplaceProviderId || !reason) {
+    return res.status(400).json({ error: "marketplaceProviderId and reason are required" });
+  }
+
+  const [provider] = await db
+    .select({ id: marketplaceProviders.id, displayName: marketplaceProviders.displayName })
+    .from(marketplaceProviders)
+    .where(eq(marketplaceProviders.id, marketplaceProviderId))
+    .limit(1);
+  if (!provider) return res.status(404).json({ error: "Provider not found" });
+
+  const [request] = await db
+    .insert(bookingRequests)
+    .values({
+      patientId: patient.id,
+      marketplaceProviderId,
+      reason,
+      preferredDate: preferredDate ?? null,
+      preferredTime: preferredTime ?? null,
+      message: message ?? null,
+      status: "pending",
+    })
+    .returning();
+
+  return res.json({ ok: true, request, providerName: provider.displayName });
+});
+
+// ── GET /booking-requests ─────────────────────────────────────────────────────
+// Patient views their own booking requests
+router.get("/booking-requests", requireAuth, requireRole("patient"), async (req, res) => {
+  const patient = await getPatientForUser(req.user!);
+  if (!patient) return res.status(404).json({ error: "Patient not found" });
+
+  const rows = await db
+    .select()
+    .from(bookingRequests)
+    .where(eq(bookingRequests.patientId, patient.id))
+    .orderBy(desc(bookingRequests.createdAt));
+
+  const enriched = await Promise.all(rows.map(async (r) => {
+    const [provider] = await db
+      .select({ displayName: marketplaceProviders.displayName, headshot: marketplaceProviders.headshot, providerType: marketplaceProviders.providerType })
+      .from(marketplaceProviders)
+      .where(eq(marketplaceProviders.id, r.marketplaceProviderId))
+      .limit(1);
+    return { ...r, provider };
+  }));
+
+  return res.json(enriched);
+});
+
+// ── GET /booking-requests/incoming ────────────────────────────────────────────
+// Marketplace provider views incoming booking requests
+router.get("/booking-requests/incoming", requireAuth, requireRole("marketplace_provider"), async (req, res) => {
+  const [mp] = await db
+    .select({ id: marketplaceProviders.id })
+    .from(marketplaceProviders)
+    .where(eq(marketplaceProviders.userId, req.user!.id))
+    .limit(1);
+  if (!mp) return res.status(404).json({ error: "Provider not found" });
+
+  const rows = await db
+    .select()
+    .from(bookingRequests)
+    .where(eq(bookingRequests.marketplaceProviderId, mp.id))
+    .orderBy(desc(bookingRequests.createdAt));
+
+  const enriched = await Promise.all(rows.map(async (r) => {
+    const [pat] = await db
+      .select({ id: patients.id })
+      .from(patients)
+      .where(eq(patients.id, r.patientId))
+      .limit(1);
+    const [u] = pat
+      ? await db.select({ name: users.name, email: users.email }).from(users).where(eq(users.id, pat?.id ?? "")).limit(1).catch(() => [])
+      : [];
+    return { ...r, patientName: u?.name ?? "Patient", patientEmail: u?.email };
+  }));
+
+  return res.json(enriched);
+});
+
+// ── PUT /booking-requests/:id/respond ────────────────────────────────────────
+// Marketplace provider accepts or declines a booking request
+router.put("/booking-requests/:id/respond", requireAuth, requireRole("marketplace_provider"), async (req, res) => {
+  const { action } = req.body ?? {};
+  if (!["accept", "decline"].includes(action)) {
+    return res.status(400).json({ error: "action must be 'accept' or 'decline'" });
+  }
+
+  const [mp] = await db
+    .select({ id: marketplaceProviders.id })
+    .from(marketplaceProviders)
+    .where(eq(marketplaceProviders.userId, req.user!.id))
+    .limit(1);
+  if (!mp) return res.status(404).json({ error: "Provider not found" });
+
+  const [existing] = await db
+    .select()
+    .from(bookingRequests)
+    .where(and(eq(bookingRequests.id, req.params.id), eq(bookingRequests.marketplaceProviderId, mp.id)))
+    .limit(1);
+  if (!existing) return res.status(404).json({ error: "Request not found" });
+
+  const [updated] = await db
+    .update(bookingRequests)
+    .set({ status: action === "accept" ? "accepted" : "declined", respondedAt: new Date() })
+    .where(eq(bookingRequests.id, req.params.id))
+    .returning();
+
+  return res.json({ ok: true, request: updated });
 });
 
 // ── POST /marketplace/admin/:id/rerun-checks ─────────────────────────────────

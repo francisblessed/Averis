@@ -188,6 +188,44 @@ export default function MarketplaceDashboard() {
         </div>
       )}
 
+      {/* Profile completion banner */}
+      {(() => {
+        const fields: [boolean, string][] = [
+          [!!(profile.bio?.trim()),                    "bio"],
+          [!!(profile.headshot),                       "headshot"],
+          [!!(profile.specializations?.length > 0),   "specializations"],
+          [!!(profile.sessionFormats?.length > 0),     "session formats"],
+          [!!(profile.languagesSpoken?.length > 0),    "languages"],
+          [!!(profile.feeRange?.trim()),               "fee range"],
+          [!!(profile.culturalIdentities?.length > 0), "cultural identity"],
+          [!!(profile.whyIDoThis?.trim()),             "why I do this"],
+          [!!(profile.culturalApproach?.trim()),       "cultural approach"],
+          [!!(profile.yearsInPractice),                "years in practice"],
+        ];
+        const done  = fields.filter(([v]) => v).length;
+        const total = fields.length;
+        const pct   = Math.round((done / total) * 100);
+        if (pct >= 80) return null;
+        const missing = fields.filter(([v]) => !v).map(([, label]) => label);
+        return (
+          <div className="flex items-start gap-3 px-4 py-3 rounded-lg border border-amber-300 bg-amber-50">
+            <AlertTriangle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-semibold text-amber-800">
+                Profile {pct}% complete — patients see stronger profiles first
+              </p>
+              <div className="mt-1.5 h-1.5 rounded-full bg-amber-200 overflow-hidden w-full">
+                <div className="h-full rounded-full bg-amber-500 transition-all" style={{ width: `${pct}%` }} />
+              </div>
+              <p className="text-xs text-amber-700 mt-1.5">
+                Still missing: {missing.slice(0, 4).join(", ")}{missing.length > 4 ? ` +${missing.length - 4} more` : ""}.{" "}
+                <a href="/marketplace/join/edit" className="underline font-medium">Complete your profile →</a>
+              </p>
+            </div>
+          </div>
+        );
+      })()}
+
       {/* Connect onboarding prompt */}
       {subscription?.subscriptionTier && subscription.subscriptionTier !== "basic" && !subscription.connectOnboardingComplete && !paymentFailed && (
         <div className="flex items-start gap-3 px-4 py-3 rounded-lg border border-amber-300 bg-amber-50">

@@ -525,8 +525,24 @@ export const directSessionPayments = pgTable("direct_session_payments", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+// ── Booking Requests ──────────────────────────────────────────────────────────
+// Patient → marketplace provider appointment request (pre-connection)
+export const bookingRequests = pgTable("booking_requests", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  patientId: uuid("patient_id").notNull().references(() => patients.id, { onDelete: "cascade" }),
+  marketplaceProviderId: uuid("marketplace_provider_id").notNull().references(() => marketplaceProviders.id, { onDelete: "cascade" }),
+  reason: text("reason").notNull(),
+  preferredDate: text("preferred_date"),
+  preferredTime: text("preferred_time"),
+  message: text("message"),
+  status: text("status").notNull().default("pending"),
+  respondedAt: timestamp("responded_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 export type WellnessPackage = typeof wellnessPackages.$inferSelect;
 export type WellnessPackageItem = typeof wellnessPackageItems.$inferSelect;
 export type WellnessPackagePayment = typeof wellnessPackagePayments.$inferSelect;
 export type WellnessPackagePayout = typeof wellnessPackagePayouts.$inferSelect;
 export type DirectSessionPayment = typeof directSessionPayments.$inferSelect;
+export type BookingRequest = typeof bookingRequests.$inferSelect;
