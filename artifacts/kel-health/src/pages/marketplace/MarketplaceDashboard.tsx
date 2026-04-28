@@ -94,18 +94,53 @@ export default function MarketplaceDashboard() {
   if (loading) return <div className="p-8 text-muted-foreground">Loading your dashboard…</div>;
 
   if (!profile || profile.status !== "verified") {
+    const isPending = profile?.status === "pending" || profile?.status === "under_review";
+    const isRejected = profile?.status === "rejected";
     return (
       <div className="p-6 lg:p-8 space-y-4">
         <h1 className="text-2xl font-bold text-navy">Provider Dashboard</h1>
-        <Card className="border-amber-200 bg-amber-50">
-          <CardContent className="p-6">
-            <p className="font-semibold text-amber-800">Your profile is not yet verified</p>
-            <p className="text-sm text-amber-700 mt-1">Complete your application to be listed in the marketplace.</p>
-            <Link href="/marketplace/join">
-              <Button className="mt-3 bg-[hsl(var(--teal))] text-white">Complete application</Button>
-            </Link>
-          </CardContent>
-        </Card>
+        {isPending ? (
+          <Card className="border-amber-200 bg-amber-50">
+            <CardContent className="p-6 flex items-start gap-4">
+              <Clock className="h-6 w-6 text-amber-600 shrink-0 mt-0.5" />
+              <div>
+                <p className="font-semibold text-amber-800">Your account is under review</p>
+                <p className="text-sm text-amber-700 mt-1">
+                  Your application has been submitted and is being reviewed by our team.
+                  You will be notified when approved. This usually takes 1–3 business days.
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        ) : isRejected ? (
+          <Card className="border-red-200 bg-red-50">
+            <CardContent className="p-6 flex items-start gap-4">
+              <XCircle className="h-6 w-6 text-red-600 shrink-0 mt-0.5" />
+              <div>
+                <p className="font-semibold text-red-800">Your application was not approved</p>
+                <p className="text-sm text-red-700 mt-1">
+                  Unfortunately your application did not meet our current requirements.
+                  Please check your messages for details or contact support.
+                </p>
+                <Link href="/marketplace/join">
+                  <Button variant="outline" className="mt-3 border-red-300 text-red-700 hover:bg-red-100">
+                    Review application
+                  </Button>
+                </Link>
+              </div>
+            </CardContent>
+          </Card>
+        ) : (
+          <Card className="border-amber-200 bg-amber-50">
+            <CardContent className="p-6">
+              <p className="font-semibold text-amber-800">Your profile is not yet verified</p>
+              <p className="text-sm text-amber-700 mt-1">Complete your application to be listed in the marketplace.</p>
+              <Link href="/marketplace/join">
+                <Button className="mt-3 bg-[hsl(var(--teal))] text-white">Complete application</Button>
+              </Link>
+            </CardContent>
+          </Card>
+        )}
       </div>
     );
   }

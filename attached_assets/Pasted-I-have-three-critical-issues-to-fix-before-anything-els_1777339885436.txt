@@ -1,0 +1,41 @@
+I have three critical issues to fix before anything else:
+ISSUE 1 — App not loading on desktop Chrome
+The app works in Replit preview but not when I open the URL in a separate Chrome browser. Fix the following:
+
+Make sure the server is listening on 0.0.0.0 not localhost or 127.0.0.1. Change the host binding in the server startup code to: host: '0.0.0.0', port: process.env.PORT || 3000
+Make sure the Replit project is set to "Public" — go to the project settings and confirm visibility is Public not Private
+Add CORS headers to the API server to allow requests from any origin during development: set Access-Control-Allow-Origin: * on all API responses
+Make sure environment variables are loaded correctly — the app should not crash if an optional variable is missing
+Add a health check endpoint at GET /api/health that returns { status: "ok" } — tell me when this endpoint returns successfully in the browser
+
+ISSUE 2 — No admin account exists
+Create a default admin account that works immediately:
+Email: admin@kelhealthandwellness.com
+Password: KelAdmin2025!
+Role: admin
+Seed this account directly into the database on startup if it does not already exist. Show me confirmation that this account is in the database.
+Also create these two demo accounts for testing:
+Provider demo:
+Email: provider@kelhealthandwellness.com
+Password: KelProvider2025!
+Role: provider
+Status: pre-approved (no verification needed for demo)
+Name: Dr. Demo Provider
+Credentials: PMHNP-BC
+Patient demo:
+Email: patient@kelhealthandwellness.com
+Password: KelPatient2025!
+Role: patient
+Name: Demo Patient
+ISSUE 3 — Provider registered but cannot be approved
+The provider approval workflow is broken. Fix it:
+
+When a provider registers, their account status should be set to "pending" automatically
+The admin dashboard must show a "Pending Providers" section listing all providers with status "pending"
+Each pending provider card must have three buttons: Approve, Request More Info, Reject
+When admin clicks Approve: provider status changes to "approved" and they can log in and access their full dashboard
+When admin clicks Reject: provider status changes to "rejected" and they receive an in-app message explaining why
+Add a notification badge on the admin sidebar showing the count of pending providers
+The provider login should show a clear message if their account is still pending: "Your account is under review. You will be notified when approved." — not a generic error
+
+Fix all three issues now and confirm each one is resolved before moving on. Start with Issue 1 since nothing else works until the app loads correctly.

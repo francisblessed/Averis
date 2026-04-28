@@ -118,9 +118,18 @@ export function AppLayout({ nav, children }: { nav: NavItem[]; children: ReactNo
   const { user, logout } = useAuth();
   const [location] = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [pendingProviderCount, setPendingProviderCount] = useState(0);
   const pathOnly = location.split("?")[0];
 
   useEffect(() => { setMobileOpen(false); }, [location]);
+
+  useEffect(() => {
+    if (user?.role === "admin") {
+      api("/marketplace/admin/queue")
+        .then((data: any) => setPendingProviderCount(Array.isArray(data) ? data.length : 0))
+        .catch(() => {});
+    }
+  }, [user?.role]);
 
   const isActive = (href: string) =>
     pathOnly === href || (href !== "/" && pathOnly.startsWith(href));
@@ -142,22 +151,32 @@ export function AppLayout({ nav, children }: { nav: NavItem[]; children: ReactNo
       </div>
 
       <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto" aria-label="Main navigation">
-        {nav.map((item) => (
-          <Link
-            key={item.href}
-            href={item.href}
-            className={cn(
-              "flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50",
-              isActive(item.href)
-                ? "bg-sidebar-primary text-white"
-                : "text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-white",
-            )}
-            aria-current={isActive(item.href) ? "page" : undefined}
-          >
-            <item.icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-            {item.label}
-          </Link>
-        ))}
+        {nav.map((item) => {
+          const badge = item.href === "/marketplace-admin" && pendingProviderCount > 0
+            ? pendingProviderCount
+            : null;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={cn(
+                "flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50",
+                isActive(item.href)
+                  ? "bg-sidebar-primary text-white"
+                  : "text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-white",
+              )}
+              aria-current={isActive(item.href) ? "page" : undefined}
+            >
+              <item.icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="flex-1">{item.label}</span>
+              {badge !== null && (
+                <span className="ml-auto min-w-[1.25rem] h-5 rounded-full bg-[hsl(var(--coral))] text-white text-[11px] font-bold flex items-center justify-center px-1">
+                  {badge}
+                </span>
+              )}
+            </Link>
+          );
+        })}
       </nav>
 
       <div className="border-t border-sidebar-border p-4 space-y-3">
@@ -216,22 +235,32 @@ export function AppLayout({ nav, children }: { nav: NavItem[]; children: ReactNo
           </button>
         </div>
         <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto" aria-label="Mobile navigation">
-          {nav.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={cn(
-                "flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50",
-                isActive(item.href)
-                  ? "bg-sidebar-primary text-white"
-                  : "text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-white",
-              )}
-              aria-current={isActive(item.href) ? "page" : undefined}
-            >
-              <item.icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-              {item.label}
-            </Link>
-          ))}
+          {nav.map((item) => {
+            const badge = item.href === "/marketplace-admin" && pendingProviderCount > 0
+              ? pendingProviderCount
+              : null;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50",
+                  isActive(item.href)
+                    ? "bg-sidebar-primary text-white"
+                    : "text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-white",
+                )}
+                aria-current={isActive(item.href) ? "page" : undefined}
+              >
+                <item.icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="flex-1">{item.label}</span>
+                {badge !== null && (
+                  <span className="ml-auto min-w-[1.25rem] h-5 rounded-full bg-[hsl(var(--coral))] text-white text-[11px] font-bold flex items-center justify-center px-1">
+                    {badge}
+                  </span>
+                )}
+              </Link>
+            );
+          })}
         </nav>
         <div className="border-t border-sidebar-border p-4 space-y-3">
           <div className="text-sm font-medium text-white truncate">{user?.name}</div>
