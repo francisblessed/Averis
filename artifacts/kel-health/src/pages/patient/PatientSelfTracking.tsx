@@ -15,7 +15,7 @@ import { Plus, Flame, Star, Loader2, ChevronRight, Check, Lock, TrendingUp, Acti
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const DOMAINS = [
-  { key: "Body",      label: "Body",      color: "#00B4A0", emoji: "💪", bg: "bg-teal-50"   },
+  { key: "Body",      label: "Body",      color: "#277458", emoji: "💪", bg: "bg-teal-50"   },
   { key: "Nutrition", label: "Nutrition", color: "#639922", emoji: "🥗", bg: "bg-green-50"  },
   { key: "Community", label: "Community", color: "#378ADD", emoji: "🤝", bg: "bg-blue-50"   },
   { key: "Spirit",    label: "Spirit",    color: "#BA7517", emoji: "✨", bg: "bg-amber-50"  },
@@ -75,7 +75,7 @@ const LEVELS = [
 ];
 
 const DOMAIN_MEDAL_COLORS: Record<string, string> = {
-  Body: "#00B4A0", Nutrition: "#639922", Community: "#378ADD", Spirit: "#BA7517", Mind: "#7F77DD",
+  Body: "#277458", Nutrition: "#639922", Community: "#378ADD", Spirit: "#BA7517", Mind: "#7F77DD",
 };
 const DOMAIN_MEDAL_EMOJIS: Record<string, string> = {
   Body: "💪", Nutrition: "🥗", Community: "🤝", Spirit: "✨", Mind: "🧠",
@@ -111,7 +111,7 @@ function MoodPicker({ value, onChange }: { value: number | null; onChange: (v: n
     <div className="flex gap-2">
       {emojis.map((e, i) => (
         <button key={i} type="button"
-          className={`text-2xl rounded-lg p-1.5 border-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--teal))] ${value === i + 1 ? "border-[hsl(var(--teal))] bg-teal/10" : "border-transparent hover:border-muted"}`}
+          className={`text-2xl rounded-lg p-1.5 border-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--green))] ${value === i + 1 ? "border-[hsl(var(--green))] bg-teal/10" : "border-transparent hover:border-muted"}`}
           onClick={() => onChange(i + 1)} aria-label={`Mood ${i + 1}`} aria-pressed={value === i + 1}
         >{e}</button>
       ))}
@@ -143,7 +143,7 @@ function LevelUpModal({ levelUp, onClose }: { levelUp: { from: any; to: any } | 
 
     // Confetti burst
     const burst = () => {
-      confetti({ particleCount: 80, spread: 100, origin: { y: 0.55 }, colors: ["#00B4A0", "#FFD700", "#FF6B5C", "#7F77DD", "#CD7F32"] });
+      confetti({ particleCount: 80, spread: 100, origin: { y: 0.55 }, colors: ["#277458", "#FFD700", "#FF6B5C", "#7F77DD", "#CD7F32"] });
     };
     burst();
     const t1 = setTimeout(() => burst(), 600);
@@ -251,7 +251,7 @@ function LogActivityModal({
       };
       const result = await api("/activities", { method: "POST", body: JSON.stringify(body) });
       toast.success("Activity logged! Great work on your wellness journey.", {
-        style: { background: "#00B4A0", color: "#fff" },
+        style: { background: "#277458", color: "#fff" },
       });
       onSaved(result);
       reset(); onClose();
@@ -269,7 +269,7 @@ function LogActivityModal({
       <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-navy">
-            <Plus className="h-5 w-5 text-[hsl(var(--teal))]" />
+            <Plus className="h-5 w-5 text-[hsl(var(--green))]" />
             {step === "domain" ? "Log an Activity" : step === "activity" ? `${selectedDomain} — Choose Activity` : `Log ${selectedActivity}`}
           </DialogTitle>
         </DialogHeader>
@@ -278,7 +278,7 @@ function LogActivityModal({
           <div className="grid grid-cols-1 gap-2 mt-2">
             {DOMAINS.map((d) => (
               <button key={d.key}
-                className={`flex items-center gap-3 p-3 rounded-xl border-2 text-left transition-colors hover:border-[hsl(var(--teal))]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--teal))] ${d.bg}`}
+                className={`flex items-center gap-3 p-3 rounded-xl border-2 text-left transition-colors hover:border-[hsl(var(--green))]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--green))] ${d.bg}`}
                 onClick={() => { setSelectedDomain(d.key); setStep("activity"); }}
                 style={{ borderColor: `${d.color}30` }}
               >
@@ -306,7 +306,7 @@ function LogActivityModal({
             <div className="max-h-[50vh] overflow-y-auto space-y-1.5">
               {DOMAIN_ACTIVITIES[selectedDomain].map((a) => (
                 <button key={a}
-                  className="w-full text-left px-4 py-2.5 rounded-lg border hover:bg-muted/60 text-sm font-medium text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--teal))] flex items-center justify-between"
+                  className="w-full text-left px-4 py-2.5 rounded-lg border hover:bg-muted/60 text-sm font-medium text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--green))] flex items-center justify-between"
                   onClick={() => { setSelectedActivity(a); setStep("form"); }}
                 >
                   {a}
@@ -321,7 +321,7 @@ function LogActivityModal({
         {step === "form" && selectedDomain && selectedActivity && (
           <div className="space-y-4 mt-2">
             {selectedActivity === "Reached out for help when struggling" && (
-              <div className="rounded-lg border border-teal/30 bg-teal/5 p-3 text-sm text-[hsl(var(--teal))] font-medium">
+              <div className="rounded-lg border border-teal/30 bg-teal/5 p-3 text-sm text-[hsl(var(--green))] font-medium">
                 That took courage. +30 points for this brave action.
               </div>
             )}
@@ -453,7 +453,7 @@ function LogActivityModal({
 
             <div className="flex justify-between pt-2 border-t">
               <Button variant="ghost" onClick={() => setStep("activity")}>← Back</Button>
-              <Button className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90" onClick={handleSubmit} disabled={saving}>
+              <Button className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90" onClick={handleSubmit} disabled={saving}>
                 {saving ? <><Loader2 className="h-4 w-4 animate-spin mr-1.5" /> Saving…</> : <><Check className="h-4 w-4 mr-1.5" /> Log Activity</>}
               </Button>
             </div>
@@ -515,7 +515,7 @@ export default function PatientSelfTracking() {
               <Trophy className="h-4 w-4 text-yellow-500" /> Achievements
             </Button>
           </Link>
-          <Button className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90" onClick={() => setShowModal(true)} aria-label="Log a new wellness activity">
+          <Button className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90" onClick={() => setShowModal(true)} aria-label="Log a new wellness activity">
             <Plus className="h-4 w-4 mr-1.5" /> Log Activity
           </Button>
         </div>
@@ -590,7 +590,7 @@ export default function PatientSelfTracking() {
                         </div>
                       </div>
                       <span className="text-xs font-semibold text-navy">{d.label}</span>
-                      {d.key === "Mind" && <span className="text-[10px] text-[hsl(var(--teal))] font-medium leading-tight">Self-Care Effort</span>}
+                      {d.key === "Mind" && <span className="text-[10px] text-[hsl(var(--green))] font-medium leading-tight">Self-Care Effort</span>}
                       <span className="text-[10px] text-muted-foreground">{monthlyPts}/100 pts</span>
                     </div>
                   );
@@ -614,7 +614,7 @@ export default function PatientSelfTracking() {
                 </div>
                 <div className="w-px bg-border self-stretch" />
                 <div className="flex items-center gap-2">
-                  <Activity className="h-5 w-5 text-[hsl(var(--teal))]" />
+                  <Activity className="h-5 w-5 text-[hsl(var(--green))]" />
                   <div>
                     <div className="text-lg font-bold text-navy tabular-nums">{summary?.weeklyActivities ?? 0}</div>
                     <div className="text-xs text-muted-foreground">This week</div>
@@ -622,7 +622,7 @@ export default function PatientSelfTracking() {
                 </div>
                 <div className="w-px bg-border self-stretch" />
                 <div className="flex items-center gap-2">
-                  <TrendingUp className="h-5 w-5 text-[hsl(var(--teal))]" />
+                  <TrendingUp className="h-5 w-5 text-[hsl(var(--green))]" />
                   <div>
                     <div className="text-lg font-bold text-navy tabular-nums">{summary?.weeklyDomains ?? 0}/5</div>
                     <div className="text-xs text-muted-foreground">Domains touched</div>
@@ -684,7 +684,7 @@ export default function PatientSelfTracking() {
                   <p className="font-semibold text-navy">Start your wellness journey</p>
                   <p className="text-sm text-muted-foreground mt-1 max-w-xs">Log your first activity to earn points, build streaks, and unlock badges.</p>
                 </div>
-                <Button className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90" onClick={() => setShowModal(true)}>
+                <Button className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90" onClick={() => setShowModal(true)}>
                   <Plus className="h-4 w-4 mr-1.5" /> Log your first activity
                 </Button>
               </CardContent>
@@ -713,7 +713,7 @@ export default function PatientSelfTracking() {
                     {a.notes && <p className="text-xs text-muted-foreground mt-0.5 truncate">{a.notes}</p>}
                   </div>
                   <div className="shrink-0 text-right">
-                    <div className="text-xs font-semibold text-[hsl(var(--teal))]">+{a.pointsEarned} pts</div>
+                    <div className="text-xs font-semibold text-[hsl(var(--green))]">+{a.pointsEarned} pts</div>
                     <div className="text-[11px] text-muted-foreground">{fmtTime(a.loggedAt)}</div>
                   </div>
                 </div>

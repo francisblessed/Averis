@@ -73,7 +73,7 @@ export function WellnessRadar({
     <div ref={containerRef} className="relative group">
       <button
         onClick={downloadPng}
-        className="absolute top-1 right-1 z-10 p-1.5 rounded-md bg-white/80 border border-border opacity-0 group-hover:opacity-100 transition-opacity hover:bg-muted focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--teal))]"
+        className="absolute top-1 right-1 z-10 p-1.5 rounded-md bg-white/80 border border-border opacity-0 group-hover:opacity-100 transition-opacity hover:bg-muted focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--green))]"
         title="Download chart as PNG"
         aria-label="Download wellness radar chart as PNG"
       >

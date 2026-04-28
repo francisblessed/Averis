@@ -73,7 +73,7 @@ export default function MarketplaceAdminQueue() {
       toast.success(
         status === "verified" ? "Provider verified and listed in marketplace." :
         status === "rejected" ? "Application rejected." : "Marked for further review.",
-        { style: { background: "#00B4A0", color: "#fff" } },
+        { style: { background: "#277458", color: "#fff" } },
       );
       load();
     } catch (e: any) {
@@ -88,7 +88,7 @@ export default function MarketplaceAdminQueue() {
     try {
       const result = await api(`/marketplace/admin/${id}/rerun-checks`, { method: "POST" });
       setQueue((q) => q.map((p) => p.id === id ? { ...p, autoCheckResults: (result as any).autoCheckResults } : p));
-      toast.success("Automated checks re-run.", { style: { background: "#00B4A0", color: "#fff" } });
+      toast.success("Automated checks re-run.", { style: { background: "#277458", color: "#fff" } });
     } catch (e: any) {
       toast.error(e.message || "Could not re-run checks.");
     } finally {
@@ -124,7 +124,7 @@ export default function MarketplaceAdminQueue() {
 
       {queue.length === 0 ? (
         <div className="py-16 text-center space-y-2">
-          <ShieldCheck className="h-12 w-12 text-[hsl(var(--teal))] mx-auto opacity-40" />
+          <ShieldCheck className="h-12 w-12 text-[hsl(var(--green))] mx-auto opacity-40" />
           <p className="font-medium text-navy">All caught up</p>
           <p className="text-sm text-muted-foreground">No pending applications to review.</p>
         </div>
@@ -140,7 +140,7 @@ export default function MarketplaceAdminQueue() {
                     <Clock className="h-3 w-3 mr-1" /> Pending
                   </Badge>
                 </div>
-                <p className="text-sm text-[hsl(var(--teal))] font-medium">{p.providerType}</p>
+                <p className="text-sm text-[hsl(var(--green))] font-medium">{p.providerType}</p>
                 <p className="text-sm text-muted-foreground">{p.email} · {p.practiceLocation}</p>
               </div>
               <div className="flex items-center gap-2">
@@ -149,7 +149,7 @@ export default function MarketplaceAdminQueue() {
                 </span>
                 <button
                   onClick={() => setExpanded((e) => ({ ...e, [p.id]: !e[p.id] }))}
-                  className="text-xs text-[hsl(var(--teal))] font-semibold hover:underline"
+                  className="text-xs text-[hsl(var(--green))] font-semibold hover:underline"
                 >
                   {expanded[p.id] ? "Collapse" : "Expand all"}
                 </button>
@@ -164,7 +164,7 @@ export default function MarketplaceAdminQueue() {
                   <button
                     onClick={() => rerunChecks(p.id)}
                     disabled={rerunning === p.id}
-                    className="text-xs text-[hsl(var(--teal))] flex items-center gap-1 hover:underline disabled:opacity-50"
+                    className="text-xs text-[hsl(var(--green))] flex items-center gap-1 hover:underline disabled:opacity-50"
                   >
                     <RefreshCw className={`h-3 w-3 ${rerunning === p.id ? "animate-spin" : ""}`} />
                     Re-run checks
@@ -337,7 +337,7 @@ export default function MarketplaceAdminQueue() {
                   <Button
                     disabled={actioning === p.id}
                     onClick={() => action(p.id, "verified")}
-                    className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90 text-white"
+                    className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90 text-white"
                   >
                     <ShieldCheck className="h-4 w-4 mr-1.5" /> Verify & Publish
                   </Button>

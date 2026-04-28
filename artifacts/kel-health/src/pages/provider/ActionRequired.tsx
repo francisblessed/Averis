@@ -59,7 +59,7 @@ export default function ActionRequired() {
                   </Button>
                 </Link>
                 <Link href={`/session/${p.id}`}>
-                  <Button size="sm" className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90 text-white">
+                  <Button size="sm" className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90 text-white">
                     <ClipboardList className="h-3.5 w-3.5 mr-1.5" /> Session
                   </Button>
                 </Link>

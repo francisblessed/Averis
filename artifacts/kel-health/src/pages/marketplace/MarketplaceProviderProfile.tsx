@@ -30,7 +30,7 @@ function StarRow({ value, label, teal }: { value: number; label: string; teal?: 
       <span className="text-xs text-muted-foreground w-28 shrink-0">{label}</span>
       <div className="flex gap-0.5">
         {[1,2,3,4,5].map((i) => (
-          <Star key={i} className={`h-4 w-4 ${i <= Math.round(value) ? (teal ? "fill-[hsl(var(--teal))] text-[hsl(var(--teal))]" : "fill-amber-400 text-amber-400") : "text-gray-200"}`} />
+          <Star key={i} className={`h-4 w-4 ${i <= Math.round(value) ? (teal ? "fill-[hsl(var(--green))] text-[hsl(var(--green))]" : "fill-amber-400 text-amber-400") : "text-gray-200"}`} />
         ))}
       </div>
       <span className="text-sm font-semibold text-navy">{value.toFixed(1)}</span>
@@ -86,7 +86,7 @@ export default function MarketplaceProviderProfile() {
     setShowPermissionDialog(false);
     try {
       await api(`/marketplace/select/${provider.id}`, { method: "POST", body: JSON.stringify({ dataAccessLevel }) });
-      toast.success("Request sent! The provider will be notified.", { style: { background: "#00B4A0", color: "#fff" } });
+      toast.success("Request sent! The provider will be notified.", { style: { background: "#277458", color: "#fff" } });
       setProvider((p: any) => ({ ...p, isSelected: true }));
     } catch (e: any) {
       toast.error(e.message || "Could not send request.");
@@ -103,7 +103,7 @@ export default function MarketplaceProviderProfile() {
         body: JSON.stringify(reviewForm),
       });
       setReviews((prev) => [newReview, ...prev]);
-      toast.success("Review submitted — thank you!", { style: { background: "#00B4A0", color: "#fff" } });
+      toast.success("Review submitted — thank you!", { style: { background: "#277458", color: "#fff" } });
       setShowReviewForm(false);
     } catch (e: any) {
       toast.error(e.message || "Could not submit review.");
@@ -126,9 +126,9 @@ export default function MarketplaceProviderProfile() {
       {/* Header */}
       <div className="flex gap-5 flex-wrap">
         {provider.headshot ? (
-          <img src={provider.headshot} alt={provider.displayName} className="h-24 w-24 rounded-full object-cover shrink-0 border-2 border-[hsl(var(--teal))]/30" onError={(e) => { e.currentTarget.style.display = "none"; }} />
+          <img src={provider.headshot} alt={provider.displayName} className="h-24 w-24 rounded-full object-cover shrink-0 border-2 border-[hsl(var(--green))]/30" onError={(e) => { e.currentTarget.style.display = "none"; }} />
         ) : (
-          <div className="h-24 w-24 rounded-full bg-[hsl(var(--teal))]/10 text-[hsl(var(--teal))] flex items-center justify-center text-4xl font-bold shrink-0">
+          <div className="h-24 w-24 rounded-full bg-[hsl(var(--green))]/10 text-[hsl(var(--green))] flex items-center justify-center text-4xl font-bold shrink-0">
             {provider.displayName?.[0] ?? "?"}
           </div>
         )}
@@ -137,7 +137,7 @@ export default function MarketplaceProviderProfile() {
             <div>
               <h1 className="text-2xl font-bold text-navy">{provider.displayName}</h1>
               <div className="flex items-center gap-2 flex-wrap mt-0.5">
-                <p className="text-[hsl(var(--teal))] font-semibold">{provider.providerType}</p>
+                <p className="text-[hsl(var(--green))] font-semibold">{provider.providerType}</p>
                 <VerificationBadge tier={provider.verificationTier ?? "pending"} size="md" showLabel={true} />
               </div>
             </div>
@@ -147,7 +147,7 @@ export default function MarketplaceProviderProfile() {
                 disabled={toggling}
                 className={provider.isSelected
                   ? "bg-red-50 text-red-600 border border-red-200 hover:bg-red-100"
-                  : "bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90 text-white"}
+                  : "bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90 text-white"}
               >
                 {toggling ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : provider.isSelected ? <HeartOff className="h-4 w-4 mr-2" /> : <Heart className="h-4 w-4 mr-2" />}
                 {provider.isSelected ? "Disconnect" : "Request to Connect"}
@@ -199,7 +199,7 @@ export default function MarketplaceProviderProfile() {
             </Card>
           )}
           {provider.culturalApproach && (
-            <Card className="border-[hsl(var(--teal))]/20 bg-[hsl(var(--teal))]/3">
+            <Card className="border-[hsl(var(--green))]/20 bg-[hsl(var(--green))]/3">
               <CardHeader><CardTitle className="text-base">Cultural approach to care</CardTitle></CardHeader>
               <CardContent><p className="text-sm leading-relaxed text-muted-foreground whitespace-pre-wrap">{provider.culturalApproach}</p></CardContent>
             </Card>
@@ -250,7 +250,7 @@ export default function MarketplaceProviderProfile() {
                     <div className="flex gap-1">
                       {[1,2,3,4,5].map((i) => (
                         <button key={i} onClick={() => setReviewForm((f) => ({ ...f, culturalRating: i }))}>
-                          <Star className={`h-6 w-6 transition-colors ${i <= reviewForm.culturalRating ? "fill-[hsl(var(--teal))] text-[hsl(var(--teal))]" : "text-gray-200 hover:text-[hsl(var(--teal))]/30"}`} />
+                          <Star className={`h-6 w-6 transition-colors ${i <= reviewForm.culturalRating ? "fill-[hsl(var(--green))] text-[hsl(var(--green))]" : "text-gray-200 hover:text-[hsl(var(--green))]/30"}`} />
                         </button>
                       ))}
                     </div>
@@ -283,7 +283,7 @@ export default function MarketplaceProviderProfile() {
                     </label>
                   </div>
                   <div className="flex gap-2">
-                    <Button size="sm" className="bg-[hsl(var(--teal))] text-white hover:bg-[hsl(var(--teal))]/90 text-xs" disabled={submittingReview} onClick={submitReview}>
+                    <Button size="sm" className="bg-[hsl(var(--green))] text-white hover:bg-[hsl(var(--green))]/90 text-xs" disabled={submittingReview} onClick={submitReview}>
                       {submittingReview ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : null}
                       Submit review
                     </Button>
@@ -312,7 +312,7 @@ export default function MarketplaceProviderProfile() {
                         <div>
                           <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">Cultural</p>
                           <div className="flex gap-0.5">
-                            {[1,2,3,4,5].map((i) => <Star key={i} className={`h-3.5 w-3.5 ${i <= r.culturalRating ? "fill-[hsl(var(--teal))] text-[hsl(var(--teal))]" : "text-gray-200"}`} />)}
+                            {[1,2,3,4,5].map((i) => <Star key={i} className={`h-3.5 w-3.5 ${i <= r.culturalRating ? "fill-[hsl(var(--green))] text-[hsl(var(--green))]" : "text-gray-200"}`} />)}
                           </div>
                         </div>
                       </div>
@@ -357,7 +357,7 @@ export default function MarketplaceProviderProfile() {
                 <ul className="space-y-1">
                   {provider.servicesOffered.map((s: string) => (
                     <li key={s} className="text-xs text-muted-foreground flex items-center gap-1.5">
-                      <span className="h-1 w-1 rounded-full bg-[hsl(var(--teal))] shrink-0" /> {s}
+                      <span className="h-1 w-1 rounded-full bg-[hsl(var(--green))] shrink-0" /> {s}
                     </li>
                   ))}
                 </ul>
@@ -420,7 +420,7 @@ export default function MarketplaceProviderProfile() {
 
           {provider.publicProfileLinks && Object.values(provider.publicProfileLinks).some(Boolean) && (
             <Card>
-              <CardHeader><CardTitle className="text-sm flex items-center gap-1.5"><ExternalLink className="h-3.5 w-3.5 text-[hsl(var(--teal))]" />Find me elsewhere</CardTitle></CardHeader>
+              <CardHeader><CardTitle className="text-sm flex items-center gap-1.5"><ExternalLink className="h-3.5 w-3.5 text-[hsl(var(--green))]" />Find me elsewhere</CardTitle></CardHeader>
               <CardContent>
                 <div className="space-y-1.5">
                   {Object.entries(provider.publicProfileLinks as Record<string, string>).filter(([, v]) => v).map(([platform, url]) => (
@@ -450,7 +450,7 @@ export default function MarketplaceProviderProfile() {
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-navy">
-              <ShieldCheck className="h-5 w-5 text-[hsl(var(--teal))]" />
+              <ShieldCheck className="h-5 w-5 text-[hsl(var(--green))]" />
               Choose what to share
             </DialogTitle>
           </DialogHeader>
@@ -469,7 +469,7 @@ export default function MarketplaceProviderProfile() {
               ].map((opt) => (
                 <label
                   key={opt.value}
-                  className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${dataAccessLevel === opt.value ? "border-[hsl(var(--teal))] bg-[hsl(var(--teal))]/5" : "border-border hover:border-[hsl(var(--teal))]/40"}`}
+                  className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${dataAccessLevel === opt.value ? "border-[hsl(var(--green))] bg-[hsl(var(--green))]/5" : "border-border hover:border-[hsl(var(--green))]/40"}`}
                 >
                   <input
                     type="radio"
@@ -477,7 +477,7 @@ export default function MarketplaceProviderProfile() {
                     value={opt.value}
                     checked={dataAccessLevel === opt.value}
                     onChange={() => setDataAccessLevel(opt.value)}
-                    className="mt-0.5 accent-[hsl(var(--teal))]"
+                    className="mt-0.5 accent-[hsl(var(--green))]"
                   />
                   <div>
                     <p className="text-sm font-medium text-navy">{opt.label}</p>
@@ -497,7 +497,7 @@ export default function MarketplaceProviderProfile() {
             <div className="flex gap-2 pt-1">
               <Button variant="outline" className="flex-1" onClick={() => setShowPermissionDialog(false)}>Cancel</Button>
               <Button
-                className="flex-1 bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90 text-white"
+                className="flex-1 bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90 text-white"
                 onClick={confirmConnect}
                 disabled={toggling}
               >

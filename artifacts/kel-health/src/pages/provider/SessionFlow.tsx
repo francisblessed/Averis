@@ -106,7 +106,7 @@ export default function SessionFlow() {
         body: JSON.stringify({ patientId: id, stepsCompleted: steps, clinicalNotes: notes, checkinId }),
       });
       const nextAppt = pdata.appointments?.find((a: any) => new Date(a.scheduledFor) > new Date());
-      toast.success("Session submitted successfully.", { style: { background: "#00B4A0", color: "#fff" } });
+      toast.success("Session submitted successfully.", { style: { background: "#277458", color: "#fff" } });
       setSessionResult({
         patientName: pdata.patient.name,
         sessionDate: new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
@@ -144,11 +144,11 @@ export default function SessionFlow() {
           {STEPS.map((s, i) => {
             const isLockedStep4 = s.id === "step4" && step4Locked;
             return (
-              <Card key={s.id} className={steps[s.id] ? "border-[hsl(var(--teal))]/50" : isLockedStep4 ? "opacity-60" : ""}>
+              <Card key={s.id} className={steps[s.id] ? "border-[hsl(var(--green))]/50" : isLockedStep4 ? "opacity-60" : ""}>
                 <CardHeader className="pb-3">
                   <div className="flex items-start justify-between">
                     <div className="flex items-center gap-3">
-                      <div className={`h-7 w-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${steps[s.id] ? "bg-[hsl(var(--teal))] text-white" : isLockedStep4 ? "bg-muted text-muted-foreground" : "bg-muted text-muted-foreground"}`}>
+                      <div className={`h-7 w-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${steps[s.id] ? "bg-[hsl(var(--green))] text-white" : isLockedStep4 ? "bg-muted text-muted-foreground" : "bg-muted text-muted-foreground"}`}>
                         {steps[s.id] ? <Check className="h-4 w-4" /> : isLockedStep4 ? <Lock className="h-3.5 w-3.5" /> : i + 1}
                       </div>
                       <div>
@@ -177,11 +177,11 @@ export default function SessionFlow() {
                   {s.id === "step1" && (
                     <div className="space-y-4">
                       {suggestedScores && suggestedMeta && suggestedMeta.totalActivities > 0 && (
-                        <div className="rounded-lg border border-[hsl(var(--teal))]/30 bg-[hsl(var(--teal))]/5 p-3 flex items-start justify-between gap-3">
+                        <div className="rounded-lg border border-[hsl(var(--green))]/30 bg-[hsl(var(--green))]/5 p-3 flex items-start justify-between gap-3">
                           <div className="flex items-start gap-2">
-                            <Lightbulb className="h-4 w-4 text-[hsl(var(--teal))] mt-0.5 shrink-0" />
+                            <Lightbulb className="h-4 w-4 text-[hsl(var(--green))] mt-0.5 shrink-0" />
                             <div>
-                              <p className="text-xs font-semibold text-[hsl(var(--teal))]">
+                              <p className="text-xs font-semibold text-[hsl(var(--green))]">
                                 Suggested scores available — {suggestedMeta.totalActivities} self-tracked {suggestedMeta.totalActivities === 1 ? "activity" : "activities"} since last visit
                               </p>
                               <p className="text-xs text-muted-foreground mt-0.5">Ghost values shown below each slider. Review with patient before applying.</p>
@@ -190,7 +190,7 @@ export default function SessionFlow() {
                           <Button
                             size="sm"
                             variant="outline"
-                            className="shrink-0 h-7 text-xs border-[hsl(var(--teal))]/50 text-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/10"
+                            className="shrink-0 h-7 text-xs border-[hsl(var(--green))]/50 text-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/10"
                             onClick={() => setScores((sc) => {
                               const next = { ...sc };
                               for (const key of Object.keys(next) as (keyof typeof sc)[]) {
@@ -217,7 +217,7 @@ export default function SessionFlow() {
                                   <div className="flex items-center gap-2">
                                     {ghost !== null && ghost !== undefined && ghost !== score && (
                                       <button
-                                        className="text-xs text-[hsl(var(--teal))] underline underline-offset-2 hover:no-underline"
+                                        className="text-xs text-[hsl(var(--green))] underline underline-offset-2 hover:no-underline"
                                         onClick={() => setScores((sc) => ({ ...sc, [d.key]: ghost }))}
                                         title="Apply suggested score"
                                       >
@@ -264,7 +264,7 @@ export default function SessionFlow() {
                       </div>
                       {recentVisits.length > 0 && (
                         <div className="rounded-md border bg-teal/5 border-teal/20 p-3">
-                          <p className="text-xs font-semibold uppercase tracking-wider text-[hsl(var(--teal))] mb-2">
+                          <p className="text-xs font-semibold uppercase tracking-wider text-[hsl(var(--green))] mb-2">
                             Wellness visits since last check-in ({recentVisits.length})
                           </p>
                           <div className="space-y-1.5">
@@ -282,14 +282,14 @@ export default function SessionFlow() {
                           </div>
                         </div>
                       )}
-                      <Button onClick={saveCheckin} disabled={savingCheckin} className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90">
+                      <Button onClick={saveCheckin} disabled={savingCheckin} className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90">
                         {savingCheckin ? <><Loader2 className="h-4 w-4 animate-spin mr-1.5" /> Saving…</> : "Save check-in"}
                       </Button>
                     </div>
                   )}
                   {s.id === "step2" && (
                     <div className="space-y-2">
-                      <p className="text-sm">Open <Link href={`/patients/${id}`} className="text-[hsl(var(--teal))] underline">Cultural Lens</Link> to review with the patient, then mark complete.</p>
+                      <p className="text-sm">Open <Link href={`/patients/${id}`} className="text-[hsl(var(--green))] underline">Cultural Lens</Link> to review with the patient, then mark complete.</p>
                       <div className="flex items-center gap-2">
                         <Checkbox id="s2" checked={!!steps.step2} onCheckedChange={(v) => setSteps((s) => ({ ...s, step2: !!v }))} />
                         <Label htmlFor="s2" className="cursor-pointer">Cultural context reviewed</Label>
@@ -324,7 +324,7 @@ export default function SessionFlow() {
                         </Tooltip>
                       ) : (
                         <>
-                          <p className="text-sm">Update the <Link href={`/patients/${id}`} className="text-[hsl(var(--teal))] underline">Care Plan</Link> if needed, then mark complete.</p>
+                          <p className="text-sm">Update the <Link href={`/patients/${id}`} className="text-[hsl(var(--green))] underline">Care Plan</Link> if needed, then mark complete.</p>
                           <div className="flex items-center gap-2">
                             <Checkbox id="s4" checked={!!steps.step4} onCheckedChange={(v) => setSteps((s) => ({ ...s, step4: !!v }))} />
                             <Label htmlFor="s4" className="cursor-pointer">Care Plan reviewed/updated</Label>
@@ -335,7 +335,7 @@ export default function SessionFlow() {
                   )}
                   {s.id === "step5" && (
                     <div className="space-y-2">
-                      <p className="text-sm">If a non-clinical service is indicated, <Link href={`/rx/${id}`} className="text-[hsl(var(--teal))] underline">issue a Wellness Rx</Link>.</p>
+                      <p className="text-sm">If a non-clinical service is indicated, <Link href={`/rx/${id}`} className="text-[hsl(var(--green))] underline">issue a Wellness Rx</Link>.</p>
                       <div className="flex items-center gap-2">
                         <Checkbox id="s5" checked={!!steps.step5} onCheckedChange={(v) => setSteps((s) => ({ ...s, step5: !!v }))} />
                         <Label htmlFor="s5" className="cursor-pointer">Considered / issued Wellness Rx</Label>
@@ -352,7 +352,7 @@ export default function SessionFlow() {
           <p className="text-sm text-muted-foreground">
             {requiredDone ? "All required steps complete." : "Complete required steps (1, 3, 4) to finish."}
           </p>
-          <Button onClick={() => setConfirmSubmit(true)} disabled={!requiredDone || saving} className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90">
+          <Button onClick={() => setConfirmSubmit(true)} disabled={!requiredDone || saving} className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90">
             {saving ? <><Loader2 className="h-4 w-4 animate-spin mr-1.5" aria-hidden="true" /> Finishing…</> : "Submit Session"}
           </Button>
         </div>
@@ -388,7 +388,7 @@ function SessionSummary({ result, patientId }: { result: SessionResult; patientI
       <div className="rounded-xl border bg-card shadow-sm overflow-hidden">
         <div className="bg-navy px-6 py-5 text-white">
           <div className="flex items-center gap-2 mb-1">
-            <Check className="h-5 w-5 text-[hsl(var(--teal))]" />
+            <Check className="h-5 w-5 text-[hsl(var(--green))]" />
             <h2 className="text-lg font-bold">Session Complete</h2>
           </div>
           <p className="text-sm text-white/70">Visit with {result.patientName} · {result.sessionDate}</p>
@@ -414,7 +414,7 @@ function SessionSummary({ result, patientId }: { result: SessionResult; patientI
           </div>
 
           <div className="flex items-center gap-2 rounded-lg border px-4 py-3">
-            <Calendar className="h-4 w-4 text-[hsl(var(--teal))] shrink-0" />
+            <Calendar className="h-4 w-4 text-[hsl(var(--green))] shrink-0" />
             <div>
               <p className="text-xs text-muted-foreground">Next appointment</p>
               <p className="text-sm font-medium text-navy">{result.nextAppointment ?? "None scheduled"}</p>
@@ -430,7 +430,7 @@ function SessionSummary({ result, patientId }: { result: SessionResult; patientI
             <Printer className="h-4 w-4" /> Print Summary
           </Button>
           <Button
-            className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90"
+            className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90"
             onClick={() => navigate(`/patients/${patientId}`)}
           >
             Back to patient record
@@ -445,7 +445,7 @@ function SummaryRow({ label, value, positive }: { label: string; value: string; 
   return (
     <div className="rounded-lg border px-4 py-3">
       <p className="text-xs text-muted-foreground mb-1">{label}</p>
-      <Badge className={positive ? "bg-[hsl(var(--teal))] text-white" : "bg-muted text-muted-foreground"}>
+      <Badge className={positive ? "bg-[hsl(var(--green))] text-white" : "bg-muted text-muted-foreground"}>
         {value}
       </Badge>
     </div>

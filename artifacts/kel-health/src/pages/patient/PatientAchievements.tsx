@@ -122,7 +122,7 @@ export default function PatientAchievements() {
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {(data?.streakBadges ?? []).map((b: any) => (
-            <Card key={b.type} className={`transition-all ${b.earned ? "border-[hsl(var(--teal))]/40 shadow-sm" : "opacity-50"}`}>
+            <Card key={b.type} className={`transition-all ${b.earned ? "border-[hsl(var(--green))]/40 shadow-sm" : "opacity-50"}`}>
               <CardContent className="p-4 flex items-center gap-3">
                 {b.earned ? (
                   <span className="text-3xl">{b.emoji}</span>
@@ -197,7 +197,7 @@ export default function PatientAchievements() {
         <p className="text-sm text-muted-foreground mb-3">Special badges for meaningful milestones on your journey.</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {(data?.achievements ?? []).map((a: any) => (
-            <Card key={a.type} className={`transition-all ${a.earned ? "shadow-sm border-[hsl(var(--teal))]/30" : "opacity-50"}`}>
+            <Card key={a.type} className={`transition-all ${a.earned ? "shadow-sm border-[hsl(var(--green))]/30" : "opacity-50"}`}>
               <CardContent className="p-4 flex items-start gap-3">
                 {a.earned ? (
                   <span className="text-3xl mt-0.5 shrink-0">{a.emoji}</span>
@@ -212,7 +212,7 @@ export default function PatientAchievements() {
                     {a.earned ? a.description : a.hint}
                   </div>
                   {a.earned && (
-                    <Badge className="mt-1.5 text-[10px] bg-teal/10 text-[hsl(var(--teal))] border-0">Unlocked ✓</Badge>
+                    <Badge className="mt-1.5 text-[10px] bg-teal/10 text-[hsl(var(--green))] border-0">Unlocked ✓</Badge>
                   )}
                 </div>
               </CardContent>

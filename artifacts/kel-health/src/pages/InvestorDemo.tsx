@@ -329,10 +329,10 @@ export default function InvestorDemo() {
       <div className="border-b border-white/10 bg-[#0A1628]/80 backdrop-blur sticky top-0 z-30">
         <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="h-8 w-8 rounded-lg bg-[#00B4A0] flex items-center justify-center text-white font-bold text-sm">K</div>
+            <div className="h-8 w-8 rounded-lg bg-[#277458] flex items-center justify-center text-white font-bold text-sm">K</div>
             <div>
               <span className="text-white font-bold tracking-tight">Kel Health & Wellness</span>
-              <span className="ml-3 text-xs text-[#00B4A0] font-semibold uppercase tracking-widest">Investor Demo</span>
+              <span className="ml-3 text-xs text-[#277458] font-semibold uppercase tracking-widest">Investor Demo</span>
             </div>
           </div>
           <div className="flex items-center gap-3">
@@ -356,14 +356,14 @@ export default function InvestorDemo() {
                 onClick={() => setActive(i)}
                 className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition-all text-sm ${
                   i === active
-                    ? "bg-[#00B4A0]/20 text-[#00B4A0] font-semibold"
+                    ? "bg-[#277458]/20 text-[#277458] font-semibold"
                     : i < active
                     ? "text-white/50 hover:text-white/70 hover:bg-white/5"
                     : "text-white/40 hover:text-white/60 hover:bg-white/5"
                 }`}
               >
                 <div className={`h-6 w-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
-                  i < active ? "bg-[#00B4A0] text-white" : i === active ? "bg-[#00B4A0] text-white" : "bg-white/10 text-white/40"
+                  i < active ? "bg-[#277458] text-white" : i === active ? "bg-[#277458] text-white" : "bg-white/10 text-white/40"
                 }`}>
                   {i < active ? <CheckCircle className="h-3.5 w-3.5" /> : i + 1}
                 </div>
@@ -379,7 +379,7 @@ export default function InvestorDemo() {
           <Card className="bg-white/5 border-white/10 text-white">
             <CardHeader className="pb-4">
               <div className="flex items-start gap-4">
-                <div className="h-12 w-12 rounded-xl bg-[#00B4A0]/20 border border-[#00B4A0]/30 flex items-center justify-center text-[#00B4A0] shrink-0">
+                <div className="h-12 w-12 rounded-xl bg-[#277458]/20 border border-[#277458]/30 flex items-center justify-center text-[#277458] shrink-0">
                   {step.icon}
                 </div>
                 <div className="flex-1">
@@ -399,7 +399,7 @@ export default function InvestorDemo() {
               <div className="grid sm:grid-cols-2 gap-2">
                 {step.keyPoints.map((pt, i) => (
                   <div key={i} className="flex items-start gap-2.5 bg-white/5 rounded-lg px-3 py-2.5">
-                    <CheckCircle className="h-4 w-4 text-[#00B4A0] shrink-0 mt-0.5" />
+                    <CheckCircle className="h-4 w-4 text-[#277458] shrink-0 mt-0.5" />
                     <span className="text-sm text-white/80">{pt}</span>
                   </div>
                 ))}
@@ -421,9 +421,9 @@ export default function InvestorDemo() {
 
               {/* Investor takeaway (step 13) */}
               {isLast && (
-                <div className="rounded-xl border border-[#00B4A0]/30 bg-[#00B4A0]/10 p-5 space-y-4">
+                <div className="rounded-xl border border-[#277458]/30 bg-[#277458]/10 p-5 space-y-4">
                   <div className="flex items-center gap-2">
-                    <Zap className="h-5 w-5 text-[#00B4A0]" />
+                    <Zap className="h-5 w-5 text-[#277458]" />
                     <h3 className="font-bold text-white text-base">Investor Takeaway</h3>
                   </div>
                   <p className="text-white/70 text-sm leading-relaxed">
@@ -461,7 +461,7 @@ export default function InvestorDemo() {
 
                 <div className="flex items-center gap-2">
                   <Button
-                    className="bg-[#00B4A0] hover:bg-[#00B4A0]/90 text-white gap-1.5"
+                    className="bg-[#277458] hover:bg-[#277458]/90 text-white gap-1.5"
                     disabled={loading}
                     onClick={() => loginAndNavigate(step)}
                   >
@@ -490,7 +490,7 @@ export default function InvestorDemo() {
                 key={i}
                 onClick={() => setActive(i)}
                 className={`rounded-full transition-all ${
-                  i === active ? "w-6 h-2 bg-[#00B4A0]" : i < active ? "w-2 h-2 bg-[#00B4A0]/50" : "w-2 h-2 bg-white/15"
+                  i === active ? "w-6 h-2 bg-[#277458]" : i < active ? "w-2 h-2 bg-[#277458]/50" : "w-2 h-2 bg-white/15"
                 }`}
               />
             ))}
@@ -508,7 +508,7 @@ export default function InvestorDemo() {
                 key={r.role}
                 onClick={() => setActive(r.step)}
                 className={`rounded-xl border p-3 text-left transition-all hover:scale-[1.02] ${
-                  step.role === r.role ? "border-[#00B4A0]/60 bg-[#00B4A0]/10" : "border-white/10 bg-white/3 hover:bg-white/8"
+                  step.role === r.role ? "border-[#277458]/60 bg-[#277458]/10" : "border-white/10 bg-white/3 hover:bg-white/8"
                 }`}
               >
                 <div className="text-xl mb-1">{r.emoji}</div>

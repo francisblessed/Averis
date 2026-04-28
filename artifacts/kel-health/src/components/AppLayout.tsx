@@ -70,7 +70,7 @@ function GlobalSearch() {
           aria-haspopup="listbox"
           role="combobox"
           aria-autocomplete="list"
-          className="h-8 w-full rounded-md border border-input bg-background pl-8 pr-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--teal))] transition-all"
+          className="h-8 w-full rounded-md border border-input bg-background pl-8 pr-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--green))] transition-all"
         />
       </div>
 
@@ -99,7 +99,7 @@ function GlobalSearch() {
                     navigate(`/patients/${p.id}`);
                   }}
                 >
-                  <div className="h-6 w-6 rounded-full bg-[hsl(var(--teal))]/10 text-[hsl(var(--teal))] flex items-center justify-center text-[10px] font-bold shrink-0">
+                  <div className="h-6 w-6 rounded-full bg-[hsl(var(--green))]/10 text-[hsl(var(--green))] flex items-center justify-center text-[10px] font-bold shrink-0">
                     {p.name?.split(" ").map((s: string) => s[0]).join("").slice(0, 2)}
                   </div>
                   <div className="min-w-0">
@@ -147,7 +147,7 @@ function PatientBottomNav({
                 className={cn(
                   "flex flex-col items-center justify-center h-full gap-0.5 min-h-[44px] transition-colors",
                   active
-                    ? "text-[hsl(var(--teal))]"
+                    ? "text-[hsl(var(--green))]"
                     : "text-sidebar-foreground/60 hover:text-white",
                 )}
                 aria-current={active ? "page" : undefined}
@@ -202,11 +202,12 @@ export function AppLayout({ nav, children }: { nav: NavItem[]; children: ReactNo
       <Link
         href={item.href}
         title={collapsed ? item.label : undefined}
+        style={!collapsed ? { borderLeftColor: active ? "hsl(158 51% 28%)" : "transparent" } : undefined}
         className={cn(
           "flex items-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50",
-          collapsed ? "justify-center px-2 py-2.5" : "gap-3 px-3 py-2.5",
+          collapsed ? "justify-center px-2 py-2.5" : "gap-3 px-3 py-2.5 border-l-2",
           active
-            ? "bg-sidebar-primary text-white"
+            ? "bg-[hsl(var(--green))]/15 text-white"
             : "text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-white",
         )}
         aria-current={active ? "page" : undefined}
@@ -237,7 +238,7 @@ export function AppLayout({ nav, children }: { nav: NavItem[]; children: ReactNo
     >
       <div className="px-2 py-4 border-b border-sidebar-border flex justify-center">
         <Link href="/" aria-label="Kel Health home">
-          <div className="h-9 w-9 rounded-lg bg-[hsl(var(--teal))] flex items-center justify-center" aria-hidden="true">
+          <div className="h-9 w-9 rounded-lg bg-[hsl(var(--green))] flex items-center justify-center" aria-hidden="true">
             <span className="text-white font-bold text-lg">K</span>
           </div>
         </Link>
@@ -272,12 +273,12 @@ export function AppLayout({ nav, children }: { nav: NavItem[]; children: ReactNo
       <div className="px-5 py-5 border-b border-sidebar-border">
         <Link href="/" className="block" aria-label="Kel Health home">
           <div className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-lg bg-[hsl(var(--teal))] flex items-center justify-center" aria-hidden="true">
-              <span className="text-white font-bold text-lg">K</span>
+            <div className="h-9 w-9 rounded-lg bg-[hsl(var(--green))] flex items-center justify-center shrink-0" aria-hidden="true">
+              <span className="text-white font-bold text-lg" style={{ fontFamily: "var(--font-serif)" }}>K</span>
             </div>
             <div>
-              <div className="font-bold text-white tracking-tight">Kel Health</div>
-              <div className="text-[11px] text-sidebar-foreground/60 uppercase tracking-wider">Holistic Care</div>
+              <div className="text-white text-base leading-tight" style={{ fontFamily: "var(--font-serif)" }}>Kel Health</div>
+              <div className="text-[9px] text-sidebar-foreground/40 uppercase tracking-widest mt-0.5">Different Voices. One Standard.</div>
             </div>
           </div>
         </Link>
@@ -322,11 +323,11 @@ export function AppLayout({ nav, children }: { nav: NavItem[]; children: ReactNo
         aria-hidden={!mobileOpen}
       >
         <div className="flex items-center justify-between px-5 py-4 border-b border-sidebar-border">
-          <div className="flex items-center gap-2">
-            <div className="h-8 w-8 rounded-lg bg-[hsl(var(--teal))] flex items-center justify-center" aria-hidden="true">
-              <span className="text-white font-bold">K</span>
+          <div className="flex items-center gap-2.5">
+            <div className="h-8 w-8 rounded-lg bg-[hsl(var(--green))] flex items-center justify-center shrink-0" aria-hidden="true">
+              <span className="text-white font-bold" style={{ fontFamily: "var(--font-serif)" }}>K</span>
             </div>
-            <span className="font-bold text-white">Kel Health</span>
+            <span className="text-white text-base" style={{ fontFamily: "var(--font-serif)" }}>Kel Health</span>
           </div>
           <button
             onClick={() => setMobileOpen(false)}
@@ -385,8 +386,8 @@ export function AppLayout({ nav, children }: { nav: NavItem[]; children: ReactNo
           )}
 
           <div className="flex items-center gap-2" aria-label="Kel Health">
-            <div className="h-7 w-7 rounded-md bg-[hsl(var(--teal))] flex items-center justify-center font-bold text-sm" aria-hidden="true">K</div>
-            <span className="font-semibold text-sm">Kel Health</span>
+            <div className="h-7 w-7 rounded-md bg-[hsl(var(--green))] flex items-center justify-center font-bold text-sm" aria-hidden="true">K</div>
+            <span className="text-sm text-white" style={{ fontFamily: "var(--font-serif)" }}>Kel Health</span>
           </div>
 
           <Button

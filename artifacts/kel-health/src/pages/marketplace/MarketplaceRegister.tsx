@@ -121,7 +121,7 @@ export default function MarketplaceRegister() {
             <div className="pt-2 border-t space-y-1.5 text-center">
               <p className="text-xs text-muted-foreground">
                 Already have an account?{" "}
-                <Link href="/login" className="text-[#00B4A0] font-semibold hover:underline">Sign in</Link>
+                <Link href="/login" className="text-[#277458] font-semibold hover:underline">Sign in</Link>
               </p>
               <p className="text-xs text-muted-foreground">
                 Looking for patient care?{" "}

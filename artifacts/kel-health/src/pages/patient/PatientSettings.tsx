@@ -123,7 +123,7 @@ function ProfileTab() {
             <Label className="text-xs mb-1.5 block">Date of birth</Label>
             <Input type="date" value={form.dateOfBirth} onChange={(e) => set("dateOfBirth", e.target.value)} className="w-44" />
           </div>
-          <Button onClick={save} disabled={saving} className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90">
+          <Button onClick={save} disabled={saving} className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90">
             {saving ? <Loader2 className="h-4 w-4 animate-spin mr-1.5" /> : saved ? <Check className="h-4 w-4 mr-1.5 text-green-200" /> : <Save className="h-4 w-4 mr-1.5" />}
             {saved ? "Saved!" : "Save changes"}
           </Button>
@@ -217,7 +217,7 @@ function NotificationsTab() {
         </CardContent>
       </Card>
 
-      <Button onClick={save} disabled={saving} className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90">
+      <Button onClick={save} disabled={saving} className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90">
         {saving ? <Loader2 className="h-4 w-4 animate-spin mr-1.5" /> : saved ? <Check className="h-4 w-4 mr-1.5" /> : <Save className="h-4 w-4 mr-1.5" />}
         {saved ? "Saved!" : "Save notification settings"}
       </Button>
@@ -279,7 +279,7 @@ function ConversationsTab() {
         </CardContent>
       </Card>
 
-      <Button onClick={save} className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90">
+      <Button onClick={save} className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90">
         {saved ? <><Check className="h-4 w-4 mr-1.5" /> Saved!</> : <><Save className="h-4 w-4 mr-1.5" /> Save preferences</>}
       </Button>
     </div>
@@ -363,7 +363,7 @@ function PrivacyTab() {
         </CardContent>
       </Card>
 
-      <Button onClick={save} disabled={saving} className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90">
+      <Button onClick={save} disabled={saving} className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90">
         {saving ? <Loader2 className="h-4 w-4 animate-spin mr-1.5" /> : saved ? <Check className="h-4 w-4 mr-1.5" /> : <Save className="h-4 w-4 mr-1.5" />}
         {saved ? "Saved!" : "Save privacy settings"}
       </Button>

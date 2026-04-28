@@ -72,7 +72,7 @@ export default function MyCareTeam() {
             Browse the Provider Marketplace to find and connect with culturally-affirming wellness providers.
           </p>
           <Link href="/marketplace">
-            <Button className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90 text-white mt-2">Browse providers</Button>
+            <Button className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90 text-white mt-2">Browse providers</Button>
           </Link>
         </div>
       )}
@@ -108,7 +108,7 @@ export default function MyCareTeam() {
       {accepted.length > 0 && (
         <section className="space-y-3">
           <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
-            <CheckCircle2 className="h-4 w-4 text-[hsl(var(--teal))]" /> Connected providers ({accepted.length})
+            <CheckCircle2 className="h-4 w-4 text-[hsl(var(--green))]" /> Connected providers ({accepted.length})
           </h2>
           <div className="grid gap-4 lg:grid-cols-2">
             {accepted.map((c) => {
@@ -118,9 +118,9 @@ export default function MyCareTeam() {
                   <CardContent className="p-5">
                     <div className="flex gap-4">
                       {c.headshot ? (
-                        <img src={c.headshot} alt={c.displayName} className="h-14 w-14 rounded-full object-cover shrink-0 border-2 border-[hsl(var(--teal))]/20" />
+                        <img src={c.headshot} alt={c.displayName} className="h-14 w-14 rounded-full object-cover shrink-0 border-2 border-[hsl(var(--green))]/20" />
                       ) : (
-                        <div className="h-14 w-14 rounded-full bg-[hsl(var(--teal))]/10 text-[hsl(var(--teal))] flex items-center justify-center text-xl font-bold shrink-0">
+                        <div className="h-14 w-14 rounded-full bg-[hsl(var(--green))]/10 text-[hsl(var(--green))] flex items-center justify-center text-xl font-bold shrink-0">
                           {c.displayName?.[0] ?? "?"}
                         </div>
                       )}
@@ -128,7 +128,7 @@ export default function MyCareTeam() {
                         <div>
                           <p className="font-semibold text-navy">{c.displayName}</p>
                           <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
-                            <span className="text-xs text-[hsl(var(--teal))] font-medium">{c.providerType}</span>
+                            <span className="text-xs text-[hsl(var(--green))] font-medium">{c.providerType}</span>
                             <VerificationBadge tier={c.verificationTier ?? "pending"} size="sm" showLabel={false} />
                           </div>
                         </div>
@@ -160,7 +160,7 @@ export default function MyCareTeam() {
                             <Button variant="outline" size="sm" className="h-7 text-xs">View profile</Button>
                           </Link>
                           <Link href="/messages">
-                            <Button size="sm" className="h-7 text-xs bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90 text-white">
+                            <Button size="sm" className="h-7 text-xs bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90 text-white">
                               <MessageSquare className="h-3 w-3 mr-1" /> Message
                             </Button>
                           </Link>

@@ -88,7 +88,7 @@ function EntryModal({
         });
       }
       toast(editing ? "Entry updated" : "Entry saved to your journal", {
-        style: { background: "#00B4A0", color: "white" },
+        style: { background: "#277458", color: "white" },
       });
       onSaved();
       onClose();
@@ -183,7 +183,7 @@ function EntryModal({
           <Button
             onClick={save}
             disabled={saving || !content.trim()}
-            className="bg-[hsl(var(--teal))] text-white hover:bg-[hsl(var(--teal))]/90"
+            className="bg-[hsl(var(--green))] text-white hover:bg-[hsl(var(--green))]/90"
           >
             {saving ? <Loader2 className="h-4 w-4 animate-spin mr-2" aria-hidden="true" /> : null}
             {editing ? "Save changes" : "Save entry"}
@@ -238,7 +238,7 @@ export default function PatientJournal() {
           <p className="text-muted-foreground mt-1">A private space for reflection, growth, and honest self-expression.</p>
         </div>
         <Button
-          className="bg-[hsl(var(--teal))] text-white hover:bg-[hsl(var(--teal))]/90"
+          className="bg-[hsl(var(--green))] text-white hover:bg-[hsl(var(--green))]/90"
           onClick={() => { setEditing(null); setModalOpen(true); }}
           aria-label="Write a new journal entry"
         >

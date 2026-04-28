@@ -280,7 +280,7 @@ export default function PatientCulturalLens() {
             <Textarea rows={2} value={form.priorNegativeExperiences ?? ""} onChange={(e) => set("priorNegativeExperiences", e.target.value)} placeholder="Any past negative experiences with healthcare or providers?" />
           </div>
 
-          <Button onClick={doSave} disabled={saving} className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90">
+          <Button onClick={doSave} disabled={saving} className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90">
             {saving ? <><Loader2 className="h-4 w-4 animate-spin mr-1.5" /> Saving…</> : <><Save className="h-4 w-4 mr-1.5" /> Save Profile</>}
           </Button>
         </CardContent>

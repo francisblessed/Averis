@@ -26,7 +26,7 @@ const ADMIN_ACCOUNT: DemoAccount = {
 const DEMO_ACCOUNTS: DemoAccount[] = [
   { label: "Login as Provider",             email: "ferdinand@kel.health",  password: "password", icon: Stethoscope, color: "#7F77DD" },
   { label: "Login as Patient",              email: "maya@example.com",       password: "password", icon: Users,        color: "#378ADD" },
-  { label: "Login as Marketplace Provider", email: "marcus@demo.provider",   password: "password", icon: Store,        color: "#00B4A0" },
+  { label: "Login as Marketplace Provider", email: "marcus@demo.provider",   password: "password", icon: Store,        color: "#277458" },
 ];
 
 export default function Login() {
@@ -63,7 +63,7 @@ export default function Login() {
         type="button"
         onClick={() => demoLogin(a)}
         disabled={!!demoLoading}
-        className="flex items-center gap-3 px-4 py-2.5 rounded-lg border border-border hover:bg-muted/60 transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B4A0] disabled:opacity-60"
+        className="flex items-center gap-3 px-4 py-2.5 rounded-lg border border-border hover:bg-muted/60 transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#277458] disabled:opacity-60"
         aria-label={`${a.label} — ${a.email}`}
       >
         <div className="h-7 w-7 rounded-md flex items-center justify-center shrink-0" style={{ backgroundColor: `${a.color}20` }}>
@@ -85,11 +85,11 @@ export default function Login() {
       <div className="w-full max-w-md space-y-6">
         <div className="text-center space-y-2">
           <div className="flex justify-center mb-3">
-            <div className="h-12 w-12 rounded-xl bg-[#00B4A0] flex items-center justify-center shadow-lg">
+            <div className="h-12 w-12 rounded-xl bg-[#277458] flex items-center justify-center shadow-lg">
               <span className="text-white font-black text-xl">K</span>
             </div>
           </div>
-          <h1 className="text-xl font-black tracking-[0.2em] uppercase" style={{ color: "#00B4A0" }}>
+          <h1 className="text-xl font-black tracking-[0.2em] uppercase" style={{ color: "#277458" }}>
             Kel Health &amp; Wellness
           </h1>
           <p className="text-sm font-medium" style={{ color: "#8DA0B0" }}>
@@ -138,7 +138,7 @@ export default function Login() {
               )}
               <Button
                 type="submit"
-                className="w-full bg-[#00B4A0] hover:bg-[#00B4A0]/90 text-white h-10"
+                className="w-full bg-[#277458] hover:bg-[#277458]/90 text-white h-10"
                 disabled={loading}
               >
                 {loading
@@ -173,7 +173,7 @@ export default function Login() {
             <div className="space-y-1.5 text-center">
               <p className="text-xs text-muted-foreground">
                 New patient?{" "}
-                <Link href="/onboarding" className="text-[#00B4A0] font-semibold hover:underline">
+                <Link href="/onboarding" className="text-[#277458] font-semibold hover:underline">
                   Create your account
                 </Link>
               </p>

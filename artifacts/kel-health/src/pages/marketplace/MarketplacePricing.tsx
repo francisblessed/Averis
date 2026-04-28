@@ -128,7 +128,7 @@ export default function MarketplacePricing() {
             }`}
           >
             Annual
-            <span className="text-[10px] font-semibold text-[hsl(var(--teal))] bg-[hsl(var(--teal))]/10 px-1.5 py-0.5 rounded-full">
+            <span className="text-[10px] font-semibold text-[hsl(var(--green))] bg-[hsl(var(--green))]/10 px-1.5 py-0.5 rounded-full">
               {annualSavingsLabel}
             </span>
           </button>
@@ -147,7 +147,7 @@ export default function MarketplacePricing() {
               key={plan.id}
               className={`relative flex flex-col ${
                 plan.highlight
-                  ? "border-[hsl(var(--teal))] shadow-lg shadow-[hsl(var(--teal))]/10 ring-1 ring-[hsl(var(--teal))]"
+                  ? "border-[hsl(var(--green))] shadow-lg shadow-[hsl(var(--green))]/10 ring-1 ring-[hsl(var(--green))]"
                   : ""
               }`}
             >
@@ -156,7 +156,7 @@ export default function MarketplacePricing() {
                   <Badge
                     className={`text-xs font-semibold px-3 py-0.5 ${
                       plan.highlight
-                        ? "bg-[hsl(var(--teal))] text-white"
+                        ? "bg-[hsl(var(--green))] text-white"
                         : "bg-navy text-white"
                     }`}
                   >
@@ -187,7 +187,7 @@ export default function MarketplacePricing() {
                 {/* CTA */}
                 {isCurrent ? (
                   <Button variant="outline" disabled className="w-full text-sm">
-                    <Check className="h-4 w-4 mr-1.5 text-[hsl(var(--teal))]" />
+                    <Check className="h-4 w-4 mr-1.5 text-[hsl(var(--green))]" />
                     Current plan
                   </Button>
                 ) : (
@@ -196,7 +196,7 @@ export default function MarketplacePricing() {
                     disabled={!!checkingOut || !stripeConfigured}
                     className={`w-full text-sm ${
                       plan.highlight
-                        ? "bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90 text-white"
+                        ? "bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90 text-white"
                         : "bg-navy hover:bg-navy/90 text-white"
                     }`}
                   >
@@ -212,7 +212,7 @@ export default function MarketplacePricing() {
                 <ul className="space-y-2 flex-1">
                   {plan.features.map((f) => (
                     <li key={f} className="flex items-start gap-2 text-xs">
-                      <Check className="h-3.5 w-3.5 text-[hsl(var(--teal))] shrink-0 mt-0.5" />
+                      <Check className="h-3.5 w-3.5 text-[hsl(var(--green))] shrink-0 mt-0.5" />
                       <span className="text-muted-foreground">{f}</span>
                     </li>
                   ))}

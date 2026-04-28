@@ -45,7 +45,7 @@ function ProviderCard({ p, onConnect }: { p: any; onConnect: (id: string, connec
         toast.success("Disconnected from provider.");
       } else {
         await api(`/marketplace/select/${p.id}`, { method: "POST" });
-        toast.success("Connected! This provider can now see your profile.", { style: { background: "#00B4A0", color: "#fff" } });
+        toast.success("Connected! This provider can now see your profile.", { style: { background: "#277458", color: "#fff" } });
       }
       onConnect(p.id, !p.isSelected);
     } catch (e: any) {
@@ -62,9 +62,9 @@ function ProviderCard({ p, onConnect }: { p: any; onConnect: (id: string, connec
       <CardContent className="p-5">
         <div className="flex gap-4">
           {p.headshot ? (
-            <img src={p.headshot} alt={p.displayName} className="h-16 w-16 rounded-full object-cover shrink-0 border-2 border-[hsl(var(--teal))]/20" onError={(e) => { e.currentTarget.style.display = "none"; }} />
+            <img src={p.headshot} alt={p.displayName} className="h-16 w-16 rounded-full object-cover shrink-0 border-2 border-[hsl(var(--green))]/20" onError={(e) => { e.currentTarget.style.display = "none"; }} />
           ) : (
-            <div className="h-16 w-16 rounded-full bg-[hsl(var(--teal))]/10 text-[hsl(var(--teal))] flex items-center justify-center text-2xl font-bold shrink-0">
+            <div className="h-16 w-16 rounded-full bg-[hsl(var(--green))]/10 text-[hsl(var(--green))] flex items-center justify-center text-2xl font-bold shrink-0">
               {p.displayName?.[0] ?? "?"}
             </div>
           )}
@@ -73,7 +73,7 @@ function ProviderCard({ p, onConnect }: { p: any; onConnect: (id: string, connec
               <div>
                 <div className="font-semibold text-navy">{p.displayName}</div>
                 <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
-                  <p className="text-xs text-[hsl(var(--teal))] font-medium">{p.providerType}</p>
+                  <p className="text-xs text-[hsl(var(--green))] font-medium">{p.providerType}</p>
                   <VerificationBadge tier={p.verificationTier ?? "pending"} size="sm" showLabel={true} />
                 </div>
               </div>
@@ -105,14 +105,14 @@ function ProviderCard({ p, onConnect }: { p: any; onConnect: (id: string, connec
               <div className="space-y-0.5">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] text-muted-foreground font-semibold">Cultural match</span>
-                  <span className="text-[10px] font-semibold" style={{ color: p.culturalMatchScore >= 70 ? "#00B4A0" : p.culturalMatchScore >= 40 ? "#d97706" : "#6b7280" }}>{p.culturalMatchScore}%</span>
+                  <span className="text-[10px] font-semibold" style={{ color: p.culturalMatchScore >= 70 ? "#277458" : p.culturalMatchScore >= 40 ? "#d97706" : "#6b7280" }}>{p.culturalMatchScore}%</span>
                 </div>
                 <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
                   <div
                     className="h-full rounded-full transition-all"
                     style={{
                       width: `${p.culturalMatchScore}%`,
-                      background: p.culturalMatchScore >= 70 ? "#00B4A0" : p.culturalMatchScore >= 40 ? "#f59e0b" : "#9ca3af",
+                      background: p.culturalMatchScore >= 70 ? "#277458" : p.culturalMatchScore >= 40 ? "#f59e0b" : "#9ca3af",
                     }}
                   />
                 </div>
@@ -157,7 +157,7 @@ function ProviderCard({ p, onConnect }: { p: any; onConnect: (id: string, connec
               </Link>
               <Button
                 size="sm"
-                className={`h-7 text-xs ${p.isSelected ? "bg-red-50 text-red-600 border border-red-200 hover:bg-red-100" : "bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90 text-white"}`}
+                className={`h-7 text-xs ${p.isSelected ? "bg-red-50 text-red-600 border border-red-200 hover:bg-red-100" : "bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90 text-white"}`}
                 disabled={busy}
                 onClick={toggle}
               >
@@ -227,16 +227,16 @@ export default function MarketplaceBrowse() {
         <Button
           variant="outline"
           onClick={() => setShowFilters((v) => !v)}
-          className={activeFilterCount > 0 ? "border-[hsl(var(--teal))] text-[hsl(var(--teal))]" : ""}
+          className={activeFilterCount > 0 ? "border-[hsl(var(--green))] text-[hsl(var(--green))]" : ""}
         >
           <Filter className="h-4 w-4 mr-1.5" />
-          Filters {activeFilterCount > 0 && <Badge className="ml-1 bg-[hsl(var(--teal))] text-white h-5 w-5 p-0 flex items-center justify-center text-[10px]">{activeFilterCount}</Badge>}
+          Filters {activeFilterCount > 0 && <Badge className="ml-1 bg-[hsl(var(--green))] text-white h-5 w-5 p-0 flex items-center justify-center text-[10px]">{activeFilterCount}</Badge>}
         </Button>
       </div>
 
       {/* Filter panel */}
       {showFilters && (
-        <Card className="border-[hsl(var(--teal))]/20">
+        <Card className="border-[hsl(var(--green))]/20">
           <CardContent className="p-4 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-sm font-semibold">Filter results</span>

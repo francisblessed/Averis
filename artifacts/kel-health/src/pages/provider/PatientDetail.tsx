@@ -40,10 +40,10 @@ const LEVELS = [
 // ── Domain colour helper ──────────────────────────────────────────────────────
 function domainColor(d: string) {
   const m: Record<string, string> = {
-    Mind: "#7F77DD", Body: "#00B4A0", Nutrition: "#639922",
+    Mind: "#7F77DD", Body: "#277458", Nutrition: "#639922",
     Spirit: "#BA7517", Community: "#378ADD",
   };
-  return m[d] ?? "#00B4A0";
+  return m[d] ?? "#277458";
 }
 
 function domainEmoji(d: string) {
@@ -147,7 +147,7 @@ function PatientWellnessContextModal({
 
           <div className="pt-2 flex gap-3">
             <Button
-              className="flex-1 bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90"
+              className="flex-1 bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90"
               onClick={onStartSession}
             >
               <ClipboardList className="h-4 w-4 mr-1.5" aria-hidden="true" /> Start Session
@@ -245,7 +245,7 @@ function SnapshotTab({ snapshot, loading }: { snapshot: any; loading: boolean })
                         className="h-2 rounded-full transition-all"
                         style={{
                           width: `${Math.min(100, Math.round(((snapshot.lifetimePts - levelInfo.minPts) / (levelInfo.nextLevelPts - levelInfo.minPts)) * 100))}%`,
-                          background: "hsl(var(--teal))",
+                          background: "hsl(var(--green))",
                         }}
                       />
                     </div>
@@ -361,7 +361,7 @@ function WellnessJourneyTab({ patientId, checkins }: { patientId: string; checki
     if (count === 0) return "#F3F4F6";
     if (count === 1) return "#99E6DE";
     if (count <= 3) return "#33CEC0";
-    return "#00B4A0";
+    return "#277458";
   };
 
   // Domain trend chart from checkins
@@ -403,7 +403,7 @@ function WellnessJourneyTab({ patientId, checkins }: { patientId: string; checki
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-sm flex items-center gap-2">
-            <Activity className="h-4 w-4 text-[hsl(var(--teal))]" /> Activity Heatmap — Last 12 Weeks
+            <Activity className="h-4 w-4 text-[hsl(var(--green))]" /> Activity Heatmap — Last 12 Weeks
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -438,7 +438,7 @@ function WellnessJourneyTab({ patientId, checkins }: { patientId: string; checki
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm flex items-center gap-2">
-              <Target className="h-4 w-4 text-[hsl(var(--teal))]" /> Domain Scores Over Time
+              <Target className="h-4 w-4 text-[hsl(var(--green))]" /> Domain Scores Over Time
             </CardTitle>
             <CardDescription className="text-xs">From clinical wellness check-ins</CardDescription>
           </CardHeader>
@@ -493,7 +493,7 @@ function WellnessJourneyTab({ patientId, checkins }: { patientId: string; checki
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-sm flex items-center gap-2">
-            <Clock className="h-4 w-4 text-[hsl(var(--teal))]" /> Activity Log
+            <Clock className="h-4 w-4 text-[hsl(var(--green))]" /> Activity Log
           </CardTitle>
           <CardDescription className="text-xs">Private notes and private journal entries are not shown.</CardDescription>
         </CardHeader>
@@ -645,7 +645,7 @@ function AppContextTab({ patientId }: { patientId: string }) {
           <Card key={i}>
             <CardContent className="pt-4">
               <div className="flex items-start gap-3">
-                <div className="p-2 rounded-lg bg-muted text-[hsl(var(--teal))]">{s.icon}</div>
+                <div className="p-2 rounded-lg bg-muted text-[hsl(var(--green))]">{s.icon}</div>
                 <div className="min-w-0">
                   <p className="text-xs text-muted-foreground">{s.label}</p>
                   <p className="font-bold text-navy text-base mt-0.5">{s.value}</p>
@@ -754,7 +754,7 @@ function GoalsRewardsTab({ patientId }: { patientId: string }) {
                       className="h-2.5 rounded-full"
                       style={{
                         width: `${Math.min(100, Math.round(((summary.lifetimePoints - level.minPts) / (nextLevel.minPts - level.minPts)) * 100))}%`,
-                        background: "hsl(var(--teal))",
+                        background: "hsl(var(--green))",
                       }}
                     />
                   </div>
@@ -1007,7 +1007,7 @@ function CulturalLensPanel({ patient, onSaved }: { patient: any; onSaved: () => 
     });
     setSaving(false);
     onSaved();
-    toast.success("Patient profile updated.", { style: { background: "#00B4A0", color: "#fff" } });
+    toast.success("Patient profile updated.", { style: { background: "#277458", color: "#fff" } });
   };
 
   const { status: autoStatus } = useAutoSave(doSave, Object.values(form));
@@ -1054,7 +1054,7 @@ function CulturalLensPanel({ patient, onSaved }: { patient: any; onSaved: () => 
             </SelectContent>
           </Select>
         </div>
-        <Button onClick={doSave} disabled={saving} className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90">
+        <Button onClick={doSave} disabled={saving} className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90">
           {saving ? <><Loader2 className="h-4 w-4 mr-1.5 animate-spin" aria-hidden="true" /> Saving…</> : <><Save className="h-4 w-4 mr-1.5" aria-hidden="true" /> Save</>}
         </Button>
       </CardContent>
@@ -1096,7 +1096,7 @@ function CarePlanPanel({ patientId, plan, onSaved }: { patientId: string; plan: 
     setSaving(false);
     onSaved();
     api(`/patients/${patientId}/care-plan/history`).then((h: any) => setHistory(h));
-    toast.success("Care Plan saved successfully.", { style: { background: "#00B4A0", color: "#fff" } });
+    toast.success("Care Plan saved successfully.", { style: { background: "#277458", color: "#fff" } });
   };
 
   const { status: autoStatus } = useAutoSave(doSave, Object.values(form));
@@ -1131,7 +1131,7 @@ function CarePlanPanel({ patientId, plan, onSaved }: { patientId: string; plan: 
               <p className="text-xs text-muted-foreground">
                 {plan?.updatedAt ? `Last updated ${fmtRelative(plan.updatedAt)}` : "Not yet started"}
               </p>
-              <Button onClick={doSave} disabled={saving} className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90">
+              <Button onClick={doSave} disabled={saving} className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90">
                 {saving ? <><Loader2 className="h-4 w-4 mr-1.5 animate-spin" aria-hidden="true" /> Saving…</> : <><Save className="h-4 w-4 mr-1.5" aria-hidden="true" /> Save Care Plan</>}
               </Button>
             </div>
@@ -1140,7 +1140,7 @@ function CarePlanPanel({ patientId, plan, onSaved }: { patientId: string; plan: 
         <Card className="h-fit">
           <CardHeader className="pb-3">
             <CardTitle className="text-sm flex items-center gap-2">
-              <History className="h-4 w-4 text-[hsl(var(--teal))]" /> Version history
+              <History className="h-4 w-4 text-[hsl(var(--green))]" /> Version history
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -1210,7 +1210,7 @@ function RxPanel({ patientId, list, onChanged }: { patientId: string; list: any[
     await api(`/wellness-rx/${id}`, { method: "PUT", body: JSON.stringify({ status }) });
     setLoadingId(null);
     onChanged();
-    toast.success("Wellness Rx status updated.", { style: { background: "#00B4A0", color: "#fff" } });
+    toast.success("Wellness Rx status updated.", { style: { background: "#277458", color: "#fff" } });
   };
 
   const downloadPdf = async (id: string) => {
@@ -1240,7 +1240,7 @@ function RxPanel({ patientId, list, onChanged }: { patientId: string; list: any[
                   <p className="text-sm text-muted-foreground mt-2">{r.rationale}</p>
                   {r.instructions && <p className="text-sm mt-1"><span className="text-muted-foreground">Instructions:</span> {r.instructions}</p>}
                 </div>
-                <Badge variant={r.status === "active" ? "default" : "secondary"} className={r.status === "active" ? "bg-[hsl(var(--teal))]" : ""}>
+                <Badge variant={r.status === "active" ? "default" : "secondary"} className={r.status === "active" ? "bg-[hsl(var(--green))]" : ""}>
                   {r.status}
                 </Badge>
               </div>
@@ -1294,7 +1294,7 @@ function HistoryPanel({ checkins, planId, patientId }: { checkins: any[]; planId
   return (
     <div className="grid lg:grid-cols-2 gap-4">
       <Card>
-        <CardHeader><CardTitle className="flex items-center gap-2"><FileText className="h-4 w-4 text-[hsl(var(--teal))]" /> Wellness check-ins</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="flex items-center gap-2"><FileText className="h-4 w-4 text-[hsl(var(--green))]" /> Wellness check-ins</CardTitle></CardHeader>
         <CardContent className="space-y-2">
           {checkins.length === 0 && <p className="text-sm text-muted-foreground">None yet.</p>}
           {checkins.map((c) => (
@@ -1319,7 +1319,7 @@ function HistoryPanel({ checkins, planId, patientId }: { checkins: any[]; planId
         </CardContent>
       </Card>
       <Card>
-        <CardHeader><CardTitle className="flex items-center gap-2"><History className="h-4 w-4 text-[hsl(var(--teal))]" /> Care Plan revisions</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="flex items-center gap-2"><History className="h-4 w-4 text-[hsl(var(--green))]" /> Care Plan revisions</CardTitle></CardHeader>
         <CardContent className="space-y-2">
           {history.length === 0 && <p className="text-sm text-muted-foreground">No revisions yet.</p>}
           {history.map((h) => (
@@ -1392,14 +1392,14 @@ export default function PatientDetail() {
         onStartSession={handleStartSession}
       />
 
-      <Link href="/patients" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--teal))] rounded">
+      <Link href="/patients" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--green))] rounded">
         <ArrowLeft className="h-4 w-4" /> Back to patients
       </Link>
 
       {/* Patient header */}
       <div className="flex flex-wrap gap-4 items-start justify-between">
         <div className="flex items-center gap-4">
-          <div className="h-14 w-14 rounded-full bg-teal-50 text-[hsl(var(--teal))] flex items-center justify-center font-bold text-lg shrink-0" aria-hidden="true">
+          <div className="h-14 w-14 rounded-full bg-teal-50 text-[hsl(var(--green))] flex items-center justify-center font-bold text-lg shrink-0" aria-hidden="true">
             {initials}
           </div>
           <div>
@@ -1416,7 +1416,7 @@ export default function PatientDetail() {
           <Button variant="outline" onClick={() => navigate(`/session/${p.id}`)}>
             <ClipboardList className="h-4 w-4 mr-1.5" /> Start session
           </Button>
-          <Button className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90" onClick={() => navigate(`/rx/${p.id}`)}>
+          <Button className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90" onClick={() => navigate(`/rx/${p.id}`)}>
             <Plus className="h-4 w-4 mr-1.5" /> Issue Wellness Rx
           </Button>
         </div>

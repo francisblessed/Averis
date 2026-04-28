@@ -78,7 +78,7 @@ function QualBar({ label, value }: { label: string; value: number }) {
         <span className="font-bold tabular-nums">{value}%</span>
       </div>
       <div className="h-2.5 bg-muted rounded-full overflow-hidden">
-        <div className="h-full rounded-full bg-[hsl(var(--teal))] transition-all" style={{ width: `${value}%` }} />
+        <div className="h-full rounded-full bg-[hsl(var(--green))] transition-all" style={{ width: `${value}%` }} />
       </div>
     </div>
   );

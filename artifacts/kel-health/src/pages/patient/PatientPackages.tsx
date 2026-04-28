@@ -88,7 +88,7 @@ function PackageList() {
     <div className="p-4 md:p-6 lg:p-8 space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-navy flex items-center gap-2">
-          <Package className="h-6 w-6 text-[hsl(var(--teal))]" />
+          <Package className="h-6 w-6 text-[hsl(var(--green))]" />
           My Wellness Packages
         </h1>
         <p className="text-muted-foreground mt-1 text-sm">Coordinated care bundles built for you by your providers.</p>
@@ -242,7 +242,7 @@ function PackageDetail({ id }: { id: string }) {
             <div className="space-y-2">
               <label className="text-sm font-medium text-navy">Payment option</label>
               <div className="space-y-2">
-                <label className="flex items-start gap-3 p-3 rounded-lg border-2 cursor-pointer transition-colors hover:bg-gray-50 border-[hsl(var(--teal))]">
+                <label className="flex items-start gap-3 p-3 rounded-lg border-2 cursor-pointer transition-colors hover:bg-gray-50 border-[hsl(var(--green))]">
                   <input
                     type="radio"
                     name="payment"
@@ -277,7 +277,7 @@ function PackageDetail({ id }: { id: string }) {
             </div>
 
             <Button
-              className="w-full bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90 text-white"
+              className="w-full bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90 text-white"
               onClick={handleCheckout}
               disabled={checkingOut}
             >

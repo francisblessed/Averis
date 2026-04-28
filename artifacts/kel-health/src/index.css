@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600;700&display=swap");
 @import "tailwindcss";
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
@@ -43,7 +43,9 @@
   --color-sidebar-ring: hsl(var(--sidebar-ring));
 
   --color-navy: hsl(var(--navy));
-  --color-teal: hsl(var(--teal));
+  --color-teal: hsl(var(--green));            /* teal alias → forest green */
+  --color-green: hsl(var(--green));
+  --color-green-deep: hsl(var(--green-deep));
   --color-coral: hsl(var(--coral));
   --color-mind: hsl(var(--mind));
   --color-body: hsl(var(--body));
@@ -51,65 +53,68 @@
   --color-spirit: hsl(var(--spirit));
   --color-community: hsl(var(--community));
 
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Geist", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 4px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
 }
 
 :root {
-  /* Clinical SaaS palette: deep navy, teal accent, coral CTA */
-  --background: 210 40% 98%;
-  --foreground: 215 60% 12%;
+  /* Kel × Village Hybrid palette */
+  --background: 60 20% 98%;           /* #FAFAF8 warm white */
+  --foreground: 7 19% 14%;            /* #2C201E warm dark */
 
   --card: 0 0% 100%;
-  --card-foreground: 215 60% 12%;
+  --card-foreground: 7 19% 14%;
 
   --popover: 0 0% 100%;
-  --popover-foreground: 215 60% 12%;
+  --popover-foreground: 7 19% 14%;
 
-  --primary: 215 60% 14%;            /* Deep Navy #0A1628 */
+  --primary: 215 60% 14%;             /* Navy #0A1628 — sidebar stays navy */
   --primary-foreground: 0 0% 100%;
 
-  --secondary: 175 100% 35%;         /* Teal #00B4A0 */
+  --secondary: 158 51% 28%;           /* Forest Green #277458 */
   --secondary-foreground: 0 0% 100%;
 
-  --accent: 6 88% 65%;               /* Coral #FF6B5C */
+  --accent: 10 57% 51%;               /* Coral #C8553D */
   --accent-foreground: 0 0% 100%;
 
-  --muted: 210 25% 95%;
-  --muted-foreground: 215 15% 40%;
+  --muted: 60 10% 95%;
+  --muted-foreground: 87 9% 42%;      /* #6B7562 warm muted */
 
   --destructive: 0 75% 55%;
   --destructive-foreground: 0 0% 100%;
 
-  --border: 210 20% 90%;
-  --input: 210 20% 88%;
-  --ring: 175 100% 35%;
+  --border: 40 12% 88%;               /* #E5E3DE warm border */
+  --input: 40 12% 86%;
+  --ring: 158 51% 28%;
 
   --navy: 215 60% 14%;
-  --teal: 175 100% 35%;
-  --coral: 6 88% 65%;
+  --teal: 158 51% 28%;                /* teal alias → forest green */
+  --green: 158 51% 28%;               /* Forest Green #277458 */
+  --green-deep: 162 42% 16%;          /* Deep Green #173D31 */
+  --coral: 10 57% 51%;
 
-  /* Domain colors */
-  --mind: 250 60% 55%;        /* indigo */
-  --body: 175 100% 35%;       /* teal */
-  --nutrition: 95 55% 45%;    /* sage green */
-  --spirit: 280 50% 55%;      /* purple */
-  --community: 6 88% 65%;     /* coral */
+  /* Domain colors — preserved */
+  --mind:      248 59% 67%;           /* indigo-violet #7F77DD */
+  --body:      158 51% 28%;           /* green (replaces teal) */
+  --nutrition: 90 44% 37%;            /* sage #639922 */
+  --spirit:    37 78% 41%;            /* amber #BA7517 */
+  --community: 213 64% 54%;           /* blue #378ADD */
 
   --sidebar: 215 60% 14%;
   --sidebar-foreground: 210 30% 92%;
   --sidebar-border: 215 50% 22%;
-  --sidebar-primary: 175 100% 35%;
+  --sidebar-primary: 158 51% 28%;     /* Green active state */
   --sidebar-primary-foreground: 0 0% 100%;
   --sidebar-accent: 215 50% 20%;
   --sidebar-accent-foreground: 0 0% 100%;
-  --sidebar-ring: 175 100% 35%;
+  --sidebar-ring: 158 51% 28%;
 
-  --radius: 0.625rem;
+  --radius: 1rem;                     /* 16px card radius */
 }
 
 .dark {
@@ -119,17 +124,17 @@
   --card-foreground: 210 30% 95%;
   --popover: 215 50% 12%;
   --popover-foreground: 210 30% 95%;
-  --primary: 175 100% 40%;
+  --primary: 158 51% 45%;
   --primary-foreground: 215 60% 8%;
-  --secondary: 175 100% 35%;
+  --secondary: 158 51% 35%;
   --secondary-foreground: 0 0% 100%;
-  --accent: 6 88% 65%;
+  --accent: 10 57% 55%;
   --accent-foreground: 0 0% 100%;
   --muted: 215 40% 18%;
   --muted-foreground: 210 20% 65%;
   --border: 215 40% 22%;
   --input: 215 40% 22%;
-  --ring: 175 100% 40%;
+  --ring: 158 51% 35%;
 }
 
 * {
@@ -146,6 +151,7 @@ body {
 }
 
 h1, h2, h3, h4, h5, h6 {
-  letter-spacing: -0.02em;
-  font-weight: 600;
+  font-family: var(--font-serif);
+  letter-spacing: -0.01em;
+  font-weight: 400;
 }

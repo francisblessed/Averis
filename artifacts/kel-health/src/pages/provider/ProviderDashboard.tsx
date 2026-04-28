@@ -29,7 +29,7 @@ function MilestoneCard() {
     setCelebrating(id);
     try {
       await api(`/provider-notifications/${id}/celebrate`, { method: "POST" });
-      toast.success("Celebration message sent!", { style: { background: "#00B4A0", color: "#fff" } });
+      toast.success("Celebration message sent!", { style: { background: "#277458", color: "#fff" } });
       await api(`/provider-notifications/${id}/read`, { method: "PUT" });
       load();
     } catch (e: any) {
@@ -49,14 +49,14 @@ function MilestoneCard() {
   const unread = notifs.filter((n) => !n.isRead);
 
   return (
-    <Card className="border-[hsl(var(--teal))]/30 bg-gradient-to-br from-teal/5 to-transparent">
+    <Card className="border-[hsl(var(--green))]/30 bg-gradient-to-br from-teal/5 to-transparent">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <CardTitle className="flex items-center gap-2 text-base">
-            <Bell className="h-5 w-5 text-[hsl(var(--teal))]" />
+            <Bell className="h-5 w-5 text-[hsl(var(--green))]" />
             Patient Milestones
             {unread.length > 0 && (
-              <Badge className="bg-[hsl(var(--teal))] text-white text-xs">{unread.length} new</Badge>
+              <Badge className="bg-[hsl(var(--green))] text-white text-xs">{unread.length} new</Badge>
             )}
           </CardTitle>
           {unread.length > 0 && (
@@ -70,7 +70,7 @@ function MilestoneCard() {
         {notifs.slice(0, 6).map((n) => (
           <div
             key={n.id}
-            className={`flex items-start gap-3 rounded-lg p-3 transition-colors ${n.isRead ? "bg-muted/30" : "bg-white border border-[hsl(var(--teal))]/20 shadow-sm"}`}
+            className={`flex items-start gap-3 rounded-lg p-3 transition-colors ${n.isRead ? "bg-muted/30" : "bg-white border border-[hsl(var(--green))]/20 shadow-sm"}`}
           >
             <span className="text-lg shrink-0 mt-0.5">{NOTIF_ICON[n.type] ?? "🎉"}</span>
             <div className="flex-1 min-w-0">
@@ -81,13 +81,13 @@ function MilestoneCard() {
                   <Button variant="outline" size="sm" className="h-7 text-xs">View profile <ArrowRight className="h-3 w-3 ml-1" /></Button>
                 </Link>
                 {n.celebrated ? (
-                  <span className="flex items-center gap-1 text-xs text-[hsl(var(--teal))] font-medium">
+                  <span className="flex items-center gap-1 text-xs text-[hsl(var(--green))] font-medium">
                     <CheckCircle2 className="h-3.5 w-3.5" /> Celebrated
                   </span>
                 ) : (
                   <Button
                     size="sm"
-                    className="h-7 text-xs bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90 text-white"
+                    className="h-7 text-xs bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90 text-white"
                     disabled={celebrating === n.id}
                     onClick={() => celebrate(n.id)}
                   >

@@ -26,7 +26,7 @@ function StarBar({ rating, label, teal }: { rating: number | null; label: string
       </div>
       <div className="flex gap-0.5">
         {[1, 2, 3, 4, 5].map((i) => (
-          <Star key={i} className={`h-4 w-4 ${rating != null && i <= Math.round(rating) ? (teal ? "fill-[hsl(var(--teal))] text-[hsl(var(--teal))]" : "fill-amber-400 text-amber-400") : "text-gray-200"}`} />
+          <Star key={i} className={`h-4 w-4 ${rating != null && i <= Math.round(rating) ? (teal ? "fill-[hsl(var(--green))] text-[hsl(var(--green))]" : "fill-amber-400 text-amber-400") : "text-gray-200"}`} />
         ))}
       </div>
     </div>
@@ -65,7 +65,7 @@ export default function MarketplaceDashboard() {
         body: JSON.stringify({ action }),
       });
       toast.success(action === "accept" ? "Connection accepted!" : "Request declined.", {
-        style: action === "accept" ? { background: "#00B4A0", color: "#fff" } : undefined,
+        style: action === "accept" ? { background: "#277458", color: "#fff" } : undefined,
       });
       setIncomingRequests((prev) => prev.filter((r) => r.id !== selectionId));
       if (action === "accept") {
@@ -83,7 +83,7 @@ export default function MarketplaceDashboard() {
     try {
       await api("/marketplace/my-profile/availability", { method: "PUT", body: JSON.stringify({ availabilityStatus: status }) });
       setProfile((p: any) => ({ ...p, availabilityStatus: status }));
-      toast.success("Availability updated.", { style: { background: "#00B4A0", color: "#fff" } });
+      toast.success("Availability updated.", { style: { background: "#277458", color: "#fff" } });
     } catch (e: any) {
       toast.error(e.message || "Could not update.");
     } finally {
@@ -136,7 +136,7 @@ export default function MarketplaceDashboard() {
               <p className="font-semibold text-amber-800">Your profile is not yet verified</p>
               <p className="text-sm text-amber-700 mt-1">Complete your application to be listed in the marketplace.</p>
               <Link href="/marketplace/join">
-                <Button className="mt-3 bg-[hsl(var(--teal))] text-white">Complete application</Button>
+                <Button className="mt-3 bg-[hsl(var(--green))] text-white">Complete application</Button>
               </Link>
             </CardContent>
           </Card>
@@ -174,14 +174,14 @@ export default function MarketplaceDashboard() {
 
       {/* No subscription banner */}
       {noSubscription && !paymentFailed && (
-        <div className="flex items-start gap-3 px-4 py-3 rounded-lg border border-[hsl(var(--teal))]/40 bg-[hsl(var(--teal))]/5">
-          <CreditCard className="h-5 w-5 text-[hsl(var(--teal))] shrink-0 mt-0.5" />
+        <div className="flex items-start gap-3 px-4 py-3 rounded-lg border border-[hsl(var(--green))]/40 bg-[hsl(var(--green))]/5">
+          <CreditCard className="h-5 w-5 text-[hsl(var(--green))] shrink-0 mt-0.5" />
           <div className="flex-1">
             <p className="text-sm font-semibold text-navy">Choose a subscription plan</p>
             <p className="text-xs text-muted-foreground mt-0.5">Select a plan to stay listed in the marketplace and connect with new patients.</p>
           </div>
           <Link href="/pricing">
-            <Button size="sm" className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90 text-white text-xs shrink-0">
+            <Button size="sm" className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90 text-white text-xs shrink-0">
               <Zap className="h-3 w-3 mr-1" />View plans
             </Button>
           </Link>
@@ -245,10 +245,10 @@ export default function MarketplaceDashboard() {
         <div className="flex-1 min-w-0">
           <h1 className="text-2xl font-bold text-navy">{profile.displayName}</h1>
           <div className="flex items-center gap-2 mt-1 flex-wrap">
-            <span className="text-sm text-[hsl(var(--teal))] font-medium">{profile.providerType}</span>
+            <span className="text-sm text-[hsl(var(--green))] font-medium">{profile.providerType}</span>
             <VerificationBadge tier={profile.verificationTier ?? "pending"} size="sm" showLabel={true} />
             {subscription?.subscriptionTier && (
-              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[hsl(var(--teal))]/10 text-[hsl(var(--teal))] capitalize">
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[hsl(var(--green))]/10 text-[hsl(var(--green))] capitalize">
                 {subscription.plan?.name ?? subscription.subscriptionTier} plan
               </span>
             )}
@@ -262,10 +262,10 @@ export default function MarketplaceDashboard() {
       {/* Quick stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
-          { label: "Connected patients", value: patientsData.length, icon: Users, color: "text-[hsl(var(--teal))]" },
+          { label: "Connected patients", value: patientsData.length, icon: Users, color: "text-[hsl(var(--green))]" },
           { label: "Total reviews", value: stats?.reviewCount ?? 0, icon: Star, color: "text-amber-500" },
           { label: "Overall rating", value: stats?.avgRating != null ? `${stats.avgRating.toFixed(1)}★` : "—", icon: Star, color: "text-amber-500" },
-          { label: "Cultural rating", value: stats?.avgCulturalRating != null ? `${stats.avgCulturalRating.toFixed(1)}★` : "—", icon: ShieldCheck, color: "text-[hsl(var(--teal))]" },
+          { label: "Cultural rating", value: stats?.avgCulturalRating != null ? `${stats.avgCulturalRating.toFixed(1)}★` : "—", icon: ShieldCheck, color: "text-[hsl(var(--green))]" },
         ].map(({ label, value, icon: Icon, color }) => (
           <Card key={label}>
             <CardContent className="p-4">
@@ -288,7 +288,7 @@ export default function MarketplaceDashboard() {
             key={t.id}
             onClick={() => setActiveTab(t.id as any)}
             className={`flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
-              activeTab === t.id ? "border-[hsl(var(--teal))] text-[hsl(var(--teal))]" : "border-transparent text-muted-foreground hover:text-foreground"
+              activeTab === t.id ? "border-[hsl(var(--green))] text-[hsl(var(--green))]" : "border-transparent text-muted-foreground hover:text-foreground"
             }`}
           >
             <t.icon className="h-3.5 w-3.5" />
@@ -340,7 +340,7 @@ export default function MarketplaceDashboard() {
                 <div className="space-y-2">
                   {patientsData.slice(0, 4).map((p: any) => (
                     <div key={p.id} className="flex items-center gap-2 text-sm">
-                      <div className="h-7 w-7 rounded-full bg-[hsl(var(--teal))]/10 text-[hsl(var(--teal))] flex items-center justify-center text-xs font-bold shrink-0">
+                      <div className="h-7 w-7 rounded-full bg-[hsl(var(--green))]/10 text-[hsl(var(--green))] flex items-center justify-center text-xs font-bold shrink-0">
                         {p.name?.[0] ?? "?"}
                       </div>
                       <span className="text-navy font-medium">
@@ -352,7 +352,7 @@ export default function MarketplaceDashboard() {
                     </div>
                   ))}
                   {patientsData.length > 4 && (
-                    <button onClick={() => setActiveTab("patients")} className="text-xs text-[hsl(var(--teal))] hover:underline">
+                    <button onClick={() => setActiveTab("patients")} className="text-xs text-[hsl(var(--green))] hover:underline">
                       View all {patientsData.length} →
                     </button>
                   )}
@@ -404,7 +404,7 @@ export default function MarketplaceDashboard() {
                     </Link>
                     {(subscription.subscriptionTier === "basic" || subscription.subscriptionTier === "pro") && (
                       <Link href="/pricing">
-                        <Button size="sm" className="text-xs bg-[hsl(var(--teal))] text-white hover:bg-[hsl(var(--teal))]/90">
+                        <Button size="sm" className="text-xs bg-[hsl(var(--green))] text-white hover:bg-[hsl(var(--green))]/90">
                           <Zap className="h-3 w-3 mr-1" />Upgrade
                         </Button>
                       </Link>
@@ -415,7 +415,7 @@ export default function MarketplaceDashboard() {
                 <>
                   <p className="text-xs text-muted-foreground">No active plan.</p>
                   <Link href="/pricing">
-                    <Button size="sm" className="text-xs bg-[hsl(var(--teal))] text-white hover:bg-[hsl(var(--teal))]/90">
+                    <Button size="sm" className="text-xs bg-[hsl(var(--green))] text-white hover:bg-[hsl(var(--green))]/90">
                       <Zap className="h-3 w-3 mr-1" />View plans
                     </Button>
                   </Link>
@@ -461,7 +461,7 @@ export default function MarketplaceDashboard() {
                     <div className="flex gap-2 mt-2">
                       <Button
                         size="sm"
-                        className="h-7 text-xs bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90 text-white"
+                        className="h-7 text-xs bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90 text-white"
                         disabled={respondingId === r.id}
                         onClick={() => respondToRequest(r.id, "accept")}
                       >
@@ -497,7 +497,7 @@ export default function MarketplaceDashboard() {
             <Card key={p.id}>
               <CardContent className="p-4">
                 <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-full bg-[hsl(var(--teal))]/10 text-[hsl(var(--teal))] flex items-center justify-center font-bold shrink-0">
+                  <div className="h-10 w-10 rounded-full bg-[hsl(var(--green))]/10 text-[hsl(var(--green))] flex items-center justify-center font-bold shrink-0">
                     {p.name?.[0] ?? "?"}
                   </div>
                   <div className="flex-1">
@@ -546,7 +546,7 @@ export default function MarketplaceDashboard() {
                     <div>
                       <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">Cultural</p>
                       <div className="flex">
-                        {[1,2,3,4,5].map((i) => <Star key={i} className={`h-3.5 w-3.5 ${i <= r.culturalRating ? "fill-[hsl(var(--teal))] text-[hsl(var(--teal))]" : "text-gray-200"}`} />)}
+                        {[1,2,3,4,5].map((i) => <Star key={i} className={`h-3.5 w-3.5 ${i <= r.culturalRating ? "fill-[hsl(var(--green))] text-[hsl(var(--green))]" : "text-gray-200"}`} />)}
                       </div>
                     </div>
                   </div>

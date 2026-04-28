@@ -40,14 +40,14 @@ function PracticeSettingsSection() {
     setSaving(true);
     await new Promise((r) => setTimeout(r, 600));
     setSaving(false);
-    toast.success("Practice settings saved.", { style: { background: "#00B4A0", color: "#fff" } });
+    toast.success("Practice settings saved.", { style: { background: "#277458", color: "#fff" } });
   };
 
   return (
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Building2 className="h-5 w-5 text-[hsl(var(--teal))]" aria-hidden="true" /> Practice Settings
+          <Building2 className="h-5 w-5 text-[hsl(var(--green))]" aria-hidden="true" /> Practice Settings
         </CardTitle>
         <CardDescription>Basic information about your practice.</CardDescription>
       </CardHeader>
@@ -71,7 +71,7 @@ function PracticeSettingsSection() {
           <Input id="practice-logo" type="file" accept="image/*" className="cursor-pointer" />
           <p className="text-xs text-muted-foreground mt-1">PNG or SVG, max 1MB. Displayed in patient-facing materials.</p>
         </div>
-        <Button onClick={save} disabled={saving} className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90">
+        <Button onClick={save} disabled={saving} className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90">
           {saving ? <><Loader2 className="h-4 w-4 animate-spin mr-1.5" aria-hidden="true" /> Saving…</> : <><Save className="h-4 w-4 mr-1.5" aria-hidden="true" /> Save Practice Settings</>}
         </Button>
       </CardContent>
@@ -93,7 +93,7 @@ function NotificationSettingsSection() {
     setSaving(true);
     await new Promise((r) => setTimeout(r, 400));
     setSaving(false);
-    toast.success("Notification preferences saved.", { style: { background: "#00B4A0", color: "#fff" } });
+    toast.success("Notification preferences saved.", { style: { background: "#277458", color: "#fff" } });
   };
 
   const notifications = [
@@ -118,7 +118,7 @@ function NotificationSettingsSection() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Bell className="h-5 w-5 text-[hsl(var(--teal))]" aria-hidden="true" /> Notification Settings
+          <Bell className="h-5 w-5 text-[hsl(var(--green))]" aria-hidden="true" /> Notification Settings
         </CardTitle>
         <CardDescription>Control which automated email reminders are sent to providers.</CardDescription>
       </CardHeader>
@@ -137,7 +137,7 @@ function NotificationSettingsSection() {
             />
           </div>
         ))}
-        <Button onClick={save} disabled={saving} className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90">
+        <Button onClick={save} disabled={saving} className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90">
           {saving ? <><Loader2 className="h-4 w-4 animate-spin mr-1.5" aria-hidden="true" /> Saving…</> : <><Save className="h-4 w-4 mr-1.5" aria-hidden="true" /> Save Notifications</>}
         </Button>
       </CardContent>
@@ -161,7 +161,7 @@ function UserManagementSection() {
     setInviting(false);
     setInviteEmail("");
     setShowInvite(false);
-    toast.success(`Invitation sent to ${inviteEmail}.`, { style: { background: "#00B4A0", color: "#fff" } });
+    toast.success(`Invitation sent to ${inviteEmail}.`, { style: { background: "#277458", color: "#fff" } });
   };
 
   return (
@@ -170,13 +170,13 @@ function UserManagementSection() {
         <div className="flex items-center justify-between">
           <div>
             <CardTitle className="flex items-center gap-2">
-              <Users className="h-5 w-5 text-[hsl(var(--teal))]" aria-hidden="true" /> User Management
+              <Users className="h-5 w-5 text-[hsl(var(--green))]" aria-hidden="true" /> User Management
             </CardTitle>
             <CardDescription className="mt-1">{providers.length} providers on staff.</CardDescription>
           </div>
           <Button
             size="sm"
-            className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90"
+            className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90"
             onClick={() => setShowInvite((v) => !v)}
           >
             <UserPlus className="h-3.5 w-3.5 mr-1.5" aria-hidden="true" /> Invite Provider
@@ -197,7 +197,7 @@ function UserManagementSection() {
                 required
               />
             </div>
-            <Button type="submit" disabled={inviting} className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90 shrink-0">
+            <Button type="submit" disabled={inviting} className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90 shrink-0">
               {inviting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : "Send invite"}
             </Button>
           </form>
@@ -211,7 +211,7 @@ function UserManagementSection() {
               </div>
               <div className="flex items-center gap-2">
                 <Badge variant="secondary">{p.patientCount} patients</Badge>
-                <Badge className="bg-[hsl(var(--teal))] text-white text-[10px]">Active</Badge>
+                <Badge className="bg-[hsl(var(--green))] text-white text-[10px]">Active</Badge>
               </div>
             </div>
           ))}
@@ -226,7 +226,7 @@ function AccountSection({ user, logout }: { user: any; logout: () => void }) {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <User className="h-5 w-5 text-[hsl(var(--teal))]" aria-hidden="true" /> Account
+          <User className="h-5 w-5 text-[hsl(var(--green))]" aria-hidden="true" /> Account
         </CardTitle>
         <CardDescription>Your personal account details.</CardDescription>
       </CardHeader>

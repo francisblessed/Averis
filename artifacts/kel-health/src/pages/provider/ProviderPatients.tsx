@@ -55,7 +55,7 @@ export default function ProviderPatients() {
     await new Promise((r) => setTimeout(r, 500));
     setPatients((prev) => prev.filter((p) => p.id !== id));
     setDeleting(null);
-    toast.success("Patient removed from panel.", { style: { background: "#00B4A0", color: "#fff" } });
+    toast.success("Patient removed from panel.", { style: { background: "#277458", color: "#fff" } });
   };
 
   return (
@@ -94,7 +94,7 @@ export default function ProviderPatients() {
                   <Link href={`/patients/${p.id}`}>
                     <Card className="hover:shadow-md transition-shadow cursor-pointer">
                       <CardContent className="p-4 flex items-center gap-4">
-                        <div className="h-11 w-11 rounded-full bg-teal/10 text-[hsl(var(--teal))] flex items-center justify-center font-semibold text-sm shrink-0" aria-hidden="true">
+                        <div className="h-11 w-11 rounded-full bg-teal/10 text-[hsl(var(--green))] flex items-center justify-center font-semibold text-sm shrink-0" aria-hidden="true">
                           {p.name?.split(" ").map((s: string) => s[0]).join("").slice(0, 2)}
                         </div>
                         <div className="flex-1 min-w-0">

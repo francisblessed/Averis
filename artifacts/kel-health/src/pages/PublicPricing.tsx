@@ -125,7 +125,7 @@ const FAQS = [
 
 function CheckMark({ val }: { val: boolean }) {
   return val
-    ? <Check className="h-4 w-4 text-[hsl(var(--teal))] mx-auto" />
+    ? <Check className="h-4 w-4 text-[hsl(var(--green))] mx-auto" />
     : <X className="h-4 w-4 text-gray-200 mx-auto" />;
 }
 
@@ -139,12 +139,12 @@ export default function PublicPricing() {
       {/* Nav */}
       <header className="bg-[#0A1628] px-6 py-4 flex items-center justify-between">
         <button onClick={() => navigate("/")} className="flex items-center gap-2">
-          <div className="h-8 w-8 rounded-lg bg-[hsl(var(--teal))] flex items-center justify-center text-white font-bold text-sm">K</div>
+          <div className="h-8 w-8 rounded-lg bg-[hsl(var(--green))] flex items-center justify-center text-white font-bold text-sm">K</div>
           <span className="text-white font-bold text-lg tracking-tight">Kel Health</span>
         </button>
         <div className="flex items-center gap-3">
           <Button variant="ghost" className="text-white hover:text-white hover:bg-white/10 text-sm" onClick={() => navigate("/login")}>Sign in</Button>
-          <Button className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90 text-white text-sm" onClick={() => navigate("/marketplace/join")}>Join as Provider</Button>
+          <Button className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90 text-white text-sm" onClick={() => navigate("/marketplace/join")}>Join as Provider</Button>
         </div>
       </header>
 
@@ -162,7 +162,7 @@ export default function PublicPricing() {
           <button
             onClick={() => setInterval("annual")}
             className={`px-5 py-2 rounded-full text-sm font-medium transition-all ${interval === "annual" ? "bg-white text-[#0A1628]" : "text-white/80 hover:text-white"}`}
-          >Annual <span className="text-[hsl(var(--teal))] font-semibold ml-1">Save ~17%</span></button>
+          >Annual <span className="text-[hsl(var(--green))] font-semibold ml-1">Save ~17%</span></button>
         </div>
       </div>
 
@@ -173,13 +173,13 @@ export default function PublicPricing() {
             <div
               key={plan.id}
               className={`bg-white rounded-2xl p-6 flex flex-col shadow-sm border-2 transition-all ${
-                plan.highlight ? "border-[hsl(var(--teal))] shadow-lg" : "border-gray-100"
+                plan.highlight ? "border-[hsl(var(--green))] shadow-lg" : "border-gray-100"
               }`}
             >
               {plan.badge ? (
                 <div className="mb-3">
                   <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider ${
-                    plan.highlight ? "bg-[hsl(var(--teal))]/10 text-[hsl(var(--teal))]" : "bg-[#0A1628]/10 text-[#0A1628]"
+                    plan.highlight ? "bg-[hsl(var(--green))]/10 text-[hsl(var(--green))]" : "bg-[#0A1628]/10 text-[#0A1628]"
                   }`}>{plan.badge}</span>
                 </div>
               ) : <div className="mb-3 h-6" />}
@@ -190,20 +190,20 @@ export default function PublicPricing() {
               <div className="mt-4 mb-6">
                 <span className="text-4xl font-bold text-[#0A1628]">${interval === "monthly" ? plan.monthly : plan.annual}</span>
                 <span className="text-sm text-gray-400 ml-1">/mo</span>
-                {interval === "annual" && <div className="text-xs text-[hsl(var(--teal))] mt-0.5">Billed annually</div>}
+                {interval === "annual" && <div className="text-xs text-[hsl(var(--green))] mt-0.5">Billed annually</div>}
               </div>
 
               <ul className="space-y-2 flex-1">
                 {plan.features.map((f) => (
                   <li key={f} className="flex items-start gap-2 text-sm text-gray-700">
-                    <Check className="h-3.5 w-3.5 text-[hsl(var(--teal))] shrink-0 mt-0.5" />
+                    <Check className="h-3.5 w-3.5 text-[hsl(var(--green))] shrink-0 mt-0.5" />
                     {f}
                   </li>
                 ))}
               </ul>
 
               <Button
-                className={`mt-6 w-full text-sm ${plan.highlight ? "bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90 text-white" : "bg-[#0A1628] hover:bg-[#0A1628]/90 text-white"}`}
+                className={`mt-6 w-full text-sm ${plan.highlight ? "bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90 text-white" : "bg-[#0A1628] hover:bg-[#0A1628]/90 text-white"}`}
                 onClick={() => navigate("/marketplace/join")}
               >
                 Get started
@@ -222,7 +222,7 @@ export default function PublicPricing() {
               <tr className="border-b border-gray-100">
                 <th className="text-left py-3 px-4 font-semibold text-gray-500 w-1/2">Feature</th>
                 {PLANS.map((p) => (
-                  <th key={p.id} className={`py-3 px-4 font-semibold text-center ${p.highlight ? "text-[hsl(var(--teal))]" : "text-[#0A1628]"}`}>{p.name}</th>
+                  <th key={p.id} className={`py-3 px-4 font-semibold text-center ${p.highlight ? "text-[hsl(var(--green))]" : "text-[#0A1628]"}`}>{p.name}</th>
                 ))}
               </tr>
             </thead>
@@ -272,7 +272,7 @@ export default function PublicPricing() {
         <p className="text-white/70 mt-2 text-sm">Not sure which plan is right for you? Reach out and we'll help you find the best fit.</p>
         <a
           href="mailto:providers@kel.health"
-          className="mt-6 inline-flex items-center gap-2 px-6 py-3 bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90 text-white font-semibold rounded-lg text-sm transition-colors"
+          className="mt-6 inline-flex items-center gap-2 px-6 py-3 bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90 text-white font-semibold rounded-lg text-sm transition-colors"
         >
           <Mail className="h-4 w-4" />
           Contact us at providers@kel.health

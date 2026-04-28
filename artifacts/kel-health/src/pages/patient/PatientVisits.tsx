@@ -109,7 +109,7 @@ export default function PatientVisits() {
           </p>
         </div>
         <Button
-          className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90 shrink-0"
+          className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90 shrink-0"
           onClick={() => setShowModal(true)}
         >
           <Plus className="h-4 w-4 mr-1.5" aria-hidden="true" /> Log a Visit
@@ -124,7 +124,7 @@ export default function PatientVisits() {
         <Card>
           <CardContent className="py-16 flex flex-col items-center gap-4 text-center">
             <div className="h-16 w-16 rounded-full bg-teal/10 flex items-center justify-center">
-              <MapPin className="h-8 w-8 text-[hsl(var(--teal))]" aria-hidden="true" />
+              <MapPin className="h-8 w-8 text-[hsl(var(--green))]" aria-hidden="true" />
             </div>
             <div>
               <p className="font-semibold text-navy">No visits logged yet</p>
@@ -132,7 +132,7 @@ export default function PatientVisits() {
                 Start tracking your wellness journey — log any gym visit, therapy session, yoga class, or community gathering.
               </p>
             </div>
-            <Button className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90" onClick={() => setShowModal(true)}>
+            <Button className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90" onClick={() => setShowModal(true)}>
               <Plus className="h-4 w-4 mr-1.5" aria-hidden="true" /> Log your first visit
             </Button>
           </CardContent>
@@ -241,7 +241,7 @@ function CheckInModal({ patientId, onClose, onSaved }: { patientId: string; onCl
         setCongratsMessage(result.congratsMessage);
         setStep("congrats");
       } else {
-        toast.success("Visit logged successfully.", { style: { background: "#00B4A0", color: "#fff" } });
+        toast.success("Visit logged successfully.", { style: { background: "#277458", color: "#fff" } });
         onClose();
       }
     } catch (err: any) {
@@ -256,15 +256,15 @@ function CheckInModal({ patientId, onClose, onSaved }: { patientId: string; onCl
       <DialogContent className="max-w-2xl p-0 overflow-hidden">
         <DialogHeader className="px-6 pt-5 pb-4 border-b">
           <DialogTitle className="flex items-center gap-2 text-navy">
-            <MapPin className="h-5 w-5 text-[hsl(var(--teal))]" aria-hidden="true" />
+            <MapPin className="h-5 w-5 text-[hsl(var(--green))]" aria-hidden="true" />
             Log a Wellness Visit
           </DialogTitle>
           <div className="flex items-center gap-2 mt-2" aria-label="Progress steps">
             {(["location", "map", "form"] as const).map((s, i) => (
               <div key={s} className="flex items-center gap-1">
                 <div className={`h-6 w-6 rounded-full flex items-center justify-center text-xs font-bold transition-colors
-                  ${step === s ? "bg-[hsl(var(--teal))] text-white" :
-                    (["location", "map", "form"].indexOf(step) > i ? "bg-[hsl(var(--teal))]/20 text-[hsl(var(--teal))]" : "bg-muted text-muted-foreground")}`}>
+                  ${step === s ? "bg-[hsl(var(--green))] text-white" :
+                    (["location", "map", "form"].indexOf(step) > i ? "bg-[hsl(var(--green))]/20 text-[hsl(var(--green))]" : "bg-muted text-muted-foreground")}`}>
                   {["location", "map", "form"].indexOf(step) > i ? <Check className="h-3 w-3" aria-hidden="true" /> : i + 1}
                 </div>
                 {i < 2 && <div className="h-px w-6 bg-border" aria-hidden="true" />}
@@ -312,7 +312,7 @@ function CheckInModal({ patientId, onClose, onSaved }: { patientId: string; onCl
                 <h2 className="text-xl font-bold text-navy">Visit Logged!</h2>
                 <p className="text-sm text-muted-foreground mt-2 max-w-xs leading-relaxed">{congratsMessage}</p>
               </div>
-              <Button className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90" onClick={onClose}>
+              <Button className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90" onClick={onClose}>
                 <Check className="h-4 w-4 mr-1.5" aria-hidden="true" /> Done
               </Button>
             </div>
@@ -329,7 +329,7 @@ function LocationStep({ onAllow, onSkip, loading, error }: {
   return (
     <div className="flex flex-col items-center gap-5 py-4 text-center">
       <div className="h-16 w-16 rounded-full bg-teal/10 flex items-center justify-center">
-        <Navigation className="h-8 w-8 text-[hsl(var(--teal))]" aria-hidden="true" />
+        <Navigation className="h-8 w-8 text-[hsl(var(--green))]" aria-hidden="true" />
       </div>
       <div>
         <h3 className="font-semibold text-navy text-lg">Find nearby wellness places</h3>
@@ -344,7 +344,7 @@ function LocationStep({ onAllow, onSkip, loading, error }: {
       )}
       <div className="flex gap-3">
         <Button
-          className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90"
+          className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90"
           onClick={onAllow}
           disabled={loading}
         >
@@ -381,7 +381,7 @@ function MapStep({ userPos, onSelect, onBack }: {
 
     const youMarker = L.circleMarker(userPos, {
       radius: 10,
-      fillColor: "#00B4A0",
+      fillColor: "#277458",
       color: "#fff",
       weight: 3,
       fillOpacity: 1,
@@ -514,11 +514,11 @@ function MapStep({ userPos, onSelect, onBack }: {
             return (
               <button
                 key={i}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs hover:bg-teal/10 hover:border-teal/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--teal))]"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs hover:bg-teal/10 hover:border-teal/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--green))]"
                 onClick={() => onSelect(p)}
                 aria-label={`Select ${p.name}`}
               >
-                <Icon className="h-3 w-3 text-[hsl(var(--teal))]" aria-hidden="true" />
+                <Icon className="h-3 w-3 text-[hsl(var(--green))]" aria-hidden="true" />
                 {p.name}
               </button>
             );
@@ -619,7 +619,7 @@ function FormStep({
       <div className="flex justify-between pt-2">
         <Button variant="ghost" onClick={onCancel}>Cancel</Button>
         <Button
-          className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90"
+          className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90"
           onClick={() => selectedPlace?.name ? onSubmit() : onSubmit(placeName, placeAddress)}
           disabled={!canSubmit || saving}
         >

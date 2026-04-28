@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 
 // ─── Brand colours ────────────────────────────────────────────────────────────
-const TEAL = "hsl(var(--teal))";
+const TEAL = "hsl(var(--green))";
 const NAVY = "#0A1628";
 
 const SESSION_FORMAT_COLORS: Record<string, string> = {
@@ -92,7 +92,7 @@ function ProviderCard({ provider, onBook }: { provider: any; onBook: (p: any) =>
             <div className="flex items-start justify-between gap-2 flex-wrap">
               <div>
                 <h3 className="font-bold text-navy text-base leading-snug">{provider.displayName}</h3>
-                <p className="text-sm text-[hsl(var(--teal))] font-medium">{provider.providerType}</p>
+                <p className="text-sm text-[hsl(var(--green))] font-medium">{provider.providerType}</p>
               </div>
               <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${avail.color}`}>
                 {avail.label}
@@ -168,7 +168,7 @@ function ProviderCard({ provider, onBook }: { provider: any; onBook: (p: any) =>
                   size="sm"
                   disabled={!isOpen}
                   onClick={() => onBook(provider)}
-                  className="ml-auto text-xs h-8 bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90 text-white"
+                  className="ml-auto text-xs h-8 bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90 text-white"
                 >
                   {isOpen ? "Request appointment" : "Waitlist full"}
                   {isOpen && <ChevronRight className="h-3 w-3 ml-0.5" />}
@@ -226,7 +226,7 @@ function BookingModal({ provider, onClose, onSuccess }: {
         <CardHeader className="flex flex-row items-start justify-between gap-4 pb-3">
           <div>
             <CardTitle className="text-navy text-lg leading-snug">Request appointment</CardTitle>
-            <p className="text-sm text-[hsl(var(--teal))] mt-0.5 font-medium">{provider.displayName}</p>
+            <p className="text-sm text-[hsl(var(--green))] mt-0.5 font-medium">{provider.displayName}</p>
           </div>
           <Button variant="ghost" size="icon" className="shrink-0" onClick={onClose}>
             <X className="h-4 w-4" />
@@ -287,7 +287,7 @@ function BookingModal({ provider, onClose, onSuccess }: {
               Cancel
             </Button>
             <Button
-              className="flex-1 bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90 text-white"
+              className="flex-1 bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90 text-white"
               onClick={submit}
               disabled={submitting}
             >
@@ -423,7 +423,7 @@ export default function PatientBook() {
             variant="outline"
             size="icon"
             onClick={() => setShowFilters((f) => !f)}
-            className={showFilters ? "border-[hsl(var(--teal))] text-[hsl(var(--teal))]" : ""}
+            className={showFilters ? "border-[hsl(var(--green))] text-[hsl(var(--green))]" : ""}
           >
             <Filter className="h-4 w-4" />
           </Button>

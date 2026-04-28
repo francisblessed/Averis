@@ -18,7 +18,7 @@ import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } f
 // ─── Brand data ───────────────────────────────────────────────────────────────
 const DOMAIN_META = [
   { key: "mindScore",      label: "Mind",      emoji: "🧠", color: "#7F77DD", Icon: Brain,     bg: "bg-purple-50",  border: "border-purple-200" },
-  { key: "bodyScore",      label: "Body",      emoji: "💚", color: "#00B4A0", Icon: Dumbbell,  bg: "bg-teal-50",    border: "border-teal-200"   },
+  { key: "bodyScore",      label: "Body",      emoji: "💚", color: "#277458", Icon: Dumbbell,  bg: "bg-teal-50",    border: "border-teal-200"   },
   { key: "nutritionScore", label: "Nutrition", emoji: "🌿", color: "#639922", Icon: Salad,     bg: "bg-green-50",   border: "border-green-200"  },
   { key: "spiritScore",    label: "Spirit",    emoji: "✨", color: "#BA7517", Icon: Sparkles,  bg: "bg-amber-50",   border: "border-amber-200"  },
   { key: "communityScore", label: "Community", emoji: "🤝", color: "#378ADD", Icon: Users,     bg: "bg-blue-50",    border: "border-blue-200"   },
@@ -47,7 +47,7 @@ const DOMAIN_SUGGESTIONS: Record<string, string[]> = {
 
 const PILLAR_LINES = [
   { key: "mindScore",      name: "Mind",      color: "#7F77DD" },
-  { key: "bodyScore",      name: "Body",      color: "#00B4A0" },
+  { key: "bodyScore",      name: "Body",      color: "#277458" },
   { key: "nutritionScore", name: "Nutrition", color: "#639922" },
   { key: "spiritScore",    name: "Spirit",    color: "#BA7517" },
   { key: "communityScore", name: "Community", color: "#378ADD" },
@@ -55,7 +55,7 @@ const PILLAR_LINES = [
 
 const CARE_PLAN_SECTIONS = [
   { key: "clinicalGoals",  label: "Mind",      color: "#7F77DD" },
-  { key: "movementPlan",   label: "Body",      color: "#00B4A0" },
+  { key: "movementPlan",   label: "Body",      color: "#277458" },
   { key: "nutritionGoals", label: "Nutrition", color: "#639922" },
   { key: "spiritGrounding",label: "Spirit",    color: "#BA7517" },
   { key: "supportNetwork", label: "Community", color: "#378ADD" },
@@ -85,7 +85,7 @@ function DomainScoreCards({ checkin }: { checkin: any }) {
     <div>
       <div className="flex items-center justify-between mb-3">
         <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Your 5 Pillar Scores</h2>
-        <Link href="/wellness-map" className="text-xs text-[hsl(var(--teal))] hover:underline">View full map →</Link>
+        <Link href="/wellness-map" className="text-xs text-[hsl(var(--green))] hover:underline">View full map →</Link>
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
         {DOMAIN_META.map(({ key, label, emoji, color, Icon, bg, border }) => {
@@ -125,7 +125,7 @@ function StreakAndLevelCard({ streakDays, level, lifetimePoints }: {
   const levelColor = level?.color ?? "#9CA3AF";
 
   return (
-    <Card className="border-[hsl(var(--teal))]/30">
+    <Card className="border-[hsl(var(--green))]/30">
       <CardContent className="p-4">
         <div className="flex items-center gap-4">
           {/* Streak */}
@@ -184,7 +184,7 @@ function RecentActivityLog({ activities }: { activities: any[] }) {
         <CardHeader className="pb-2">
           <div className="flex items-center justify-between">
             <CardTitle className="text-base flex items-center gap-2">
-              <Activity className="h-4 w-4 text-[hsl(var(--teal))]" />
+              <Activity className="h-4 w-4 text-[hsl(var(--green))]" />
               Recent Activity
             </CardTitle>
           </div>
@@ -201,10 +201,10 @@ function RecentActivityLog({ activities }: { activities: any[] }) {
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between">
           <CardTitle className="text-base flex items-center gap-2">
-            <Activity className="h-4 w-4 text-[hsl(var(--teal))]" />
+            <Activity className="h-4 w-4 text-[hsl(var(--green))]" />
             Recent Activity
           </CardTitle>
-          <Link href="/progress" className="text-xs text-[hsl(var(--teal))] hover:underline">View all →</Link>
+          <Link href="/progress" className="text-xs text-[hsl(var(--green))] hover:underline">View all →</Link>
         </div>
       </CardHeader>
       <CardContent className="space-y-0">
@@ -238,7 +238,7 @@ function RecentActivityLog({ activities }: { activities: any[] }) {
               <div className="text-right shrink-0">
                 <div className="text-xs text-muted-foreground">{new Date(a.loggedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</div>
                 {a.pointsEarned > 0 && (
-                  <div className="text-[10px] font-semibold text-[hsl(var(--teal))]">+{a.pointsEarned} pts</div>
+                  <div className="text-[10px] font-semibold text-[hsl(var(--green))]">+{a.pointsEarned} pts</div>
                 )}
               </div>
             </div>
@@ -256,7 +256,7 @@ function CarePlanSummary({ carePlan }: { carePlan: any }) {
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-base flex items-center gap-2">
-            <ClipboardList className="h-4 w-4 text-[hsl(var(--teal))]" />
+            <ClipboardList className="h-4 w-4 text-[hsl(var(--green))]" />
             Care Plan
           </CardTitle>
         </CardHeader>
@@ -276,10 +276,10 @@ function CarePlanSummary({ carePlan }: { carePlan: any }) {
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between">
           <CardTitle className="text-base flex items-center gap-2">
-            <ClipboardList className="h-4 w-4 text-[hsl(var(--teal))]" />
+            <ClipboardList className="h-4 w-4 text-[hsl(var(--green))]" />
             Care Plan
           </CardTitle>
-          <Link href="/care-plan" className="text-xs text-[hsl(var(--teal))] hover:underline">Full plan →</Link>
+          <Link href="/care-plan" className="text-xs text-[hsl(var(--green))] hover:underline">Full plan →</Link>
         </div>
       </CardHeader>
       <CardContent className="space-y-3">
@@ -289,7 +289,7 @@ function CarePlanSummary({ carePlan }: { carePlan: any }) {
             <span className="font-semibold text-navy">{pct}%</span>
           </div>
           <div className="w-full h-2 rounded-full bg-gray-200 overflow-hidden">
-            <div className="h-full rounded-full bg-[hsl(var(--teal))] transition-all" style={{ width: `${pct}%` }} />
+            <div className="h-full rounded-full bg-[hsl(var(--green))] transition-all" style={{ width: `${pct}%` }} />
           </div>
         </div>
         <div className="space-y-2">
@@ -335,7 +335,7 @@ function HolisticSnapshotCard({ checkins }: { checkins: any[] }) {
     <Card>
       <CardHeader className="pb-2">
         <div className="flex items-center gap-2">
-          <TrendingUp className="h-5 w-5 text-[hsl(var(--teal))]" />
+          <TrendingUp className="h-5 w-5 text-[hsl(var(--green))]" />
           <CardTitle className="text-base">Holistic Score Trends</CardTitle>
           <Badge variant="outline" className="text-xs ml-auto">All 5 Pillars</Badge>
         </div>
@@ -382,7 +382,7 @@ function WeeklyHighlightsCard() {
     <Card className="border-teal/30 bg-gradient-to-br from-teal/5 to-transparent">
       <CardHeader className="pb-3">
         <div className="flex items-center gap-2">
-          <TrendingUp className="h-5 w-5 text-[hsl(var(--teal))]" />
+          <TrendingUp className="h-5 w-5 text-[hsl(var(--green))]" />
           <CardTitle className="text-base">Your Week at a Glance</CardTitle>
           <Badge variant="outline" className="text-xs ml-auto">This Week</Badge>
         </div>
@@ -419,11 +419,11 @@ function QuickWinCard({ latest }: { latest: any }) {
   const suggestions = DOMAIN_SUGGESTIONS[domain] ?? [];
 
   return (
-    <Card className="border-[hsl(var(--teal))]/40 bg-gradient-to-br from-[hsl(var(--teal))]/8 to-transparent">
+    <Card className="border-[hsl(var(--green))]/40 bg-gradient-to-br from-[hsl(var(--green))]/8 to-transparent">
       <CardHeader className="pb-2">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-2">
-            <Target className="h-5 w-5 text-[hsl(var(--teal))]" />
+            <Target className="h-5 w-5 text-[hsl(var(--green))]" />
             <div>
               <CardTitle className="text-base">Your Monday Quick Win</CardTitle>
               <p className="text-xs text-muted-foreground mt-0.5">Personalized goal based on your latest wellness scores</p>
@@ -446,14 +446,14 @@ function QuickWinCard({ latest }: { latest: any }) {
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">3 suggested activities:</p>
           {suggestions.map((s) => (
             <div key={s} className="flex items-center gap-2 text-sm">
-              <span className="h-1.5 w-1.5 rounded-full bg-[hsl(var(--teal))] shrink-0" />
+              <span className="h-1.5 w-1.5 rounded-full bg-[hsl(var(--green))] shrink-0" />
               {s}
             </div>
           ))}
         </div>
         {done
-          ? <div className="flex items-center gap-2 text-sm text-[hsl(var(--teal))] font-medium"><CheckCircle2 className="h-4 w-4" /> Goal marked complete!</div>
-          : <Button size="sm" className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90 text-white" onClick={() => { localStorage.setItem(getWeekKey(), "1"); setDone(true); }}><CheckCircle2 className="h-4 w-4 mr-1.5" /> Mark complete</Button>
+          ? <div className="flex items-center gap-2 text-sm text-[hsl(var(--green))] font-medium"><CheckCircle2 className="h-4 w-4" /> Goal marked complete!</div>
+          : <Button size="sm" className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90 text-white" onClick={() => { localStorage.setItem(getWeekKey(), "1"); setDone(true); }}><CheckCircle2 className="h-4 w-4 mr-1.5" /> Mark complete</Button>
         }
       </CardContent>
     </Card>
@@ -515,7 +515,7 @@ export default function PatientDashboard() {
   if (!d) {
     return (
       <div className="p-8 flex items-center gap-3 text-muted-foreground">
-        <div className="h-5 w-5 rounded-full border-2 border-[hsl(var(--teal))] border-t-transparent animate-spin" />
+        <div className="h-5 w-5 rounded-full border-2 border-[hsl(var(--green))] border-t-transparent animate-spin" />
         Loading your dashboard…
       </div>
     );
@@ -567,11 +567,11 @@ export default function PatientDashboard() {
       {d.upcomingAppointment ? (
         <Card className="border-teal/30 bg-teal/5">
           <CardContent className="p-5 flex items-center gap-4">
-            <div className="h-12 w-12 rounded-full bg-[hsl(var(--teal))] flex items-center justify-center text-white shrink-0">
+            <div className="h-12 w-12 rounded-full bg-[hsl(var(--green))] flex items-center justify-center text-white shrink-0">
               <Calendar className="h-6 w-6" />
             </div>
             <div className="flex-1 min-w-0">
-              <div className="text-xs uppercase tracking-wider text-[hsl(var(--teal))] font-semibold">Upcoming visit</div>
+              <div className="text-xs uppercase tracking-wider text-[hsl(var(--green))] font-semibold">Upcoming visit</div>
               <div className="text-lg font-semibold text-navy">{fmtDate(d.upcomingAppointment.scheduledFor)}</div>
               <div className="text-sm text-muted-foreground">
                 with {d.provider?.name ?? "your provider"} ·{" "}
@@ -596,7 +596,7 @@ export default function PatientDashboard() {
               </p>
             </div>
             <Link href="/book" className="shrink-0">
-              <Button size="sm" className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90 text-white h-8 text-xs">Book visit</Button>
+              <Button size="sm" className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90 text-white h-8 text-xs">Book visit</Button>
             </Link>
           </CardContent>
         </Card>
@@ -608,7 +608,7 @@ export default function PatientDashboard() {
           <CardHeader>
             <div className="flex items-end justify-between">
               <CardTitle>Your Wellness Map</CardTitle>
-              <Link href="/wellness-map" className="text-sm text-[hsl(var(--teal))] hover:underline">View detail →</Link>
+              <Link href="/wellness-map" className="text-sm text-[hsl(var(--green))] hover:underline">View detail →</Link>
             </div>
             <p className="text-sm text-muted-foreground">
               {latest
@@ -632,10 +632,10 @@ export default function PatientDashboard() {
           <Card>
             <CardContent className="p-5">
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-lg bg-teal/10 text-[hsl(var(--teal))] flex items-center justify-center shrink-0"><FileText className="h-5 w-5" /></div>
+                <div className="h-10 w-10 rounded-lg bg-teal/10 text-[hsl(var(--green))] flex items-center justify-center shrink-0"><FileText className="h-5 w-5" /></div>
                 <div className="flex-1 min-w-0">
                   <div className="font-semibold text-navy">{d.activeRx.length} active Rx</div>
-                  <Link href="/rx" className="text-xs text-[hsl(var(--teal))] hover:underline">View prescriptions →</Link>
+                  <Link href="/rx" className="text-xs text-[hsl(var(--green))] hover:underline">View prescriptions →</Link>
                 </div>
               </div>
             </CardContent>
@@ -646,7 +646,7 @@ export default function PatientDashboard() {
                 <div className="h-10 w-10 rounded-lg bg-spirit/15 text-spirit flex items-center justify-center shrink-0"><Heart className="h-5 w-5" /></div>
                 <div className="flex-1 min-w-0">
                   <div className="font-semibold text-navy">Care Plan</div>
-                  <Link href="/care-plan" className="text-xs text-[hsl(var(--teal))] hover:underline">Review your plan →</Link>
+                  <Link href="/care-plan" className="text-xs text-[hsl(var(--green))] hover:underline">Review your plan →</Link>
                 </div>
               </div>
             </CardContent>
@@ -657,13 +657,13 @@ export default function PatientDashboard() {
                 <div className="h-10 w-10 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center shrink-0"><BookOpen className="h-5 w-5" /></div>
                 <div className="flex-1 min-w-0">
                   <div className="font-semibold text-navy">My Journal</div>
-                  <Link href="/journal" className="text-xs text-[hsl(var(--teal))] hover:underline">Write a new entry →</Link>
+                  <Link href="/journal" className="text-xs text-[hsl(var(--green))] hover:underline">Write a new entry →</Link>
                 </div>
               </div>
             </CardContent>
           </Card>
           <div className="grid grid-cols-2 gap-3">
-            <Link href="/book"><Button className="w-full bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90 text-white text-xs h-9"><Calendar className="h-3.5 w-3.5 mr-1" /> Book visit</Button></Link>
+            <Link href="/book"><Button className="w-full bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90 text-white text-xs h-9"><Calendar className="h-3.5 w-3.5 mr-1" /> Book visit</Button></Link>
             <Link href="/messages"><Button variant="outline" className="w-full text-xs h-9"><MessageSquare className="h-3.5 w-3.5 mr-1" /> Message</Button></Link>
           </div>
         </div>
@@ -678,10 +678,10 @@ export default function PatientDashboard() {
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between">
               <CardTitle className="text-base flex items-center gap-2">
-                <FileText className="h-4 w-4 text-[hsl(var(--teal))]" />
+                <FileText className="h-4 w-4 text-[hsl(var(--green))]" />
                 Active Wellness Rx
               </CardTitle>
-              <Link href="/rx" className="text-xs text-[hsl(var(--teal))] hover:underline">View all →</Link>
+              <Link href="/rx" className="text-xs text-[hsl(var(--green))] hover:underline">View all →</Link>
             </div>
           </CardHeader>
           <CardContent className="space-y-3">

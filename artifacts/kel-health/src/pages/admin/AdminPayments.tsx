@@ -23,7 +23,7 @@ type BillingStats = {
 
 const TIER_COLORS: Record<string, string> = {
   basic: "bg-gray-100 text-gray-700",
-  pro: "bg-[hsl(var(--teal))]/10 text-[hsl(var(--teal))]",
+  pro: "bg-[hsl(var(--green))]/10 text-[hsl(var(--green))]",
   clinical: "bg-navy/10 text-navy",
   enterprise: "bg-spirit/10 text-spirit",
 };
@@ -83,7 +83,7 @@ function CustomTooltip({ active, payload, label }: any) {
   return (
     <div className="bg-white border border-gray-100 rounded-lg shadow-lg px-3 py-2 text-xs">
       <div className="font-semibold text-navy mb-1">{label}</div>
-      <div className="text-[hsl(var(--teal))]">MRR: {fmt(payload[0].value)}</div>
+      <div className="text-[hsl(var(--green))]">MRR: {fmt(payload[0].value)}</div>
     </div>
   );
 }
@@ -173,9 +173,9 @@ export default function AdminPayments() {
               <Line
                 type="monotone"
                 dataKey="mrr"
-                stroke="hsl(var(--teal))"
+                stroke="hsl(var(--green))"
                 strokeWidth={2.5}
-                dot={{ fill: "hsl(var(--teal))", r: 3 }}
+                dot={{ fill: "hsl(var(--green))", r: 3 }}
                 activeDot={{ r: 5 }}
               />
             </LineChart>
@@ -203,7 +203,7 @@ export default function AdminPayments() {
                   </div>
                   <div className="h-2 rounded-full bg-gray-100 overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-[hsl(var(--teal))] transition-all"
+                      className="h-full rounded-full bg-[hsl(var(--green))] transition-all"
                       style={{ width: `${(count / maxCount) * 100}%` }}
                     />
                   </div>
@@ -266,8 +266,8 @@ export default function AdminPayments() {
         </Card>
         <Card>
           <CardContent className="p-5 flex items-center gap-4">
-            <div className="h-10 w-10 rounded-lg bg-[hsl(var(--teal))]/10 flex items-center justify-center shrink-0">
-              <Link2 className="h-5 w-5 text-[hsl(var(--teal))]" />
+            <div className="h-10 w-10 rounded-lg bg-[hsl(var(--green))]/10 flex items-center justify-center shrink-0">
+              <Link2 className="h-5 w-5 text-[hsl(var(--green))]" />
             </div>
             <div>
               <div className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Stripe Connect</div>

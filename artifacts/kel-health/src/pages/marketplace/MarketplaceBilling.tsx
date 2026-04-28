@@ -30,12 +30,12 @@ export default function MarketplaceBilling() {
     const params = new URLSearchParams(window.location.search);
     if (params.get("status") === "success") {
       toast.success("Subscription activated! Welcome to Kel Health.", {
-        style: { background: "#00B4A0", color: "#fff" },
+        style: { background: "#277458", color: "#fff" },
       });
     }
     if (params.get("connect") === "complete") {
       toast.success("Payout account connected! You can now receive payments.", {
-        style: { background: "#00B4A0", color: "#fff" },
+        style: { background: "#277458", color: "#fff" },
       });
     }
 
@@ -80,7 +80,7 @@ export default function MarketplaceBilling() {
 
   const tierColors: Record<string, string> = {
     basic: "bg-gray-100 text-gray-700",
-    pro: "bg-[hsl(var(--teal))]/10 text-[hsl(var(--teal))]",
+    pro: "bg-[hsl(var(--green))]/10 text-[hsl(var(--green))]",
     clinical: "bg-blue-50 text-blue-700",
     enterprise: "bg-purple-50 text-purple-700",
   };
@@ -131,7 +131,7 @@ export default function MarketplaceBilling() {
               <p className="font-semibold text-navy">No active subscription</p>
               <p className="text-sm text-muted-foreground mt-1">Choose a plan to get listed in the marketplace.</p>
             </div>
-            <Button onClick={() => navigate("/pricing")} className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90 text-white">
+            <Button onClick={() => navigate("/pricing")} className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90 text-white">
               <Zap className="h-4 w-4 mr-1.5" />View plans
             </Button>
           </CardContent>
@@ -183,7 +183,7 @@ export default function MarketplaceBilling() {
                 <ul className="grid sm:grid-cols-2 gap-1.5">
                   {sub.plan.features.slice(0, 6).map((f: string) => (
                     <li key={f} className="flex items-start gap-1.5 text-xs">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-[hsl(var(--teal))] shrink-0 mt-0.5" />
+                      <CheckCircle2 className="h-3.5 w-3.5 text-[hsl(var(--green))] shrink-0 mt-0.5" />
                       <span className="text-muted-foreground">{f}</span>
                     </li>
                   ))}
@@ -196,7 +196,7 @@ export default function MarketplaceBilling() {
                 <Button
                   size="sm"
                   variant="outline"
-                  className="text-xs text-[hsl(var(--teal))] border-[hsl(var(--teal))]"
+                  className="text-xs text-[hsl(var(--green))] border-[hsl(var(--green))]"
                   onClick={() => navigate("/pricing")}
                 >
                   <Zap className="h-3.5 w-3.5 mr-1" />
@@ -239,7 +239,7 @@ export default function MarketplaceBilling() {
                 <Button
                   onClick={startConnectOnboarding}
                   disabled={connectLoading || !sub.stripeConfigured}
-                  className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90 text-white text-sm"
+                  className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90 text-white text-sm"
                 >
                   {connectLoading ? (
                     <><Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" />Setting up…</>

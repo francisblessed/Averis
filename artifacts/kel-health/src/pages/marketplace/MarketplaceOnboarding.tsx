@@ -80,7 +80,7 @@ function MultiSelect({ label, options, value, onChange }: {
             key={o}
             type="button"
             onClick={() => toggle(o)}
-            className={`px-3 py-1 rounded-full text-xs border transition-colors ${value.includes(o) ? "bg-[hsl(var(--teal))] text-white border-transparent" : "border-border text-muted-foreground hover:border-[hsl(var(--teal))] hover:text-[hsl(var(--teal))]"}`}
+            className={`px-3 py-1 rounded-full text-xs border transition-colors ${value.includes(o) ? "bg-[hsl(var(--green))] text-white border-transparent" : "border-border text-muted-foreground hover:border-[hsl(var(--green))] hover:text-[hsl(var(--green))]"}`}
           >
             {o}
           </button>
@@ -102,7 +102,7 @@ function AgreementCheck({ id, checked, onCheckedChange, label, required = true }
   id: string; checked: boolean; onCheckedChange: (v: boolean) => void; label: React.ReactNode; required?: boolean;
 }) {
   return (
-    <div className={`flex items-start gap-3 p-4 rounded-lg border transition-colors ${checked ? "border-[hsl(var(--teal))]/40 bg-[hsl(var(--teal))]/5" : "border-border"}`}>
+    <div className={`flex items-start gap-3 p-4 rounded-lg border transition-colors ${checked ? "border-[hsl(var(--green))]/40 bg-[hsl(var(--green))]/5" : "border-border"}`}>
       <Checkbox id={id} checked={checked} onCheckedChange={(v) => onCheckedChange(!!v)} className="mt-0.5 shrink-0" />
       <label htmlFor={id} className="text-sm cursor-pointer">
         {label}
@@ -178,7 +178,7 @@ export default function MarketplaceOnboarding() {
         body: JSON.stringify({ ...form, onboardingStep: ns }),
       });
       if (nextStep) setStep(nextStep);
-      toast.success("Progress saved.", { style: { background: "#00B4A0", color: "#fff" } });
+      toast.success("Progress saved.", { style: { background: "#277458", color: "#fff" } });
     } catch (e: any) {
       toast.error(e.message || "Could not save.");
     } finally {
@@ -191,7 +191,7 @@ export default function MarketplaceOnboarding() {
     try {
       await api("/marketplace/onboarding", { method: "PUT", body: JSON.stringify({ ...form, onboardingStep: 9 }) });
       await api("/marketplace/submit", { method: "POST" });
-      toast.success("Application submitted! We'll review your profile within 3–5 business days.", { style: { background: "#00B4A0", color: "#fff" }, duration: 6000 });
+      toast.success("Application submitted! We'll review your profile within 3–5 business days.", { style: { background: "#277458", color: "#fff" }, duration: 6000 });
       navigate("/");
     } catch (e: any) {
       toast.error(e.message || "Submission failed. Please check all required agreements.");
@@ -207,7 +207,7 @@ export default function MarketplaceOnboarding() {
       <div className="min-h-screen grid place-items-center p-6" style={{ backgroundColor: "#0A1628" }}>
         <Card className="w-full max-w-md text-center">
           <CardContent className="p-10 space-y-4">
-            <div className="h-16 w-16 rounded-full bg-teal/10 text-[hsl(var(--teal))] flex items-center justify-center mx-auto">
+            <div className="h-16 w-16 rounded-full bg-teal/10 text-[hsl(var(--green))] flex items-center justify-center mx-auto">
               <Send className="h-8 w-8" />
             </div>
             <h2 className="text-2xl font-bold text-navy">Application Under Review</h2>
@@ -228,7 +228,7 @@ export default function MarketplaceOnboarding() {
         {/* Header */}
         <div className="text-center space-y-1">
           <div className="flex justify-center mb-3">
-            <div className="h-10 w-10 rounded-xl bg-[#00B4A0] flex items-center justify-center">
+            <div className="h-10 w-10 rounded-xl bg-[#277458] flex items-center justify-center">
               <span className="text-white font-black text-base">K</span>
             </div>
           </div>
@@ -243,7 +243,7 @@ export default function MarketplaceOnboarding() {
             <span>{pct}% complete</span>
           </div>
           <div className="w-full h-2 rounded-full bg-border overflow-hidden">
-            <div className="h-full rounded-full bg-[hsl(var(--teal))] transition-all duration-500" style={{ width: `${pct}%` }} />
+            <div className="h-full rounded-full bg-[hsl(var(--green))] transition-all duration-500" style={{ width: `${pct}%` }} />
           </div>
           <div className="flex items-center gap-1">
             {STEPS.map((s) => (
@@ -253,7 +253,7 @@ export default function MarketplaceOnboarding() {
                 onClick={() => s.num < step && setStep(s.num)}
                 title={s.label}
                 className={`flex-1 h-1.5 rounded-full transition-colors ${
-                  s.num < step ? "bg-[hsl(var(--teal))] cursor-pointer" :
+                  s.num < step ? "bg-[hsl(var(--green))] cursor-pointer" :
                   s.num === step ? "bg-navy" : "bg-border cursor-default"
                 }`}
               />
@@ -264,10 +264,10 @@ export default function MarketplaceOnboarding() {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
-              {step === 6 && <FileText className="h-5 w-5 text-[hsl(var(--teal))]" />}
-              {step === 7 && <ShieldCheck className="h-5 w-5 text-[hsl(var(--teal))]" />}
-              {step === 8 && <Link2 className="h-5 w-5 text-[hsl(var(--teal))]" />}
-              {step === 9 && <Scale className="h-5 w-5 text-[hsl(var(--teal))]" />}
+              {step === 6 && <FileText className="h-5 w-5 text-[hsl(var(--green))]" />}
+              {step === 7 && <ShieldCheck className="h-5 w-5 text-[hsl(var(--green))]" />}
+              {step === 8 && <Link2 className="h-5 w-5 text-[hsl(var(--green))]" />}
+              {step === 9 && <Scale className="h-5 w-5 text-[hsl(var(--green))]" />}
               Step {step} — {STEPS[step - 1].label}
             </CardTitle>
           </CardHeader>
@@ -283,14 +283,14 @@ export default function MarketplaceOnboarding() {
                     { val: "business",   Icon: Building2, title: "Business / Organization",   desc: "A gym, wellness center, spa, clinic, or community group." },
                   ].map(({ val, Icon, title, desc }) => (
                     <button key={val} type="button" onClick={() => set("accountType", val)}
-                      className={`p-5 rounded-xl border-2 text-left transition-all ${form.accountType === val ? "border-[hsl(var(--teal))] bg-[hsl(var(--teal))]/5" : "border-border hover:border-[hsl(var(--teal))]/40"}`}>
-                      <Icon className={`h-6 w-6 mb-2 ${form.accountType === val ? "text-[hsl(var(--teal))]" : "text-muted-foreground"}`} />
+                      className={`p-5 rounded-xl border-2 text-left transition-all ${form.accountType === val ? "border-[hsl(var(--green))] bg-[hsl(var(--green))]/5" : "border-border hover:border-[hsl(var(--green))]/40"}`}>
+                      <Icon className={`h-6 w-6 mb-2 ${form.accountType === val ? "text-[hsl(var(--green))]" : "text-muted-foreground"}`} />
                       <div className="font-semibold text-navy">{title}</div>
                       <div className="text-xs text-muted-foreground mt-1">{desc}</div>
                     </button>
                   ))}
                 </div>
-                <Button onClick={() => save(2)} disabled={saving} className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90 text-white">
+                <Button onClick={() => save(2)} disabled={saving} className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90 text-white">
                   {saving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}Continue <ChevronRight className="h-4 w-4 ml-1" />
                 </Button>
               </div>
@@ -352,7 +352,7 @@ export default function MarketplaceOnboarding() {
                 </div>
                 <div className="flex gap-3">
                   <Button variant="outline" onClick={() => setStep(1)}>Back</Button>
-                  <Button onClick={() => save(3)} disabled={saving || !form.displayName || !form.providerType || !form.statesOfPractice.length} className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90 text-white">
+                  <Button onClick={() => save(3)} disabled={saving || !form.displayName || !form.providerType || !form.statesOfPractice.length} className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90 text-white">
                     {saving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}Save & continue <ChevronRight className="h-4 w-4 ml-1" />
                   </Button>
                 </div>
@@ -384,7 +384,7 @@ export default function MarketplaceOnboarding() {
                 </div>
                 <div className="flex gap-3">
                   <Button variant="outline" onClick={() => setStep(2)}>Back</Button>
-                  <Button onClick={() => save(4)} disabled={saving || !form.languagesSpoken.length} className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90 text-white">
+                  <Button onClick={() => save(4)} disabled={saving || !form.languagesSpoken.length} className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90 text-white">
                     {saving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}Save & continue <ChevronRight className="h-4 w-4 ml-1" />
                   </Button>
                 </div>
@@ -412,7 +412,7 @@ export default function MarketplaceOnboarding() {
                   </div>
                 </div>
                 <MultiSelect label="Insurance / payment accepted" options={INSURANCE} value={form.insuranceAccepted} onChange={(v) => set("insuranceAccepted", v)} />
-                <div className="flex items-start gap-3 p-3 rounded-lg border border-[hsl(var(--teal))]/30 bg-[hsl(var(--teal))]/5">
+                <div className="flex items-start gap-3 p-3 rounded-lg border border-[hsl(var(--green))]/30 bg-[hsl(var(--green))]/5">
                   <Checkbox id="acceptsWellnessRx" checked={form.acceptsWellnessRx} onCheckedChange={(v) => set("acceptsWellnessRx", !!v)} className="mt-0.5" />
                   <div>
                     <Label htmlFor="acceptsWellnessRx" className="cursor-pointer font-semibold text-sm">Accept Wellness Rx referrals from Kel Health providers</Label>
@@ -421,7 +421,7 @@ export default function MarketplaceOnboarding() {
                 </div>
                 <div className="flex gap-3">
                   <Button variant="outline" onClick={() => setStep(3)}>Back</Button>
-                  <Button onClick={() => save(5)} disabled={saving || !form.servicesOffered.length || !form.ageGroupsServed.length || !form.sessionFormats.length} className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90 text-white">
+                  <Button onClick={() => save(5)} disabled={saving || !form.servicesOffered.length || !form.ageGroupsServed.length || !form.sessionFormats.length} className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90 text-white">
                     {saving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}Save & continue <ChevronRight className="h-4 w-4 ml-1" />
                   </Button>
                 </div>
@@ -435,7 +435,7 @@ export default function MarketplaceOnboarding() {
                   <Label>Professional headshot URL</Label>
                   <Input value={form.headshot} onChange={(e) => set("headshot", e.target.value)} placeholder="https://example.com/photo.jpg" />
                   <p className="text-xs text-muted-foreground">Required for the Verified badge. Must show your face clearly.</p>
-                  {form.headshot && <img src={form.headshot} alt="Preview" className="h-24 w-24 rounded-full object-cover border-2 border-[hsl(var(--teal))]/30 mt-2" onError={(e) => (e.currentTarget.style.display = "none")} />}
+                  {form.headshot && <img src={form.headshot} alt="Preview" className="h-24 w-24 rounded-full object-cover border-2 border-[hsl(var(--green))]/30 mt-2" onError={(e) => (e.currentTarget.style.display = "none")} />}
                 </div>
                 <div className="space-y-1">
                   <Label>Professional bio * <span className="text-xs font-normal text-muted-foreground">(500 words max)</span></Label>
@@ -452,7 +452,7 @@ export default function MarketplaceOnboarding() {
                 </div>
                 <div className="flex gap-3">
                   <Button variant="outline" onClick={() => setStep(4)}>Back</Button>
-                  <Button onClick={() => save(6)} disabled={saving || !form.bio} className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90 text-white">
+                  <Button onClick={() => save(6)} disabled={saving || !form.bio} className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90 text-white">
                     {saving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}Save & continue <ChevronRight className="h-4 w-4 ml-1" />
                   </Button>
                 </div>
@@ -467,7 +467,7 @@ export default function MarketplaceOnboarding() {
                 </p>
 
                 <div className="space-y-4 border rounded-lg p-4 bg-white">
-                  <h3 className="font-semibold text-navy flex items-center gap-2"><FileText className="h-4 w-4 text-[hsl(var(--teal))]" /> Primary Credential Document</h3>
+                  <h3 className="font-semibold text-navy flex items-center gap-2"><FileText className="h-4 w-4 text-[hsl(var(--green))]" /> Primary Credential Document</h3>
                   <p className="text-xs text-muted-foreground">
                     <strong>Clinical providers</strong> — current license matching your listed state(s).<br />
                     <strong>Wellness providers</strong> — certification document (Yoga Alliance, NASM, ACE, etc.).<br />
@@ -498,7 +498,7 @@ export default function MarketplaceOnboarding() {
 
                 <div className="flex gap-3">
                   <Button variant="outline" onClick={() => setStep(5)}>Back</Button>
-                  <Button onClick={() => save(7)} disabled={saving} className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90 text-white">
+                  <Button onClick={() => save(7)} disabled={saving} className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90 text-white">
                     {saving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}Save & continue <ChevronRight className="h-4 w-4 ml-1" />
                   </Button>
                 </div>
@@ -537,7 +537,7 @@ export default function MarketplaceOnboarding() {
                 )}
                 <div className="flex gap-3">
                   <Button variant="outline" onClick={() => setStep(6)}>Back</Button>
-                  <Button onClick={() => save(8)} disabled={saving} className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90 text-white">
+                  <Button onClick={() => save(8)} disabled={saving} className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90 text-white">
                     {saving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}Save & continue <ChevronRight className="h-4 w-4 ml-1" />
                   </Button>
                 </div>
@@ -586,7 +586,7 @@ export default function MarketplaceOnboarding() {
                 </div>
 
                 <div className="border rounded-lg p-4 space-y-4 bg-white">
-                  <h3 className="font-semibold text-navy flex items-center gap-2"><Link2 className="h-4 w-4 text-[hsl(var(--teal))]" /> Public profile links</h3>
+                  <h3 className="font-semibold text-navy flex items-center gap-2"><Link2 className="h-4 w-4 text-[hsl(var(--green))]" /> Public profile links</h3>
                   <p className="text-xs text-muted-foreground">Link your existing profiles so patients can research you further.</p>
                   <div className="grid sm:grid-cols-2 gap-3">
                     {[
@@ -608,7 +608,7 @@ export default function MarketplaceOnboarding() {
 
                 <div className="flex gap-3">
                   <Button variant="outline" onClick={() => setStep(7)}>Back</Button>
-                  <Button onClick={() => save(9)} disabled={saving} className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90 text-white">
+                  <Button onClick={() => save(9)} disabled={saving} className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90 text-white">
                     {saving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}Save & continue <ChevronRight className="h-4 w-4 ml-1" />
                   </Button>
                 </div>
@@ -625,33 +625,33 @@ export default function MarketplaceOnboarding() {
                     id="conduct"
                     checked={form.agreementConductSigned}
                     onCheckedChange={(v) => set("agreementConductSigned", v)}
-                    label={<>I agree to the <span className="text-[hsl(var(--teal))] font-semibold cursor-pointer hover:underline">Kel Provider Code of Conduct</span>. I commit to providing ethical, respectful, and professional services to all patients, regardless of background, identity, or belief.</>}
+                    label={<>I agree to the <span className="text-[hsl(var(--green))] font-semibold cursor-pointer hover:underline">Kel Provider Code of Conduct</span>. I commit to providing ethical, respectful, and professional services to all patients, regardless of background, identity, or belief.</>}
                   />
                   <AgreementCheck
                     id="cultural"
                     checked={form.agreementCulturalSigned}
                     onCheckedChange={(v) => set("agreementCulturalSigned", v)}
-                    label={<>I commit to <span className="text-[hsl(var(--teal))] font-semibold cursor-pointer hover:underline">culturally affirming practice</span>. I will actively work to understand and honor the cultural identities, faith traditions, and lived experiences of the patients I serve, and will not discriminate based on race, ethnicity, religion, gender identity, sexual orientation, or national origin.</>}
+                    label={<>I commit to <span className="text-[hsl(var(--green))] font-semibold cursor-pointer hover:underline">culturally affirming practice</span>. I will actively work to understand and honor the cultural identities, faith traditions, and lived experiences of the patients I serve, and will not discriminate based on race, ethnicity, religion, gender identity, sexual orientation, or national origin.</>}
                   />
                   {form.acceptsWellnessRx && (
                     <AgreementCheck
                       id="wellnessrx"
                       checked={form.agreementWellnessRxSigned}
                       onCheckedChange={(v) => set("agreementWellnessRxSigned", v)}
-                      label={<>I agree to the <span className="text-[hsl(var(--teal))] font-semibold cursor-pointer hover:underline">Wellness Rx Referral Protocol</span>. I understand that patients referred via Wellness Rx are under the care of a licensed Kel Health provider, and I will coordinate appropriately and flag any clinical concerns.</>}
+                      label={<>I agree to the <span className="text-[hsl(var(--green))] font-semibold cursor-pointer hover:underline">Wellness Rx Referral Protocol</span>. I understand that patients referred via Wellness Rx are under the care of a licensed Kel Health provider, and I will coordinate appropriately and flag any clinical concerns.</>}
                     />
                   )}
                   <AgreementCheck
                     id="tos"
                     checked={form.agreementTosSigned}
                     onCheckedChange={(v) => set("agreementTosSigned", v)}
-                    label={<>I agree to the <span className="text-[hsl(var(--teal))] font-semibold cursor-pointer hover:underline">Kel Provider Terms of Service</span>. I understand that Kel Health may remove my profile for violations of these terms or the Code of Conduct.</>}
+                    label={<>I agree to the <span className="text-[hsl(var(--green))] font-semibold cursor-pointer hover:underline">Kel Provider Terms of Service</span>. I understand that Kel Health may remove my profile for violations of these terms or the Code of Conduct.</>}
                   />
                   <AgreementCheck
                     id="privacy"
                     checked={form.agreementPrivacySigned}
                     onCheckedChange={(v) => set("agreementPrivacySigned", v)}
-                    label={<>I agree to the <span className="text-[hsl(var(--teal))] font-semibold cursor-pointer hover:underline">Kel Privacy Policy</span>. I understand how patient and provider data is collected, stored, and used on the platform.</>}
+                    label={<>I agree to the <span className="text-[hsl(var(--green))] font-semibold cursor-pointer hover:underline">Kel Privacy Policy</span>. I understand how patient and provider data is collected, stored, and used on the platform.</>}
                   />
                 </div>
 

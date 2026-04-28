@@ -39,7 +39,7 @@ export default function NewSession() {
           return (
             <Card key={p.id} className="hover:shadow-sm transition-shadow">
               <CardContent className="p-4 flex items-center gap-4">
-                <div className="h-11 w-11 rounded-full bg-teal/15 text-[hsl(var(--teal))] flex items-center justify-center font-semibold">
+                <div className="h-11 w-11 rounded-full bg-teal/15 text-[hsl(var(--green))] flex items-center justify-center font-semibold">
                   {p.name?.split(" ").map((s: string) => s[0]).join("").slice(0, 2)}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -49,7 +49,7 @@ export default function NewSession() {
                   </div>
                 </div>
                 <Link href={`/session/${p.id}`}>
-                  <Button size="sm" className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90 text-white">
+                  <Button size="sm" className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90 text-white">
                     <ClipboardList className="h-4 w-4 mr-1.5" /> Start
                     <ArrowRight className="h-4 w-4 ml-1" />
                   </Button>

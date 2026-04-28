@@ -23,7 +23,7 @@ export default function AdminProviders() {
     await new Promise((r) => setTimeout(r, 600));
     setProviders((prev) => prev.filter((p) => p.id !== id));
     setRemoving(null);
-    toast.success("Provider removed from practice.", { style: { background: "#00B4A0", color: "#fff" } });
+    toast.success("Provider removed from practice.", { style: { background: "#277458", color: "#fff" } });
   };
 
   return (

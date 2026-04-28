@@ -22,7 +22,7 @@ import {
 // ─── Brand colours ────────────────────────────────────────────────────────────
 const PILLAR = {
   Mind:      { color: "#7F77DD", bg: "bg-purple-50",  border: "border-purple-200",  Icon: Brain     },
-  Body:      { color: "#00B4A0", bg: "bg-teal-50",    border: "border-teal-200",    Icon: Dumbbell  },
+  Body:      { color: "#277458", bg: "bg-teal-50",    border: "border-teal-200",    Icon: Dumbbell  },
   Nutrition: { color: "#639922", bg: "bg-green-50",   border: "border-green-200",   Icon: Salad     },
   Spirit:    { color: "#BA7517", bg: "bg-amber-50",   border: "border-amber-200",   Icon: Sparkles  },
   Community: { color: "#378ADD", bg: "bg-blue-50",    border: "border-blue-200",    Icon: Users     },

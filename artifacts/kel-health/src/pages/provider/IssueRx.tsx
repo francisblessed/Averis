@@ -50,7 +50,7 @@ export default function IssueRx() {
       a.download = `wellness-rx-${rx.id.slice(0, 8)}.pdf`;
       a.click();
       URL.revokeObjectURL(url);
-      toast.success("Wellness Rx issued.", { style: { background: "#00B4A0", color: "#fff" } });
+      toast.success("Wellness Rx issued.", { style: { background: "#277458", color: "#fff" } });
       navigate(`/patients/${id}`);
     } catch (err: any) {
       toast.error(err.message || "Failed to issue Rx.", { style: { background: "#E8593C", color: "#fff" } });
@@ -73,7 +73,7 @@ export default function IssueRx() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <FileText className="h-5 w-5 text-[hsl(var(--teal))]" /> Prescription details
+            <FileText className="h-5 w-5 text-[hsl(var(--green))]" /> Prescription details
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -110,7 +110,7 @@ export default function IssueRx() {
           <Button
             onClick={submit}
             disabled={saving || !serviceType || !rationale}
-            className="bg-[hsl(var(--teal))] hover:bg-[hsl(var(--teal))]/90 flex items-center gap-2"
+            className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90 flex items-center gap-2"
           >
             {saving ? (
               <><Loader2 className="h-4 w-4 animate-spin" /> Issuing…</>

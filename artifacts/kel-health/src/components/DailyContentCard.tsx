@@ -82,7 +82,7 @@ export function DailyContentCard() {
       const result = await api(`/daily-content/${content.id}/save`, { method: "POST" });
       setIsSaved(result.saved);
       toast(result.saved ? "Saved to your collection" : "Removed from saved", {
-        style: { background: result.saved ? "#00B4A0" : undefined, color: result.saved ? "white" : undefined },
+        style: { background: result.saved ? "#277458" : undefined, color: result.saved ? "white" : undefined },
       });
     } catch {
       toast("Could not save — please try again", { style: { background: "#E8593C", color: "white" } });
@@ -92,7 +92,7 @@ export function DailyContentCard() {
   const handleShare = () => {
     const text = `"${content.quoteText}"\n— ${content.source}`;
     navigator.clipboard.writeText(text).then(() => {
-      toast("Copied to clipboard", { style: { background: "#00B4A0", color: "white" } });
+      toast("Copied to clipboard", { style: { background: "#277458", color: "white" } });
     }).catch(() => {
       toast("Could not copy to clipboard", { style: { background: "#E8593C", color: "white" } });
     });
@@ -111,7 +111,7 @@ export function DailyContentCard() {
           domainTag: domain,
         }),
       });
-      toast("Reflection saved to your private journal", { style: { background: "#00B4A0", color: "white" } });
+      toast("Reflection saved to your private journal", { style: { background: "#277458", color: "white" } });
       setReflectText("");
       setShowReflect(false);
     } catch {
@@ -194,7 +194,7 @@ export function DailyContentCard() {
               <div className="flex gap-2">
                 <Button
                   size="sm"
-                  className="bg-[hsl(var(--teal))] text-white hover:bg-[hsl(var(--teal))]/90"
+                  className="bg-[hsl(var(--green))] text-white hover:bg-[hsl(var(--green))]/90"
                   onClick={handleReflect}
                   disabled={savingReflect || !reflectText.trim()}
                 >
