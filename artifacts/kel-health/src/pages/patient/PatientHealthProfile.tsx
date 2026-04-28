@@ -483,8 +483,8 @@ function NutritionTab() {
   const loadMeals = useCallback(async () => {
     const m = await api<any[]>("/meals").catch(() => []);
     setMeals(m);
-    const cal = m.reduce((s: number, x: any) => s + (Number(x.calories) || 0), 0);
-    const pro = m.reduce((s: number, x: any) => s + (Number(x.protein) || 0), 0);
+    const cal = (m as any[]).reduce((s: number, x: any) => s + (Number(x.calories) || 0), 0 as number);
+    const pro = (m as any[]).reduce((s: number, x: any) => s + (Number(x.protein) || 0), 0 as number);
     setTotals({ calories: cal, protein: pro });
   }, []);
 
