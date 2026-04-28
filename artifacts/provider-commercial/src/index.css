@@ -1,51 +1,29 @@
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&family=DM+Sans:opsz,wght@9..40,400..800&display=swap");
 @import "tailwindcss";
 
-:root {
-  --color-primary: #0A1628;
-  --color-secondary: #1F2937;
-  --color-accent: #00B4A0;
-  --color-highlight: #E87040;
-
-  --color-bg-light: #F8FAFC;
-  --color-bg-dark: #0A1628;
-  --color-bg-muted: #111D32;
-
-  --color-text-primary: #FFFFFF;
-  --color-text-secondary: #94A3B8;
-  --color-text-muted: #64748B;
-  --color-text-inverse: #0A1628;
-
-  --color-success: #00B4A0;
-  --color-warning: #E87040;
-  --color-error: #EF4444;
-
-  --font-display: 'Plus Jakarta Sans', sans-serif;
-  --font-body: 'DM Sans', sans-serif;
+@theme {
+  --font-display: "Plus Jakarta Sans", sans-serif;
+  --font-body: "DM Sans", sans-serif;
+  --color-brand-cream: #FDF6EC;
+  --color-brand-brown: #3D1F0A;
+  --color-brand-gold: #D4A017;
+  --color-brand-teal: #00897B;
+  --color-brand-coral: #D4542A;
+  --color-brand-dark: #1A0D04;
 }
 
-@theme inline {
-  --color-primary: var(--color-primary);
-  --color-secondary: var(--color-secondary);
-  --color-accent: var(--color-accent);
-  --color-highlight: var(--color-highlight);
-  --color-bg-light: var(--color-bg-light);
-  --color-bg-dark: var(--color-bg-dark);
-  --color-bg-muted: var(--color-bg-muted);
-  --color-text-primary: var(--color-text-primary);
-  --color-text-secondary: var(--color-text-secondary);
-  --color-text-muted: var(--color-text-muted);
-  --color-text-inverse: var(--color-text-inverse);
-  --color-success: var(--color-success);
-  --color-warning: var(--color-warning);
-  --color-error: var(--color-error);
-  --font-display: var(--font-display);
-  --font-body: var(--font-body);
+:root {
+  font-family: var(--font-body);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
 }
 
 body {
-  font-family: var(--font-body);
-  background-color: var(--color-bg-dark);
-  color: var(--color-text-primary);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  background-color: var(--color-brand-dark);
+  color: var(--color-brand-cream);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
 }

@@ -1,107 +1,206 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { sceneTransitions } from '@/lib/video';
+
+const TypewriterText = ({ text, delay = 0, isActive = false }: { text: string, delay?: number, isActive: boolean }) => {
+  const [displayed, setDisplayed] = useState('');
+
+  useEffect(() => {
+    if (!isActive) return;
+    
+    let i = 0;
+    const t = setTimeout(() => {
+      const interval = setInterval(() => {
+        setDisplayed(text.substring(0, i + 1));
+        i++;
+        if (i >= text.length) clearInterval(interval);
+      }, 50);
+      return () => clearInterval(interval);
+    }, delay * 1000);
+    
+    return () => clearTimeout(t);
+  }, [text, delay, isActive]);
+
+  return <span>{displayed}{isActive && displayed.length < text.length ? '│' : ''}</span>;
+};
 
 export function Scene4() {
   const [phase, setPhase] = useState(0);
 
   useEffect(() => {
     const timers = [
-      setTimeout(() => setPhase(1), 300),
-      setTimeout(() => setPhase(2), 1000),
-      setTimeout(() => setPhase(3), 1600),
-      setTimeout(() => setPhase(4), 2200),
+      setTimeout(() => setPhase(1), 500),
+      setTimeout(() => setPhase(2), 2000), // Card 1 typing
+      setTimeout(() => setPhase(3), 3500), // Card 1 done, Card 2 typing
+      setTimeout(() => setPhase(4), 5000), // Card 2 done, Card 3 typing
+      setTimeout(() => setPhase(5), 6500), // Card 3 done
+      setTimeout(() => setPhase(6), 7500), // CPT
+      setTimeout(() => setPhase(7), 8500), // Caption
     ];
-    return () => timers.forEach((t) => clearTimeout(t));
+    return () => timers.forEach(t => clearTimeout(t));
   }, []);
 
   return (
-    <motion.div
-      className="absolute inset-0 flex items-center justify-center bg-[#0A1628]"
-      {...sceneTransitions.slideLeft}
+    <motion.div 
+      className="absolute inset-0 flex flex-col items-center justify-center overflow-hidden z-10"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0, filter: "blur(10px)" }}
+      transition={{ duration: 0.8 }}
     >
-      <div className="absolute inset-0 opacity-10" style={{ backgroundImage: `url(${import.meta.env.BASE_URL}images/provider-hero.jpg)`, backgroundSize: 'cover', backgroundPosition: 'center', filter: 'blur(20px)' }} />
-
-      <div className="relative z-10 w-full max-w-6xl mx-auto px-12 grid grid-cols-2 gap-16 items-center">
-        {/* UI Mockup Stack */}
-        <div className="relative h-[60vh]">
-          {/* Card 1 */}
-          <motion.div
-            className="absolute top-10 left-0 w-full bg-white/5 border border-white/10 p-6 rounded-2xl backdrop-blur-md shadow-2xl"
-            initial={{ y: 100, opacity: 0, rotateZ: -5 }}
-            animate={phase >= 1 ? { y: 0, opacity: 1, rotateZ: -2 } : { y: 100, opacity: 0, rotateZ: -5 }}
-            transition={{ type: 'spring', stiffness: 200, damping: 20 }}
-          >
-            <div className="flex items-center gap-4 mb-4">
-              <div className="w-12 h-12 rounded-full bg-[#E87040]/20" />
-              <div>
-                <div className="w-32 h-3 bg-white/20 rounded-full mb-2" />
-                <div className="w-24 h-2 bg-white/10 rounded-full" />
-              </div>
-            </div>
-            <div className="w-full h-2 bg-white/10 rounded-full mb-2" />
-            <div className="w-3/4 h-2 bg-white/10 rounded-full" />
-          </motion.div>
-
-          {/* Card 2 */}
-          <motion.div
-            className="absolute top-32 left-8 w-full bg-[#111D32] border border-[#00B4A0]/30 p-6 rounded-2xl shadow-[0_20px_40px_rgba(0,180,160,0.1)] z-10"
-            initial={{ y: 100, opacity: 0, rotateZ: 5 }}
-            animate={phase >= 2 ? { y: 0, opacity: 1, rotateZ: 2 } : { y: 100, opacity: 0, rotateZ: 5 }}
-            transition={{ type: 'spring', stiffness: 200, damping: 20 }}
-          >
-            <div className="flex items-center justify-between mb-4">
-              <div className="text-white font-bold">New Patient Request</div>
-              <div className="px-3 py-1 bg-[#00B4A0]/20 text-[#00B4A0] rounded-full text-xs font-bold">MATCH</div>
-            </div>
-            <div className="flex gap-2 mb-4">
-              <span className="px-2 py-1 bg-white/5 rounded text-xs text-white/60">Anxiety</span>
-              <span className="px-2 py-1 bg-white/5 rounded text-xs text-white/60">Bilingual</span>
-            </div>
-            <div className="w-full h-10 bg-[#00B4A0] rounded-lg flex items-center justify-center text-white font-bold mt-4">
-              Accept Patient
-            </div>
-          </motion.div>
-        </div>
-
-        {/* Text Content */}
-        <div>
-          <motion.h2
-            className="text-[3.5vw] font-display font-bold text-white leading-tight mb-6"
-            initial={{ opacity: 0, x: 30 }}
-            animate={phase >= 3 ? { opacity: 1, x: 0 } : { opacity: 0, x: 30 }}
-            transition={{ duration: 0.8, ease: 'circOut' }}
-          >
-            Grow your practice <span className="text-[#00B4A0]">on your terms.</span>
-          </motion.h2>
-
-          <div className="space-y-6">
-            <motion.div
-              className="flex items-start gap-4"
-              initial={{ opacity: 0, y: 20 }}
-              animate={phase >= 4 ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-              transition={{ duration: 0.6, ease: 'circOut' }}
-            >
-              <div className="w-8 h-8 rounded-full bg-[#00B4A0]/20 flex items-center justify-center shrink-0 mt-1">
-                <div className="w-2 h-2 rounded-full bg-[#00B4A0]" />
-              </div>
-              <p className="text-[1.2vw] text-white/70">Set your own availability and caseload capacity.</p>
-            </motion.div>
-
-            <motion.div
-              className="flex items-start gap-4"
-              initial={{ opacity: 0, y: 20 }}
-              animate={phase >= 4 ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-              transition={{ duration: 0.6, ease: 'circOut', delay: 0.1 }}
-            >
-              <div className="w-8 h-8 rounded-full bg-[#E87040]/20 flex items-center justify-center shrink-0 mt-1">
-                <div className="w-2 h-2 rounded-full bg-[#E87040]" />
-              </div>
-              <p className="text-[1.2vw] text-white/70">Receive highly curated patient matches directly.</p>
-            </motion.div>
+      <div className="w-full max-w-5xl relative z-10">
+        
+        {/* Header */}
+        <motion.div 
+          className="flex justify-center mb-10"
+          initial={{ y: -30, opacity: 0 }}
+          animate={phase >= 1 ? { y: 0, opacity: 1 } : { y: -30, opacity: 0 }}
+          transition={{ duration: 0.6 }}
+        >
+          <div className="bg-gradient-to-r from-purple-900 to-indigo-900 border border-purple-500/50 px-6 py-2 rounded-full flex items-center gap-3 shadow-[0_0_30px_rgba(168,85,247,0.4)]">
+            <span className="text-purple-300">✦</span>
+            <span className="text-brand-cream font-display font-bold text-xl tracking-wider">Kel AI</span>
           </div>
+        </motion.div>
+
+        {/* AI Cards */}
+        <div className="grid grid-cols-3 gap-6">
+          {/* Card 1: SOAP */}
+          <motion.div 
+            className="bg-[#111827] border border-white/10 rounded-2xl p-6 relative overflow-hidden"
+            initial={{ opacity: 0, y: 30 }}
+            animate={phase >= 2 ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
+            transition={{ duration: 0.5 }}
+          >
+            <div className="absolute top-0 left-0 w-full h-1 bg-purple-500/50" />
+            <h3 className="text-brand-cream font-bold mb-4">SOAP Note</h3>
+            
+            <div className="h-32 text-brand-cream/70 text-sm font-mono leading-relaxed bg-[#0A0F18] p-4 rounded-xl border border-white/5 relative">
+              {phase >= 2 && phase < 3 ? (
+                <div className="text-purple-400">
+                  <TypewriterText text="Generating SOAP note draft from session transcript..." isActive={true} />
+                </div>
+              ) : phase >= 3 ? (
+                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+                  <p><span className="text-brand-teal">S:</span> Patient reports decreased anxiety...</p>
+                  <p><span className="text-brand-teal">O:</span> Alert, oriented x4, appropriate affect...</p>
+                  <p><span className="text-brand-teal">A:</span> GAD, improving with current regimen...</p>
+                  <p><span className="text-brand-teal">P:</span> Continue current meds, follow up 4 wks.</p>
+                </motion.div>
+              ) : null}
+            </div>
+
+            <motion.div 
+              className="mt-4 flex items-center gap-2 text-brand-gold text-xs font-bold bg-brand-gold/10 p-2 rounded"
+              initial={{ opacity: 0 }}
+              animate={phase >= 3 ? { opacity: 1 } : { opacity: 0 }}
+            >
+              <span>Draft — Provider Review Required</span>
+            </motion.div>
+          </motion.div>
+
+          {/* Card 2: Care Plan */}
+          <motion.div 
+            className="bg-[#111827] border border-white/10 rounded-2xl p-6 relative overflow-hidden"
+            initial={{ opacity: 0, y: 30 }}
+            animate={phase >= 3 ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
+            transition={{ duration: 0.5 }}
+          >
+            <div className="absolute top-0 left-0 w-full h-1 bg-indigo-500/50" />
+            <h3 className="text-brand-cream font-bold mb-4">Care Plan</h3>
+            
+            <div className="h-32 text-brand-cream/70 text-sm font-mono leading-relaxed bg-[#0A0F18] p-4 rounded-xl border border-white/5 relative">
+              {phase >= 3 && phase < 4 ? (
+                <div className="text-indigo-400">
+                  <TypewriterText text="Generating Care Plan draft based on assessment..." isActive={true} />
+                </div>
+              ) : phase >= 4 ? (
+                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-2">
+                  <div className="flex justify-between items-center bg-white/5 p-1 rounded">
+                    <span>Mind Focus</span> <span className="text-brand-teal text-xs">Generated</span>
+                  </div>
+                  <div className="flex justify-between items-center bg-white/5 p-1 rounded">
+                    <span>Spirit Focus</span> <span className="text-brand-teal text-xs">Generated</span>
+                  </div>
+                  <div className="flex justify-between items-center bg-white/5 p-1 rounded">
+                    <span>90-Day Timeline</span> <span className="text-brand-teal text-xs">Generated</span>
+                  </div>
+                </motion.div>
+              ) : null}
+            </div>
+
+            <motion.div 
+              className="mt-4 flex items-center gap-2 text-brand-gold text-xs font-bold bg-brand-gold/10 p-2 rounded"
+              initial={{ opacity: 0 }}
+              animate={phase >= 4 ? { opacity: 1 } : { opacity: 0 }}
+            >
+              <span>Draft — Provider Review Required</span>
+            </motion.div>
+          </motion.div>
+
+          {/* Card 3: Wellness Package */}
+          <motion.div 
+            className="bg-[#111827] border border-white/10 rounded-2xl p-6 relative overflow-hidden"
+            initial={{ opacity: 0, y: 30 }}
+            animate={phase >= 4 ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
+            transition={{ duration: 0.5 }}
+          >
+            <div className="absolute top-0 left-0 w-full h-1 bg-brand-teal/50" />
+            <h3 className="text-brand-cream font-bold mb-4">Wellness Package</h3>
+            
+            <div className="h-32 text-brand-cream/70 text-sm font-mono leading-relaxed bg-[#0A0F18] p-4 rounded-xl border border-white/5 relative">
+              {phase >= 4 && phase < 5 ? (
+                <div className="text-brand-teal">
+                  <TypewriterText text="Assembling curated Wellness Package..." isActive={true} />
+                </div>
+              ) : phase >= 5 ? (
+                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-2">
+                  <p className="text-brand-cream">Holistic Anxiety Bundle</p>
+                  <p className="text-xs text-brand-teal">Includes:</p>
+                  <ul className="text-xs list-disc pl-4 text-brand-cream/60">
+                    <li>2x Psychiatry Follow-ups</li>
+                    <li>4x Yoga/Breathwork</li>
+                    <li>Daily Guided Meditations</li>
+                  </ul>
+                </motion.div>
+              ) : null}
+            </div>
+
+            <motion.div 
+              className="mt-4 flex items-center gap-2 text-brand-gold text-xs font-bold bg-brand-gold/10 p-2 rounded"
+              initial={{ opacity: 0 }}
+              animate={phase >= 5 ? { opacity: 1 } : { opacity: 0 }}
+            >
+              <span>Draft — Provider Review Required</span>
+            </motion.div>
+          </motion.div>
         </div>
+
+        {/* CPT Pop-up */}
+        <motion.div 
+          className="absolute -right-12 top-1/2 bg-brand-cream text-brand-dark px-6 py-4 rounded-xl shadow-2xl font-bold flex items-center gap-4"
+          initial={{ scale: 0, opacity: 0, rotateZ: 10 }}
+          animate={phase >= 6 ? { scale: 1, opacity: 1, rotateZ: 5 } : { scale: 0, opacity: 0, rotateZ: 10 }}
+          transition={{ type: "spring", stiffness: 300, damping: 15 }}
+        >
+          <div className="w-10 h-10 rounded-full bg-brand-dark text-brand-cream flex items-center justify-center">CPT</div>
+          <div>
+            <div className="text-brand-teal text-sm">Suggested Code</div>
+            <div className="text-xl">99214 — Moderate</div>
+          </div>
+        </motion.div>
+
       </div>
+
+      <motion.div 
+        className="absolute bottom-12 bg-transparent"
+        initial={{ y: 20, opacity: 0 }}
+        animate={phase >= 7 ? { y: 0, opacity: 1 } : { y: 20, opacity: 0 }}
+        transition={{ duration: 0.8 }}
+      >
+        <p className="text-3xl font-display text-brand-cream font-light tracking-wide">
+          <span className="font-bold text-purple-400">AI drafts.</span> You decide. Always.
+        </p>
+      </motion.div>
     </motion.div>
   );
 }

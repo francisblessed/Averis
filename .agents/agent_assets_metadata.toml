@@ -12,6 +12,30 @@ uri = "file://artifacts/kel-health-mobile/assets/images/icon.png"
 type = "image"
 title = "kel health mobile icon"
 
+[[generated]]
+id = "rmN3oWhB6-_bNMwi0ac9E"
+uri = "file://artifacts/patient-commercial/public/images/bg-brown-gold.png"
+type = "image"
+title = "Dark brown gold particle background"
+
+[[generated]]
+id = "Xe7iPTM6G9v8IgFH_NWbw"
+uri = "file://artifacts/patient-commercial/public/images/bg-cream-teal.png"
+type = "image"
+title = "Cream teal coral abstract background"
+
+[[generated]]
+id = "n9h5YMLoPwCkcBGAE_Iod"
+uri = "file://artifacts/provider-commercial/public/images/ai-nodes.png"
+type = "image"
+title = "Abstract AI network nodes"
+
+[[generated]]
+id = "Kt6zP4zVhUMKa9sHEuOFK"
+uri = "file://artifacts/provider-commercial/public/images/provider-portrait.png"
+type = "image"
+title = "Black female psychiatrist"
+
 [[outputs]]
 id = "EZ1hnFhJDvcFDhtIPPpI_"
 uri = "file://artifacts/patient-commercial/public/images/community.jpg"

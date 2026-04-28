@@ -1,26 +1,31 @@
 @import "tailwindcss";
 
-/* REPLACE THESE -- define your own palette and fonts for each video */
 :root {
-  --color-primary: #0A1628;
-  --color-secondary: #00B4A0;
-  --color-accent: #E87040;
+  --color-primary: #3D1F0A; /* Brown */
+  --color-secondary: #00897B; /* Teal */
+  --color-accent: #D4A017; /* Gold */
 
-  --color-bg-light: #F9FAFB;
-  --color-bg-dark: #0A1628;
-  --color-bg-muted: #EFF6FF;
+  --color-bg-light: #FDF6EC; /* Cream */
+  --color-bg-dark: #3D1F0A; /* Brown */
+  --color-bg-muted: #F5EAE0;
 
-  --color-text-primary: #0A1628;
-  --color-text-secondary: #334155;
-  --color-text-muted: #64748B;
-  --color-text-inverse: #FFFFFF;
+  --color-text-primary: #3D1F0A;
+  --color-text-secondary: #5C3A21;
+  --color-text-muted: #8C6A51;
+  --color-text-inverse: #FDF6EC;
 
-  --color-success: #00B4A0;
-  --color-warning: #E87040;
-  --color-error: #EF4444;
+  --color-success: #4A7C3F; /* Green */
+  --color-warning: #D4A017; /* Amber/Gold */
+  --color-error: #D4542A; /* Coral */
+  
+  --color-mind: #7B5EA7; /* Purple */
+  --color-body: #00897B; /* Teal */
+  --color-nutrition: #4A7C3F; /* Green */
+  --color-spirit: #D4A017; /* Amber */
+  --color-community: #2E6DA4; /* Blue */
 
-  --font-display: 'Plus Jakarta Sans', sans-serif;
-  --font-body: 'DM Sans', sans-serif;
+  --font-display: 'Playfair Display', serif;
+  --font-body: 'Plus Jakarta Sans', sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
 }
 
@@ -38,6 +43,13 @@
   --color-success: var(--color-success);
   --color-warning: var(--color-warning);
   --color-error: var(--color-error);
+  
+  --color-mind: var(--color-mind);
+  --color-body: var(--color-body);
+  --color-nutrition: var(--color-nutrition);
+  --color-spirit: var(--color-spirit);
+  --color-community: var(--color-community);
+  
   --font-display: var(--font-display);
   --font-body: var(--font-body);
   --font-mono: var(--font-mono);

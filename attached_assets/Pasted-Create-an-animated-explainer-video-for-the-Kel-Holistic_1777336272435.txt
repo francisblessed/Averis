@@ -1,0 +1,189 @@
+Create an animated explainer video for the Kel Holistic Care Platform Patient Dashboard. Build this as a self-contained HTML file with CSS animations and JavaScript — no external video libraries needed. The video should auto-play and loop. Export it as a single HTML file that can be opened in any browser or screen recorded to create an MP4.
+VIDEO SPECS:
+
+Dimensions: 1080 × 1920px (9:16 vertical — Instagram Reel format)
+Duration: 60 seconds total
+Style: Premium, warm, clinical wellness — cream backgrounds, deep brown text, gold accents, teal highlights
+Font: System sans-serif (or Google Fonts — Inter or DM Sans)
+Music: No audio needed — designed for silent viewing with captions
+Brand colors: Cream #FDF6EC, Brown #3D1F0A, Gold #D4A017, Teal #00897B, Coral #D4542A
+
+SCENE BREAKDOWN — animate each scene with smooth transitions:
+SCENE 1 — 0:00–0:08 — BRAND INTRO
+
+Dark brown background fades in
+"KEL HEALTH & WELLNESS" appears letter by letter in gold
+Tagline slides up: "Different Voices. One Standard of Care."
+Gold line draws across screen
+Subtitle fades in: "Meet your Patient Dashboard"
+
+SCENE 2 — 0:08–0:18 — WELLNESS MAP
+
+Screen transitions to cream background
+Phone mockup slides in from bottom
+"Your 5-Domain Wellness Map" title fades in at top
+Five colored domain rings animate one by one filling up:
+Mind (purple #7B5EA7) → Body (teal #00897B) → Nutrition (green #4A7C3F) → Spirit (amber #D4A017) → Community (blue #2E6DA4)
+Each ring label appears as it fills
+Caption at bottom: "See your whole health at a glance — not just your symptoms"
+
+SCENE 3 — 0:18–0:26 — DAILY SPIRITUAL CONTENT
+
+Card slides in from right
+Gold header: "Today's Verse"
+Bible verse text types in: "I can do all things through Christ who strengthens me. — Philippians 4:13"
+Three buttons appear below: Save · Share · Reflect
+Caption: "Personalized daily content for your faith tradition — every morning"
+
+SCENE 4 — 0:26–0:34 — WELLNESS TRACKER + GAMIFICATION
+
+Activity log cards cascade in from bottom
+Icons appear: yoga mat, bible book, gym weights, community group
+Points counter animates: +12 pts · +10 pts · +8 pts
+Star level badge bounces in: "⭐⭐⭐ Wellness Builder — 847 pts"
+Flame streak icon pulses: "🔥 14-day streak"
+Caption: "Log your activities. Earn rewards. See your progress."
+
+SCENE 5 — 0:34–0:42 — CARE TEAM + PRIVACY
+
+Care team cards slide in: Psychiatrist · Therapist · Nutritionist · Yoga Partner
+Each card shows name, role, and a green "Access: Goals only" or "Access: Full care plan" badge
+Toggle switches animate on and off
+Caption: "You control exactly who sees what. Always."
+
+SCENE 6 — 0:42–0:52 — WELLNESS RX
+
+Provider card appears: "Dr. Osuagwu, MD FAPA has issued you a Wellness Rx"
+Prescription card slides in with teal border:
+Domain: Spirit · Service: Yoga/Breathwork · Valid: 90 days
+Calendar icon appears: "30-day follow-up scheduled"
+Caption: "Your care plan extends beyond the appointment"
+
+SCENE 7 — 0:52–0:60 — CTA CLOSE
+
+Dark brown background returns
+Kel logo/name animates in
+Text appears line by line:
+"Psychiatry. Therapy. Wellness."
+"All in one place."
+"Culturally matched to you."
+Gold button pulses: "Book Your Appointment"
+Website: kelhealthandwellness.com
+Handle: @kelhealthandwellnessmedcorp
+Insurance ticker scrolls: "Aetna · Cigna · United HC · Medicare · Oscar · Beacon · First Health"
+
+ANIMATION STYLE:
+
+Use CSS keyframe animations throughout — no JavaScript animation libraries
+Transitions between scenes: fade through black (0.5s)
+Text animations: fade up from 20px below
+Cards: scale in from 0.8 to 1.0 with ease-out
+Domain rings: stroke-dashoffset animation on SVG circles
+All animations should feel smooth and premium — not bouncy or cartoonish
+Add subtle particle dots floating in background on dark scenes
+
+TECHNICAL REQUIREMENTS:
+
+Single HTML file — all CSS and JS inline
+Auto-plays on load
+Loops continuously
+Shows a thin gold progress bar at the bottom tracking total video time
+Each scene has a subtle scene label in the top right (Scene 1/7, Scene 2/7 etc.) for production reference
+Include a "Download Storyboard" button that takes a screenshot of the current scene
+
+Save as: Kel_Patient_Dashboard_Video.html
+
+PROMPT 2 — PROVIDER DASHBOARD ANIMATED AD VIDEO
+
+Create an animated explainer video for the Kel Holistic Care Platform Provider Dashboard. Build this as a self-contained HTML file. Same technical specs as the Patient video but this one targets clinicians — PMHNPs, psychiatrists, therapists.
+VIDEO SPECS:
+
+Dimensions: 1920 × 1080px (16:9 landscape — better for provider-facing demos and investor presentations)
+Duration: 75 seconds
+Style: Clinical, warm, professional — darker and more structured than patient version
+Same brand colors
+
+SCENE BREAKDOWN:
+SCENE 1 — 0:00–0:08 — BRAND INTRO
+
+Dark brown background
+"KEL HEALTH & WELLNESS" in gold
+Subtitle: "The Provider Dashboard"
+Tagline: "Built by clinicians. For clinicians."
+
+SCENE 2 — 0:08–0:18 — PATIENT SNAPSHOT
+
+Split screen appears: left = patient profile card, right = 5-domain radar chart animating
+Patient card shows: Name (Patient A), Cultural Lens summary (Yoruba-speaking · Christian · Immigrant community), star level badge (Wellness Champion ⭐⭐⭐⭐), engagement score (82 — Highly Engaged, green badge)
+Activity feed slides in: "Since your last visit — 3 yoga sessions, 2 Bible study entries, 1 community event"
+Caption: "Know your patient before you say hello"
+
+SCENE 3 — 0:18–0:30 — CARE PLAN BUILDER
+
+Care plan form animates open
+Five domain sections expand one by one with their 8 fields visible:
+Goal · Recommended Action · Frequency · Assigned Provider · Patient Task · Measurement · 30-Day Milestone · Notes
+Two domains pulse with a gold Priority Focus badge: Spirit (score: 38) and Community (score: 42)
+Banner appears: "Based on scores — Spirit and Community are priority focus areas"
+90-day timeline bar draws across: Stabilize + Engage → Build Routines → Measure Outcomes
+Caption: "Build structured, measurable care plans across all 5 domains"
+
+SCENE 4 — 0:30–0:40 — AI TOOLS
+
+AI panel slides in with purple AI badge: "✦ Kel AI"
+Three draft cards appear with typing animation:
+"Generating SOAP note draft..."  → note appears
+"Generating Care Plan draft..." → plan appears
+"Generating Wellness Package..." → package appears
+Each card shows: "Draft — Provider Review Required" label in gold
+CPT code suggester pops up: "Suggested: 99214 — Moderate complexity. You updated 3 domains and issued a Wellness Rx."
+Caption: "AI drafts. You decide. Always."
+
+SCENE 5 — 0:40–0:50 — WELLNESS RX + REFERRALS
+
+Provider clicks "Issue Wellness Rx"
+Form animates: Domain (Spirit) · Service (Yoga/Breathwork) · Data shared (Goals only) · Patient consent (confirmed)
+Rx card generates with teal border and Kel badge
+Arrow animates: Rx → Marketplace Partner
+Partner receives it: "New Wellness Rx referral from Dr. Osuagwu"
+30-day follow-up flag appears on calendar
+Caption: "Formal clinical referrals — not just suggestions"
+
+SCENE 6 — 0:50–0:62 — BILLING INTELLIGENCE
+
+Billing summary panel slides in
+CPT badge animates: 99214 suggested → provider accepts
+Add-on prompt appears: "+90833 — Did you provide psychotherapy today? Add $75"
+Monthly flags panel: "3 patients qualify for 99484 this month — $165 in uncaptured revenue"
+Revenue recovery card: "This month's opportunity: $2,840"
+Caption: "Every visit. Every code. No revenue left behind."
+
+SCENE 7 — 0:62–0:75 — CTA CLOSE
+
+"Join the Kel Provider Network"
+Three value props animate in:
+"Verified badge on your profile"
+"Receive Wellness Rx referrals"
+"Access AI clinical tools"
+Pricing badge: "From $49/month"
+Gold button pulses: "Apply for Verification"
+kelhealthandwellness.com
+@kelhealthandwellnessmedcorp
+
+ANIMATION STYLE:
+
+Same CSS keyframe approach as Patient video
+This version uses more clinical UI elements — data tables, charts, form fields animating
+Radar chart: SVG polygon that draws its shape dynamically
+Typing animation on AI draft sections
+Number counters that count up for revenue amounts
+Scene transitions: slide left (more professional feel than fade)
+
+TECHNICAL REQUIREMENTS:
+
+Single HTML file — all CSS and JS inline
+Auto-plays on load, loops
+Gold progress bar at bottom
+Scene labels top right for production reference
+Add a "Pause / Play" button bottom center
+Add scene skip buttons: previous / next scene
