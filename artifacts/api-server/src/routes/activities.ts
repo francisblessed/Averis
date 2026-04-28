@@ -598,4 +598,77 @@ router.get("/meals", requireAuth, async (req, res) => {
   res.json(parsed);
 });
 
+// ─── Community Posts ──────────────────────────────────────────────────────────
+const COMMUNITY_GROUPS_DATA = [
+  { id: "1", name: "Black Mental Health Circle",    members: 142, emoji: "🧠", category: "Cultural"    },
+  { id: "2", name: "Latina Wellness Colectiva",     members: 89,  emoji: "🌺", category: "Cultural"    },
+  { id: "3", name: "South Asian Healing Network",   members: 67,  emoji: "🪷", category: "Cultural"    },
+  { id: "4", name: "Indigenous Wellness Collective", members: 53, emoji: "🌿", category: "Cultural"    },
+  { id: "5", name: "LGBTQ+ Affirming Wellness",     members: 201, emoji: "🌈", category: "Connections" },
+  { id: "6", name: "Faith & Healing Community",     members: 178, emoji: "✨", category: "Connections" },
+  { id: "7", name: "Immigrant Family Support",      members: 94,  emoji: "🤝", category: "Connections" },
+  { id: "8", name: "Men of Color Health Circle",    members: 61,  emoji: "💪", category: "Connections" },
+];
+
+const SEED_POSTS = [
+  { id: "seed-1", author: "Amara K.",  time: "2h ago",    content: "Hit my step goal 5 days in a row! Morning walks are becoming my favourite ritual. 🌅",                                    likes: 12, group: "Black Mental Health Circle",   emoji: "🧠" },
+  { id: "seed-2", author: "Sofia R.",  time: "4h ago",    content: "Sharing a recipe from my abuela — arroz con leche with less sugar. Healing tastes sweet. 🍚",                            likes: 9,  group: "Latina Wellness Colectiva",     emoji: "🌺" },
+  { id: "seed-3", author: "Priya M.",  time: "6h ago",    content: "Started Ayurvedic morning rituals this week. Oil pulling changed my mornings. Anyone else? 🪷",                          likes: 24, group: "South Asian Healing Network",   emoji: "🪷" },
+  { id: "seed-4", author: "David T.", time: "Yesterday", content: "Reminder: vulnerability is not weakness. It took 3 years of therapy to believe that. Sharing for anyone who needs it. 💪", likes: 47, group: "Men of Color Health Circle",    emoji: "💪" },
+];
+
+const communityLikes = new Map<string, Set<string>>();
+const communityJoins = new Map<string, Set<string>>();
+const communityExtraPosts: any[] = [];
+
+router.get("/community/posts", requireAuth, (_req, res) => {
+  const all = [
+    ...communityExtraPosts.slice().reverse(),
+    ...SEED_POSTS,
+  ];
+  res.json(all);
+});
+
+router.post("/community/posts", requireAuth, async (req, res) => {
+  const u = req.user!;
+  const { content, group } = req.body;
+  if (!content) return res.status(400).json({ error: "content required" });
+  const post = {
+    id: `post-${Date.now()}`,
+    author: u.name ?? "Member",
+    time: "Just now",
+    content,
+    group: group ?? "General",
+    emoji: "💬",
+    likes: 0,
+  };
+  communityExtraPosts.push(post);
+  res.status(201).json(post);
+});
+
+router.post("/community/posts/:id/like", requireAuth, async (req, res) => {
+  const u = req.user!;
+  const { id } = req.params;
+  if (!communityLikes.has(id)) communityLikes.set(id, new Set());
+  const set = communityLikes.get(id)!;
+  const liked = set.has(u.id.toString());
+  if (liked) { set.delete(u.id.toString()); } else { set.add(u.id.toString()); }
+  res.json({ liked: !liked, likeCount: set.size });
+});
+
+router.get("/community/groups", requireAuth, (_req, res) => {
+  res.json(COMMUNITY_GROUPS_DATA);
+});
+
+router.post("/community/groups/:id/join", requireAuth, async (req, res) => {
+  const u = req.user!;
+  const { id } = req.params;
+  if (!communityJoins.has(id)) communityJoins.set(id, new Set());
+  const set = communityJoins.get(id)!;
+  const joined = set.has(u.id.toString());
+  if (joined) { set.delete(u.id.toString()); } else { set.add(u.id.toString()); }
+  const group = COMMUNITY_GROUPS_DATA.find((g) => g.id === id);
+  res.json({ joined: !joined, group });
+});
+
 export default router;

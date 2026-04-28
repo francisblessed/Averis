@@ -7,11 +7,26 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useAuth } from "@/lib/auth";
 import { ArrowRight, Loader2, ShieldCheck, Users, Stethoscope, Store } from "lucide-react";
 
-const DEMO_ACCOUNTS = [
-  { label: "Login as Admin",               email: "admin@kel.health",      icon: ShieldCheck, color: "#00B4A0" },
-  { label: "Login as Provider",            email: "ferdinand@kel.health",  icon: Stethoscope, color: "#7F77DD" },
-  { label: "Login as Patient",             email: "maya@example.com",       icon: Users,        color: "#378ADD" },
-  { label: "Login as Marketplace Provider",email: "marcus@demo.provider",   icon: Store,        color: "#E87040" },
+interface DemoAccount {
+  label: string;
+  email: string;
+  password: string;
+  icon: React.ElementType;
+  color: string;
+}
+
+const ADMIN_ACCOUNT: DemoAccount = {
+  label: "Login as Platform Admin",
+  email: "admin@kelhealthandwellness.com",
+  password: "KelAdmin2025!",
+  icon: ShieldCheck,
+  color: "#E87040",
+};
+
+const DEMO_ACCOUNTS: DemoAccount[] = [
+  { label: "Login as Provider",             email: "ferdinand@kel.health",  password: "password", icon: Stethoscope, color: "#7F77DD" },
+  { label: "Login as Patient",              email: "maya@example.com",       password: "password", icon: Users,        color: "#378ADD" },
+  { label: "Login as Marketplace Provider", email: "marcus@demo.provider",   password: "password", icon: Store,        color: "#00B4A0" },
 ];
 
 export default function Login() {
@@ -31,12 +46,38 @@ export default function Login() {
     finally { setLoading(false); }
   };
 
-  const demoLogin = async (e: string) => {
-    setDemoLoading(e);
+  const demoLogin = async (account: DemoAccount) => {
+    setDemoLoading(account.email);
     setError(null);
-    try { await login(e, "password"); }
+    try { await login(account.email, account.password); }
     catch (err: any) { setError(err.message || "Demo login failed."); }
     finally { setDemoLoading(null); }
+  };
+
+  const renderAccountButton = (a: DemoAccount) => {
+    const Icon = a.icon;
+    const isLoading = demoLoading === a.email;
+    return (
+      <button
+        key={a.email}
+        type="button"
+        onClick={() => demoLogin(a)}
+        disabled={!!demoLoading}
+        className="flex items-center gap-3 px-4 py-2.5 rounded-lg border border-border hover:bg-muted/60 transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B4A0] disabled:opacity-60"
+        aria-label={`${a.label} — ${a.email}`}
+      >
+        <div className="h-7 w-7 rounded-md flex items-center justify-center shrink-0" style={{ backgroundColor: `${a.color}20` }}>
+          {isLoading
+            ? <Loader2 className="h-3.5 w-3.5 animate-spin" style={{ color: a.color }} aria-hidden="true" />
+            : <Icon className="h-3.5 w-3.5" style={{ color: a.color }} aria-hidden="true" />
+          }
+        </div>
+        <div className="min-w-0">
+          <div className="text-sm font-semibold text-navy">{a.label}</div>
+          <div className="text-xs text-muted-foreground truncate">{a.email}</div>
+        </div>
+      </button>
+    );
   };
 
   return (
@@ -108,34 +149,24 @@ export default function Login() {
 
             <div className="pt-2 border-t space-y-3">
               <p className="text-xs uppercase tracking-wider text-muted-foreground font-semibold text-center">
-                Demo Login
+                Quick Demo Access
               </p>
+
+              <div className="rounded-lg border-2 border-[#E87040]/30 bg-[#E87040]/5 p-2 space-y-1">
+                <p className="text-[10px] uppercase tracking-widest font-bold text-[#E87040] text-center px-2 pt-1">
+                  Platform Admin
+                </p>
+                {renderAccountButton(ADMIN_ACCOUNT)}
+                <p className="text-[10px] text-muted-foreground text-center pb-1">
+                  Password: <span className="font-mono font-semibold text-navy">KelAdmin2025!</span>
+                </p>
+              </div>
+
               <div className="grid gap-2">
-                {DEMO_ACCOUNTS.map((a) => {
-                  const Icon = a.icon;
-                  const isLoading = demoLoading === a.email;
-                  return (
-                    <button
-                      key={a.email}
-                      type="button"
-                      onClick={() => demoLogin(a.email)}
-                      disabled={!!demoLoading}
-                      className="flex items-center gap-3 px-4 py-2.5 rounded-lg border border-border hover:bg-muted/60 transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B4A0] disabled:opacity-60"
-                      aria-label={`${a.label} — ${a.email}`}
-                    >
-                      <div className="h-7 w-7 rounded-md flex items-center justify-center shrink-0" style={{ backgroundColor: `${a.color}20` }}>
-                        {isLoading
-                          ? <Loader2 className="h-3.5 w-3.5 animate-spin" style={{ color: a.color }} aria-hidden="true" />
-                          : <Icon className="h-3.5 w-3.5" style={{ color: a.color }} aria-hidden="true" />
-                        }
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-sm font-semibold text-navy">{a.label}</div>
-                        <div className="text-xs text-muted-foreground truncate">{a.email}</div>
-                      </div>
-                    </button>
-                  );
-                })}
+                <p className="text-[10px] uppercase tracking-widest font-bold text-muted-foreground text-center">
+                  Demo Accounts <span className="font-normal normal-case">(password: <span className="font-mono text-navy">password</span>)</span>
+                </p>
+                {DEMO_ACCOUNTS.map(renderAccountButton)}
               </div>
             </div>
 
