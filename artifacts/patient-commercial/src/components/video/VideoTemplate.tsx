@@ -60,13 +60,34 @@ export default function VideoTemplate() {
           />
         </motion.div>
         
-        {/* Background 2: Cream Teal */}
-        <motion.div 
+        {/* Background 2: CSS animated wave (cream/teal/coral) */}
+        <motion.div
           className="absolute inset-0"
-          animate={{ opacity: showCreamTealBg ? 0.4 : 0, scale: showCreamTealBg ? 1 : 1.05 }}
+          animate={{ opacity: showCreamTealBg ? 0.55 : 0 }}
           transition={{ duration: 1.5, ease: 'easeInOut' }}
         >
-          <img src={`${import.meta.env.BASE_URL}images/bg-cream-teal.png`} alt="" className="w-full h-full object-cover mix-blend-multiply" />
+          <svg className="w-full h-full" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="creamBase" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#FDF6EC" />
+                <stop offset="60%" stopColor="#F5EFE0" />
+                <stop offset="100%" stopColor="#EDE6D6" />
+              </linearGradient>
+            </defs>
+            <rect width="1280" height="720" fill="url(#creamBase)" />
+            <motion.path d="M-100,200 Q200,100 500,200 T1100,180 T1400,200" stroke="#00897B" strokeWidth="60" fill="none" strokeOpacity="0.18"
+              animate={{ d: ["M-100,200 Q200,100 500,200 T1100,180 T1400,200","M-100,230 Q200,130 500,230 T1100,210 T1400,230","M-100,200 Q200,100 500,200 T1100,180 T1400,200"] }}
+              transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }} />
+            <motion.path d="M-100,320 Q300,200 600,320 T1200,300 T1400,320" stroke="#00897B" strokeWidth="100" fill="none" strokeOpacity="0.12"
+              animate={{ d: ["M-100,320 Q300,200 600,320 T1200,300 T1400,320","M-100,350 Q300,230 600,350 T1200,330 T1400,350","M-100,320 Q300,200 600,320 T1200,300 T1400,320"] }}
+              transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }} />
+            <motion.path d="M-100,480 Q250,380 550,480 T1150,460 T1400,480" stroke="#D4542A" strokeWidth="70" fill="none" strokeOpacity="0.15"
+              animate={{ d: ["M-100,480 Q250,380 550,480 T1150,460 T1400,480","M-100,460 Q250,360 550,460 T1150,440 T1400,460","M-100,480 Q250,380 550,480 T1150,460 T1400,480"] }}
+              transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay: 1 }} />
+            <motion.path d="M-100,580 Q300,480 620,580 T1250,560 T1400,580" stroke="#D4A017" strokeWidth="40" fill="none" strokeOpacity="0.2"
+              animate={{ d: ["M-100,580 Q300,480 620,580 T1250,560 T1400,580","M-100,600 Q300,500 620,600 T1250,580 T1400,600","M-100,580 Q300,480 620,580 T1250,560 T1400,580"] }}
+              transition={{ duration: 9, repeat: Infinity, ease: "easeInOut", delay: 2 }} />
+          </svg>
         </motion.div>
       </div>
 

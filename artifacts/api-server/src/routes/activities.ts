@@ -507,7 +507,7 @@ router.post("/mood-checkins", requireAuth, async (req, res) => {
   const { mood, note } = req.body;
   if (!mood || Number(mood) < 1 || Number(mood) > 5) return res.status(400).json({ error: "mood 1-5 required" });
   const [row] = await db.insert(patientActivities).values({
-    patientId: me.id, domain: "Mind", activityType: "mood_checkin",
+    patientId: me.id, practiceId: me.practiceId, domain: "Mind", activityType: "mood_checkin",
     mood: Number(mood), notes: note || null, pointsEarned: 2,
   }).returning();
   res.status(201).json(row);
@@ -540,7 +540,7 @@ router.post("/steps/today", requireAuth, async (req, res) => {
   const s = Number(steps); const g = Number(goal);
   const pts = s >= g ? 10 : Math.max(1, Math.floor((s / g) * 10));
   const [row] = await db.insert(patientActivities).values({
-    patientId: me.id, domain: "Body", activityType: "step_log",
+    patientId: me.id, practiceId: me.practiceId, domain: "Body", activityType: "step_log",
     notes: JSON.stringify({ steps: s, goal: g, activeMinutes: Number(activeMinutes) }),
     pointsEarned: pts,
   }).returning();
@@ -574,7 +574,7 @@ router.post("/meals", requireAuth, async (req, res) => {
   const { mealType, name, calories, protein, userNote } = req.body;
   if (!name) return res.status(400).json({ error: "name required" });
   const [row] = await db.insert(patientActivities).values({
-    patientId: me.id, domain: "Nutrition", activityType: "meal_log",
+    patientId: me.id, practiceId: me.practiceId, domain: "Nutrition", activityType: "meal_log",
     notes: JSON.stringify({ mealType: mealType || "snack", name, calories: Number(calories) || 0, protein: Number(protein) || 0, userNote: userNote || "" }),
     pointsEarned: 8,
   }).returning();
