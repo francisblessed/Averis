@@ -16,7 +16,7 @@ export default function PatientWellnessMap() {
     Mind: c.mindScore, Body: c.bodyScore, Nutrition: c.nutritionScore, Spirit: c.spiritScore, Community: c.communityScore,
   }));
   return (
-    <div className="p-6 lg:p-8 space-y-6">
+    <div className="p-4 md:p-6 lg:p-8 space-y-6">
       <div>
         <h1 className="text-3xl font-bold text-navy">Wellness Map</h1>
         <p className="text-muted-foreground mt-1">Your whole-person picture across the five Kel domains.</p>

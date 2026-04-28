@@ -85,7 +85,7 @@ function PackageList() {
   if (loading) return <div className="p-8 text-muted-foreground">Loading your packages…</div>;
 
   return (
-    <div className="p-6 lg:p-8 space-y-6">
+    <div className="p-4 md:p-6 lg:p-8 space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-navy flex items-center gap-2">
           <Package className="h-6 w-6 text-[hsl(var(--teal))]" />
@@ -172,7 +172,7 @@ function PackageDetail({ id }: { id: string }) {
   const isPaid = pkg.paymentStatus === "paid";
 
   return (
-    <div className="p-6 lg:p-8 space-y-6 max-w-2xl">
+    <div className="p-4 md:p-6 lg:p-8 space-y-6 max-w-2xl">
       <button onClick={() => navigate("/packages")} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-navy transition-colors">
         <ArrowLeft className="h-4 w-4" />Back to packages
       </button>

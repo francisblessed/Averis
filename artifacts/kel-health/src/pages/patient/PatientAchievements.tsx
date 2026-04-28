@@ -41,7 +41,7 @@ export default function PatientAchievements() {
 
   if (loading) {
     return (
-      <div className="p-6 lg:p-8 flex items-center gap-3 text-muted-foreground">
+      <div className="p-4 md:p-6 lg:p-8 flex items-center gap-3 text-muted-foreground">
         <Loader2 className="h-5 w-5 animate-spin" /> Loading achievements…
       </div>
     );
@@ -53,7 +53,7 @@ export default function PatientAchievements() {
   const nextLevel = LEVEL_META[LEVEL_META.indexOf(levelMeta) + 1] ?? null;
 
   return (
-    <div className="p-6 lg:p-8 space-y-8 max-w-3xl">
+    <div className="p-4 md:p-6 lg:p-8 space-y-8 max-w-3xl">
       <div>
         <h1 className="text-3xl font-bold text-navy">My Achievements</h1>
         <p className="text-muted-foreground mt-1">Milestones that celebrate your wellness journey.</p>

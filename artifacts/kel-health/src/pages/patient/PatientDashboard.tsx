@@ -278,7 +278,7 @@ export default function PatientDashboard() {
   const showConsultationPrompt = daysSinceLastVisit === null || daysSinceLastVisit >= 30;
 
   return (
-    <div className="p-6 lg:p-8 space-y-6">
+    <div className="p-4 md:p-6 lg:p-8 space-y-6">
       <div>
         <h1 className="text-3xl font-bold text-navy">Hi, {d.patient.name?.split(" ")[0]}.</h1>
         <p className="text-muted-foreground mt-1">Your whole-person care, in one place.</p>

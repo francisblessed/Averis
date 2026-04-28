@@ -1,6 +1,9 @@
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/lib/auth";
-import { LogOut, Menu, X, Search, type LucideIcon } from "lucide-react";
+import {
+  LogOut, Menu, X, Search, LayoutDashboard, Heart, Fingerprint,
+  HeartHandshake, MoreHorizontal, type LucideIcon,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { type ReactNode, useState, useEffect, useRef } from "react";
@@ -8,6 +11,7 @@ import { api } from "@/lib/api";
 
 export type NavItem = { label: string; href: string; icon: LucideIcon };
 
+// ─── Global Search (admin/provider only) ─────────────────────────────────────
 function GlobalSearch() {
   const { user } = useAuth();
   const [, navigate] = useLocation();
@@ -114,12 +118,67 @@ function GlobalSearch() {
   );
 }
 
+// ─── Patient bottom nav — 5 key items only ───────────────────────────────────
+const PATIENT_BOTTOM_NAV = [
+  { label: "Home",       href: "/",               icon: LayoutDashboard },
+  { label: "Care Plan",  href: "/care-plan",       icon: Heart           },
+  { label: "Tracker",   href: "/health-profile",  icon: Fingerprint     },
+  { label: "Care Team",  href: "/my-care-team",    icon: HeartHandshake  },
+] as const;
+
+function PatientBottomNav({
+  isActive, onMore,
+}: {
+  isActive: (href: string) => boolean;
+  onMore: () => void;
+}) {
+  return (
+    <nav
+      className="fixed bottom-0 left-0 right-0 z-40 bg-sidebar border-t border-sidebar-border md:hidden"
+      aria-label="Patient navigation"
+      role="navigation"
+    >
+      <div className="flex items-stretch h-16 safe-area-inset-bottom">
+        {PATIENT_BOTTOM_NAV.map(({ label, href, icon: Icon }) => {
+          const active = isActive(href);
+          return (
+            <Link key={href} href={href} className="flex-1">
+              <div
+                className={cn(
+                  "flex flex-col items-center justify-center h-full gap-0.5 min-h-[44px] transition-colors",
+                  active
+                    ? "text-[hsl(var(--teal))]"
+                    : "text-sidebar-foreground/60 hover:text-white",
+                )}
+                aria-current={active ? "page" : undefined}
+              >
+                <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+                <span className="text-[10px] font-medium leading-none">{label}</span>
+              </div>
+            </Link>
+          );
+        })}
+        <button
+          onClick={onMore}
+          className="flex-1 flex flex-col items-center justify-center gap-0.5 min-h-[44px] text-sidebar-foreground/60 hover:text-white transition-colors"
+          aria-label="More navigation options"
+        >
+          <MoreHorizontal className="h-5 w-5" aria-hidden="true" />
+          <span className="text-[10px] font-medium leading-none">More</span>
+        </button>
+      </div>
+    </nav>
+  );
+}
+
+// ─── Main AppLayout ───────────────────────────────────────────────────────────
 export function AppLayout({ nav, children }: { nav: NavItem[]; children: ReactNode }) {
   const { user, logout } = useAuth();
   const [location] = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [pendingProviderCount, setPendingProviderCount] = useState(0);
   const pathOnly = location.split("?")[0];
+  const isPatient = user?.role === "patient";
 
   useEffect(() => { setMobileOpen(false); }, [location]);
 
@@ -134,8 +193,82 @@ export function AppLayout({ nav, children }: { nav: NavItem[]; children: ReactNo
   const isActive = (href: string) =>
     pathOnly === href || (href !== "/" && pathOnly.startsWith(href));
 
-  const SidebarContent = () => (
-    <>
+  // ── Sidebar nav item (supports icon-only collapsed mode at md, full at lg) ──
+  const SidebarNavItem = ({ item, collapsed = false }: { item: NavItem; collapsed?: boolean }) => {
+    const badge = item.href === "/marketplace-admin" && pendingProviderCount > 0
+      ? pendingProviderCount : null;
+    const active = isActive(item.href);
+    return (
+      <Link
+        href={item.href}
+        title={collapsed ? item.label : undefined}
+        className={cn(
+          "flex items-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50",
+          collapsed ? "justify-center px-2 py-2.5" : "gap-3 px-3 py-2.5",
+          active
+            ? "bg-sidebar-primary text-white"
+            : "text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-white",
+        )}
+        aria-current={active ? "page" : undefined}
+      >
+        <item.icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+        {!collapsed && (
+          <>
+            <span className="flex-1">{item.label}</span>
+            {badge !== null && (
+              <span className="ml-auto min-w-[1.25rem] h-5 rounded-full bg-[hsl(var(--coral))] text-white text-[11px] font-bold flex items-center justify-center px-1">
+                {badge}
+              </span>
+            )}
+          </>
+        )}
+        {collapsed && badge !== null && (
+          <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-[hsl(var(--coral))]" />
+        )}
+      </Link>
+    );
+  };
+
+  // ── Collapsed sidebar (tablet: md → lg) ──────────────────────────────────
+  const CollapsedSidebar = () => (
+    <aside
+      className="hidden md:flex lg:hidden w-16 shrink-0 flex-col bg-sidebar text-sidebar-foreground border-r border-sidebar-border"
+      aria-label="Collapsed sidebar"
+    >
+      <div className="px-2 py-4 border-b border-sidebar-border flex justify-center">
+        <Link href="/" aria-label="Kel Health home">
+          <div className="h-9 w-9 rounded-lg bg-[hsl(var(--teal))] flex items-center justify-center" aria-hidden="true">
+            <span className="text-white font-bold text-lg">K</span>
+          </div>
+        </Link>
+      </div>
+      <nav className="flex-1 px-2 py-3 space-y-0.5 overflow-y-auto" aria-label="Navigation">
+        {nav.map((item) => (
+          <div key={item.href} className="relative">
+            <SidebarNavItem item={item} collapsed />
+          </div>
+        ))}
+      </nav>
+      <div className="border-t border-sidebar-border p-2 flex justify-center">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={logout}
+          aria-label="Log out"
+          className="h-9 w-9 text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-white"
+        >
+          <LogOut className="h-4 w-4" aria-hidden="true" />
+        </Button>
+      </div>
+    </aside>
+  );
+
+  // ── Full sidebar (desktop: lg+) ────────────────────────────────────────────
+  const FullSidebar = () => (
+    <aside
+      className="hidden lg:flex w-64 shrink-0 flex-col bg-sidebar text-sidebar-foreground border-r border-sidebar-border"
+      aria-label="Sidebar"
+    >
       <div className="px-5 py-5 border-b border-sidebar-border">
         <Link href="/" className="block" aria-label="Kel Health home">
           <div className="flex items-center gap-2.5">
@@ -149,36 +282,9 @@ export function AppLayout({ nav, children }: { nav: NavItem[]; children: ReactNo
           </div>
         </Link>
       </div>
-
       <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto" aria-label="Main navigation">
-        {nav.map((item) => {
-          const badge = item.href === "/marketplace-admin" && pendingProviderCount > 0
-            ? pendingProviderCount
-            : null;
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={cn(
-                "flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50",
-                isActive(item.href)
-                  ? "bg-sidebar-primary text-white"
-                  : "text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-white",
-              )}
-              aria-current={isActive(item.href) ? "page" : undefined}
-            >
-              <item.icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span className="flex-1">{item.label}</span>
-              {badge !== null && (
-                <span className="ml-auto min-w-[1.25rem] h-5 rounded-full bg-[hsl(var(--coral))] text-white text-[11px] font-bold flex items-center justify-center px-1">
-                  {badge}
-                </span>
-              )}
-            </Link>
-          );
-        })}
+        {nav.map((item) => <SidebarNavItem key={item.href} item={item} />)}
       </nav>
-
       <div className="border-t border-sidebar-border p-4 space-y-3">
         <div className="min-w-0">
           <div className="text-sm font-medium text-white truncate">{user?.name}</div>
@@ -194,15 +300,12 @@ export function AppLayout({ nav, children }: { nav: NavItem[]; children: ReactNo
           <LogOut className="h-4 w-4 mr-2" aria-hidden="true" /> Log out
         </Button>
       </div>
-    </>
+    </aside>
   );
 
-  return (
-    <div className="min-h-screen flex bg-background">
-      <aside className="hidden md:flex md:w-64 shrink-0 flex-col bg-sidebar text-sidebar-foreground border-r border-sidebar-border" aria-label="Sidebar">
-        <SidebarContent />
-      </aside>
-
+  // ── Mobile drawer (slide-in, all roles) ───────────────────────────────────
+  const MobileDrawer = () => (
+    <>
       {mobileOpen && (
         <div
           className="fixed inset-0 z-40 bg-black/50 md:hidden"
@@ -210,13 +313,12 @@ export function AppLayout({ nav, children }: { nav: NavItem[]; children: ReactNo
           aria-hidden="true"
         />
       )}
-
       <aside
         className={cn(
           "fixed inset-y-0 left-0 z-50 w-72 flex flex-col bg-sidebar text-sidebar-foreground border-r border-sidebar-border transition-transform duration-200 md:hidden",
           mobileOpen ? "translate-x-0" : "-translate-x-full",
         )}
-        aria-label="Mobile sidebar"
+        aria-label="Mobile navigation drawer"
         aria-hidden={!mobileOpen}
       >
         <div className="flex items-center justify-between px-5 py-4 border-b border-sidebar-border">
@@ -235,35 +337,11 @@ export function AppLayout({ nav, children }: { nav: NavItem[]; children: ReactNo
           </button>
         </div>
         <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto" aria-label="Mobile navigation">
-          {nav.map((item) => {
-            const badge = item.href === "/marketplace-admin" && pendingProviderCount > 0
-              ? pendingProviderCount
-              : null;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  "flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50",
-                  isActive(item.href)
-                    ? "bg-sidebar-primary text-white"
-                    : "text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-white",
-                )}
-                aria-current={isActive(item.href) ? "page" : undefined}
-              >
-                <item.icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span className="flex-1">{item.label}</span>
-                {badge !== null && (
-                  <span className="ml-auto min-w-[1.25rem] h-5 rounded-full bg-[hsl(var(--coral))] text-white text-[11px] font-bold flex items-center justify-center px-1">
-                    {badge}
-                  </span>
-                )}
-              </Link>
-            );
-          })}
+          {nav.map((item) => <SidebarNavItem key={item.href} item={item} />)}
         </nav>
         <div className="border-t border-sidebar-border p-4 space-y-3">
           <div className="text-sm font-medium text-white truncate">{user?.name}</div>
+          <div className="text-xs text-sidebar-foreground/60 capitalize">{user?.role}</div>
           <Button
             variant="ghost"
             size="sm"
@@ -275,23 +353,49 @@ export function AppLayout({ nav, children }: { nav: NavItem[]; children: ReactNo
           </Button>
         </div>
       </aside>
+    </>
+  );
+
+  return (
+    <div className="min-h-screen flex bg-background">
+      {/* Tablet collapsed sidebar + Desktop full sidebar */}
+      <CollapsedSidebar />
+      <FullSidebar />
+
+      {/* Mobile drawer (all roles) */}
+      <MobileDrawer />
 
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* Mobile topbar */}
-        <header className="md:hidden fixed top-0 inset-x-0 z-30 bg-sidebar text-white px-4 py-3 flex items-center justify-between border-b border-sidebar-border" role="banner">
-          <button
-            onClick={() => setMobileOpen(true)}
-            className="p-1 rounded text-sidebar-foreground/80 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
-            aria-label="Open navigation menu"
-            aria-expanded={mobileOpen}
-          >
-            <Menu className="h-5 w-5" aria-hidden="true" />
-          </button>
+        {/* Mobile topbar — patients: minimal (no hamburger); others: hamburger */}
+        <header
+          className="md:hidden fixed top-0 inset-x-0 z-30 bg-sidebar text-white px-4 py-3 flex items-center justify-between border-b border-sidebar-border"
+          role="banner"
+        >
+          {isPatient ? (
+            <div className="w-8" />
+          ) : (
+            <button
+              onClick={() => setMobileOpen(true)}
+              className="p-1 rounded text-sidebar-foreground/80 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 min-h-[44px] min-w-[44px] flex items-center justify-center"
+              aria-label="Open navigation menu"
+              aria-expanded={mobileOpen}
+            >
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            </button>
+          )}
+
           <div className="flex items-center gap-2" aria-label="Kel Health">
             <div className="h-7 w-7 rounded-md bg-[hsl(var(--teal))] flex items-center justify-center font-bold text-sm" aria-hidden="true">K</div>
             <span className="font-semibold text-sm">Kel Health</span>
           </div>
-          <Button variant="ghost" size="sm" onClick={logout} aria-label="Log out" className="text-sidebar-foreground/80 hover:text-white p-1">
+
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={logout}
+            aria-label="Log out"
+            className="text-sidebar-foreground/80 hover:text-white p-1 min-h-[44px] min-w-[44px] flex items-center justify-center"
+          >
             <LogOut className="h-4 w-4" aria-hidden="true" />
           </Button>
         </header>
@@ -303,10 +407,25 @@ export function AppLayout({ nav, children }: { nav: NavItem[]; children: ReactNo
           </div>
         )}
 
-        <main className="flex-1 overflow-x-hidden pt-[52px] md:pt-0" id="main-content">
+        {/* Main content */}
+        <main
+          className={cn(
+            "flex-1 overflow-x-hidden pt-[52px] md:pt-0",
+            isPatient && "pb-20 md:pb-0",
+          )}
+          id="main-content"
+        >
           {children}
         </main>
       </div>
+
+      {/* Patient bottom nav (mobile only) */}
+      {isPatient && (
+        <PatientBottomNav
+          isActive={isActive}
+          onMore={() => setMobileOpen(true)}
+        />
+      )}
     </div>
   );
 }

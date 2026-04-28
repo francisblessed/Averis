@@ -502,7 +502,7 @@ export default function PatientSelfTracking() {
   const streakBadges: string[] = summary?.streakBadges ?? [];
 
   return (
-    <div className="p-6 lg:p-8 space-y-6 max-w-3xl">
+    <div className="p-4 md:p-6 lg:p-8 space-y-6 max-w-3xl">
       {/* Header */}
       <div className="flex items-start justify-between gap-4">
         <div>

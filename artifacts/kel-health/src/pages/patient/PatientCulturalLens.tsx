@@ -163,7 +163,7 @@ export default function PatientCulturalLens() {
   );
 
   return (
-    <div className="p-6 lg:p-8 max-w-3xl space-y-6">
+    <div className="p-4 md:p-6 lg:p-8 max-w-3xl space-y-6">
       <div>
         <h1 className="text-3xl font-bold text-navy">My Cultural Identity</h1>
         <p className="text-muted-foreground mt-1">

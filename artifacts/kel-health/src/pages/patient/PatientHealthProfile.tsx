@@ -945,7 +945,7 @@ export default function PatientHealthProfile() {
   ] as const;
 
   return (
-    <div className="p-6 lg:p-8 max-w-3xl space-y-6">
+    <div className="p-4 md:p-6 lg:p-8 max-w-3xl space-y-6">
       <div>
         <h1 className="text-3xl font-bold text-navy">My Health Profile</h1>
         <p className="text-muted-foreground mt-1">Track your wellbeing across all 5 pillars — mind, body, nutrition, spirit, and community.</p>

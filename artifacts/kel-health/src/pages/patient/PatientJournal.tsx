@@ -129,7 +129,7 @@ function EntryModal({
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <Label>Wellness Domain</Label>
               <Select value={domain} onValueChange={setDomain}>
@@ -231,7 +231,7 @@ export default function PatientJournal() {
   if (loading) return <div className="p-8 text-muted-foreground">Loading your journal…</div>;
 
   return (
-    <div className="p-6 lg:p-8 space-y-6">
+    <div className="p-4 md:p-6 lg:p-8 space-y-6">
       <div className="flex items-end justify-between">
         <div>
           <h1 className="text-3xl font-bold text-navy">My Journal</h1>

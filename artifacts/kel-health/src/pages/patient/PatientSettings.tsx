@@ -94,7 +94,7 @@ function ProfileTab() {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <Label className="text-xs mb-1.5 block">First name</Label>
               <Input value={form.firstName} onChange={(e) => set("firstName", e.target.value)} />
@@ -109,7 +109,7 @@ function ProfileTab() {
             <Input value={user?.email ?? ""} disabled className="bg-muted text-muted-foreground" />
             <p className="text-xs text-muted-foreground mt-1">Contact support to change your email.</p>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <Label className="text-xs mb-1.5 block">Pronouns</Label>
               <Input value={form.pronouns} onChange={(e) => set("pronouns", e.target.value)} placeholder="she/her, he/him…" />
@@ -483,7 +483,7 @@ export default function PatientSettings() {
   ];
 
   return (
-    <div className="p-6 lg:p-8 max-w-3xl space-y-6">
+    <div className="p-4 md:p-6 lg:p-8 max-w-3xl space-y-6">
       <div>
         <h1 className="text-3xl font-bold text-navy">Settings</h1>
         <p className="text-muted-foreground mt-1">Manage your profile, notifications, and privacy preferences.</p>
