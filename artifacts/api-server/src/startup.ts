@@ -6,7 +6,7 @@ interface DemoAccount {
   email: string;
   password: string;
   name: string;
-  role: "admin" | "provider" | "patient";
+  role: "admin" | "provider" | "patient" | "marketplace_provider";
 }
 
 const DEMO_ACCOUNTS: DemoAccount[] = [
@@ -17,16 +17,46 @@ const DEMO_ACCOUNTS: DemoAccount[] = [
     role: "admin",
   },
   {
+    email: "ferdinand@kel.health",
+    password: "KelProvider2025!",
+    name: "Dr. Ferdinand Osuagwu",
+    role: "provider",
+  },
+  {
     email: "provider@kelhealthandwellness.com",
     password: "KelProvider2025!",
     name: "Dr. Demo Provider",
     role: "provider",
   },
   {
+    email: "maya@example.com",
+    password: "KelPatient2025!",
+    name: "Maya Reyes",
+    role: "patient",
+  },
+  {
     email: "patient@kelhealthandwellness.com",
     password: "KelPatient2025!",
     name: "Demo Patient",
     role: "patient",
+  },
+  {
+    email: "marcus@demo.provider",
+    password: "KelMarket2025!",
+    name: "Marcus DeLeon, LPC",
+    role: "marketplace_provider",
+  },
+  {
+    email: "amara@demo.provider",
+    password: "KelMarket2025!",
+    name: "Dr. Amara Okonkwo",
+    role: "marketplace_provider",
+  },
+  {
+    email: "joy@demo.provider",
+    password: "KelMarket2025!",
+    name: "Sister Joy Mensah",
+    role: "marketplace_provider",
   },
 ];
 
@@ -41,15 +71,23 @@ export async function ensureDemoAccounts(): Promise<void> {
   const [firstProvider] = await db.select().from(providers).limit(1);
 
   for (const demo of DEMO_ACCOUNTS) {
+    const passwordHash = await hashPassword(demo.password);
+
     const [existing] = await db
-      .select({ id: users.id })
+      .select({ id: users.id, role: users.role })
       .from(users)
       .where(eq(users.email, demo.email))
       .limit(1);
 
-    if (existing) continue;
-
-    const passwordHash = await hashPassword(demo.password);
+    if (existing) {
+      // Always sync password so demo credentials stay correct
+      await db
+        .update(users)
+        .set({ passwordHash })
+        .where(eq(users.email, demo.email));
+      console.log(`[startup] Synced password for: ${demo.email}`);
+      continue;
+    }
 
     const [newUser] = await db
       .insert(users)
@@ -82,8 +120,6 @@ export async function ensureDemoAccounts(): Promise<void> {
   }
 
   // ── Auto-approve all pending marketplace providers (demo mode) ──────────────
-  // In a production environment this would be gated behind admin review.
-  // For the demo we approve all pending/draft providers so the booking flow works.
   try {
     const pendingProviders = await db
       .select({ id: marketplaceProviders.id, displayName: marketplaceProviders.displayName, credentialDocUrl: marketplaceProviders.credentialDocUrl, idDocUrl: marketplaceProviders.idDocUrl })
@@ -91,7 +127,6 @@ export async function ensureDemoAccounts(): Promise<void> {
       .where(inArray(marketplaceProviders.status, ["pending", "draft", "under_review"]));
 
     for (const mp of pendingProviders) {
-      // Compute tier based on available docs
       let tier = "self_reported";
       if (mp.credentialDocUrl && mp.idDocUrl) tier = "fully_verified";
       else if (mp.credentialDocUrl) tier = "credential_verified";

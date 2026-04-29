@@ -24,9 +24,9 @@ const ADMIN_ACCOUNT: DemoAccount = {
 };
 
 const DEMO_ACCOUNTS: DemoAccount[] = [
-  { label: "Login as Provider",             email: "ferdinand@kel.health",  password: "password", icon: Stethoscope, color: "#7F77DD" },
-  { label: "Login as Patient",              email: "maya@example.com",       password: "password", icon: Users,        color: "#378ADD" },
-  { label: "Login as Marketplace Provider", email: "marcus@demo.provider",   password: "password", icon: Store,        color: "#277458" },
+  { label: "Login as Provider",             email: "ferdinand@kel.health",  password: "KelProvider2025!", icon: Stethoscope, color: "#7F77DD" },
+  { label: "Login as Patient",              email: "maya@example.com",       password: "KelPatient2025!",  icon: Users,       color: "#378ADD" },
+  { label: "Login as Marketplace Provider", email: "marcus@demo.provider",   password: "KelMarket2025!",   icon: Store,       color: "#277458" },
 ];
 
 export default function Login() {
@@ -164,9 +164,16 @@ export default function Login() {
 
               <div className="grid gap-2">
                 <p className="text-[10px] uppercase tracking-widest font-bold text-muted-foreground text-center">
-                  Demo Accounts <span className="font-normal normal-case">(password: <span className="font-mono text-navy">password</span>)</span>
+                  Demo Accounts
                 </p>
-                {DEMO_ACCOUNTS.map(renderAccountButton)}
+                {DEMO_ACCOUNTS.map((a) => (
+                  <div key={a.email}>
+                    {renderAccountButton(a)}
+                    <p className="text-[10px] text-muted-foreground text-center mt-0.5">
+                      Password: <span className="font-mono font-semibold text-navy">{a.password}</span>
+                    </p>
+                  </div>
+                ))}
               </div>
             </div>
 
