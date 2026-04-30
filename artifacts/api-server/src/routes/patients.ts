@@ -12,6 +12,7 @@ import {
   messages,
   patientActivities,
   patientJournal,
+  domainPlans,
 } from "@workspace/db";
 import { eq, and, desc, gte, sql } from "drizzle-orm";
 import { requireAuth, requireRole } from "../lib/auth";
@@ -225,6 +226,120 @@ router.get("/patients/:id/care-plan/history", requireAuth, async (req, res) => {
     .where(eq(carePlanHistory.carePlanId, plan.id))
     .orderBy(desc(carePlanHistory.changedAt));
   res.json(hist);
+});
+
+// ── 8-Field Domain Plans (Section 03) ─────────────────────────────────────────
+
+const DOMAINS_LIST = ["Mind", "Body", "Nutrition", "Spirit", "Community"] as const;
+
+function detectPriorityDomains(scores: Record<string, number>): string[] {
+  const sorted = Object.entries(scores)
+    .filter(([d]) => DOMAINS_LIST.includes(d as typeof DOMAINS_LIST[number]))
+    .sort(([, a], [, b]) => a - b);
+  return sorted.slice(0, 2).map(([d]) => d);
+}
+
+router.get("/patients/:id/domain-plans", requireAuth, async (req, res) => {
+  const u = req.user!;
+  const [p] = await db.select().from(patients).where(eq(patients.id, req.params.id)).limit(1);
+  if (!p || p.practiceId !== u.practiceId) return res.status(404).json({ error: "Not found" });
+
+  // Ensure a care plan exists
+  let [plan] = await db.select().from(carePlans).where(eq(carePlans.patientId, p.id)).limit(1);
+  if (!plan) {
+    [plan] = await db.insert(carePlans).values({ patientId: p.id, practiceId: p.practiceId }).returning();
+  }
+
+  // Get existing domain plans
+  const plans = await db.select().from(domainPlans).where(eq(domainPlans.carePlanId, plan.id));
+
+  // Auto-seed missing domains
+  const existing = new Set(plans.map((pl) => pl.domain));
+  const missing = DOMAINS_LIST.filter((d) => !existing.has(d));
+  if (missing.length > 0) {
+    const seeded = await db.insert(domainPlans).values(
+      missing.map((d) => ({ carePlanId: plan.id, domain: d }))
+    ).returning();
+    plans.push(...seeded);
+  }
+
+  // Get latest scores for priority detection
+  const [latestCheckin] = await db.select().from(wellnessCheckins)
+    .where(eq(wellnessCheckins.patientId, p.id))
+    .orderBy(desc(wellnessCheckins.visitDate))
+    .limit(1);
+
+  const scores: Record<string, number> = {};
+  if (latestCheckin) {
+    scores["Mind"] = latestCheckin.mindScore ?? 50;
+    scores["Body"] = latestCheckin.bodyScore ?? 50;
+    scores["Nutrition"] = latestCheckin.nutritionScore ?? 50;
+    scores["Spirit"] = latestCheckin.spiritScore ?? 50;
+    scores["Community"] = latestCheckin.communityScore ?? 50;
+  }
+
+  const priorityDomains = latestCheckin ? detectPriorityDomains(scores) : [];
+  const riskLevel = p.riskLevel ?? "low";
+  // Mind is always priority if high risk
+  if (riskLevel === "high" && !priorityDomains.includes("Mind")) {
+    priorityDomains.unshift("Mind");
+    if (priorityDomains.length > 2) priorityDomains.pop();
+  }
+
+  const sortOrder = ["Mind", "Body", "Nutrition", "Spirit", "Community"];
+  plans.sort((a, b) => sortOrder.indexOf(a.domain) - sortOrder.indexOf(b.domain));
+
+  res.json({ carePlanId: plan.id, plans, priorityDomains, latestScores: scores });
+});
+
+router.put("/patients/:id/domain-plans/:domain", requireAuth, requireRole("provider", "admin"), async (req, res) => {
+  const u = req.user!;
+  const [p] = await db.select().from(patients).where(eq(patients.id, req.params.id)).limit(1);
+  if (!p || p.practiceId !== u.practiceId) return res.status(404).json({ error: "Not found" });
+  if (u.role === "provider") {
+    const prov = await getProviderForUser(u);
+    if (!prov || p.assignedProviderId !== prov.id) return res.status(403).json({ error: "Not assigned provider" });
+  }
+
+  const [plan] = await db.select().from(carePlans).where(eq(carePlans.patientId, p.id)).limit(1);
+  if (!plan) return res.status(404).json({ error: "Care plan not found" });
+
+  const {
+    goal, recommendedAction, frequency, assignedProviderId, patientTask,
+    measurement, milestone30Day, notes, isPriority, priorityOverrideReason,
+  } = req.body ?? {};
+
+  const [existing] = await db.select().from(domainPlans)
+    .where(and(eq(domainPlans.carePlanId, plan.id), eq(domainPlans.domain, req.params.domain)))
+    .limit(1);
+
+  const patch: Partial<typeof domainPlans.$inferInsert> = {
+    goal: goal ?? "", recommendedAction: recommendedAction ?? "",
+    frequency: frequency ?? "weekly",
+    assignedProviderId: assignedProviderId ?? null,
+    patientTask: patientTask ?? "", measurement: measurement ?? "",
+    milestone30Day: milestone30Day ?? "", notes: notes ?? "",
+    isPriority: isPriority ?? false,
+    priorityOverrideReason: priorityOverrideReason ?? null,
+    updatedAt: new Date(),
+  };
+
+  let result;
+  if (existing) {
+    [result] = await db.update(domainPlans).set(patch).where(eq(domainPlans.id, existing.id)).returning();
+  } else {
+    [result] = await db.insert(domainPlans).values({ carePlanId: plan.id, domain: req.params.domain, ...patch }).returning();
+  }
+
+  // Log history
+  await db.insert(carePlanHistory).values({
+    carePlanId: plan.id,
+    snapshot: { type: "domain_plan_update", domain: req.params.domain, ...patch },
+    changedById: u.id,
+    changedByName: u.name,
+  });
+
+  res.json(result);
 });
 
 router.put("/patients/:id/assign", requireAuth, requireRole("admin"), async (req, res) => {

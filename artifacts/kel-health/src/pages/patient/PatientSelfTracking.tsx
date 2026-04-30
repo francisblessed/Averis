@@ -105,6 +105,49 @@ function RingProgress({
   );
 }
 
+function MindDualRing({
+  clinicalScore,
+  effortScore,
+  size = 88,
+}: {
+  clinicalScore: number | null;
+  effortScore: number;
+  size?: number;
+}) {
+  const strokeOuter = 9;
+  const gap = 4;
+  const strokeInner = 7;
+  const rOuter = (size - strokeOuter) / 2;
+  const rInner = rOuter - strokeOuter / 2 - gap - strokeInner / 2;
+  const circumOuter = 2 * Math.PI * rOuter;
+  const circumInner = 2 * Math.PI * rInner;
+  const offsetOuter = clinicalScore !== null
+    ? circumOuter * (1 - Math.max(0, Math.min(100, clinicalScore)) / 100)
+    : circumOuter;
+  const offsetInner = circumInner * (1 - Math.max(0, Math.min(100, effortScore)) / 100);
+  const cx = size / 2; const cy = size / 2;
+
+  return (
+    <svg width={size} height={size} role="img"
+      aria-label={`Mind — Clinical score: ${clinicalScore ?? "n/a"}, Self-care effort: ${effortScore}%`}
+    >
+      {/* Track rings */}
+      <circle cx={cx} cy={cy} r={rOuter} fill="none" stroke="#e5e7eb" strokeWidth={strokeOuter} />
+      <circle cx={cx} cy={cy} r={rInner} fill="none" stroke="#e5e7eb" strokeWidth={strokeInner} />
+      {/* Outer ring — clinical score */}
+      {clinicalScore !== null && (
+        <circle cx={cx} cy={cy} r={rOuter} fill="none" stroke="#7F77DD" strokeWidth={strokeOuter}
+          strokeDasharray={circumOuter} strokeDashoffset={offsetOuter} strokeLinecap="round"
+          style={{ transform: "rotate(-90deg)", transformOrigin: "50% 50%", transition: "stroke-dashoffset 0.7s ease" }} />
+      )}
+      {/* Inner ring — self-care effort */}
+      <circle cx={cx} cy={cy} r={rInner} fill="none" stroke="#a5b4fc" strokeWidth={strokeInner}
+        strokeDasharray={circumInner} strokeDashoffset={offsetInner} strokeLinecap="round"
+        style={{ transform: "rotate(-90deg)", transformOrigin: "50% 50%", transition: "stroke-dashoffset 0.7s ease" }} />
+    </svg>
+  );
+}
+
 function MoodPicker({ value, onChange }: { value: number | null; onChange: (v: number) => void }) {
   const emojis = ["😔", "😐", "🙂", "😊", "🤩"];
   return (
@@ -580,18 +623,37 @@ export default function PatientSelfTracking() {
                   const monthlyPts = summary?.monthlyPoints?.[d.key] ?? 0;
                   const ringPct = Math.min(100, monthlyPts);
                   const hasMedal = currentMonthMedals.includes(d.key);
+                  const isMind = d.key === "Mind";
+                  const mindClinical: number | null = summary?.mindClinicalScore ?? null;
                   return (
                     <div key={d.key} className="flex flex-col items-center gap-1.5 text-center w-[88px]">
                       <div className="relative">
-                        <RingProgress score={ringPct} color={d.color} label={`${d.label}: ${monthlyPts} pts`} />
+                        {isMind ? (
+                          <MindDualRing clinicalScore={mindClinical} effortScore={ringPct} />
+                        ) : (
+                          <RingProgress score={ringPct} color={d.color} label={`${d.label}: ${monthlyPts} pts`} />
+                        )}
                         <div className="absolute inset-0 flex items-center justify-center flex-col gap-0.5">
-                          <span className="text-base font-bold tabular-nums" style={{ color: d.color }}>{monthlyPts}</span>
+                          {isMind ? (
+                            <span className="text-[11px] font-bold tabular-nums leading-tight text-center" style={{ color: "#7F77DD" }}>
+                              {mindClinical !== null ? mindClinical : "—"}<br />
+                              <span style={{ color: "#a5b4fc", fontSize: "9px" }}>{monthlyPts}pts</span>
+                            </span>
+                          ) : (
+                            <span className="text-base font-bold tabular-nums" style={{ color: d.color }}>{monthlyPts}</span>
+                          )}
                           {hasMedal && <span className="text-[10px]">🏅</span>}
                         </div>
                       </div>
                       <span className="text-xs font-semibold text-navy">{d.label}</span>
-                      {d.key === "Mind" && <span className="text-[10px] text-[hsl(var(--green))] font-medium leading-tight">Self-Care Effort</span>}
-                      <span className="text-[10px] text-muted-foreground">{monthlyPts}/100 pts</span>
+                      {isMind ? (
+                        <div className="space-y-0.5 text-center">
+                          <div className="text-[9px] text-[#7F77DD] font-medium leading-tight">● Clinical score</div>
+                          <div className="text-[9px] text-[#a5b4fc] font-medium leading-tight">● Self-care effort</div>
+                        </div>
+                      ) : (
+                        <span className="text-[10px] text-muted-foreground">{monthlyPts}/100 pts</span>
+                      )}
                     </div>
                   );
                 })}

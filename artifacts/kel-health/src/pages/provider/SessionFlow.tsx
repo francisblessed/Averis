@@ -8,11 +8,12 @@ import { Slider } from "@/components/ui/slider";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { WellnessRadar } from "@/components/WellnessRadar";
 import { AutoSaveIndicator } from "@/components/AutoSaveIndicator";
 import { useAutoSave } from "@/lib/useAutoSave";
-import { ArrowLeft, Check, Loader2, AlertTriangle, Lock, Printer, Calendar, Lightbulb, Zap } from "lucide-react";
+import { ArrowLeft, Check, Loader2, AlertTriangle, Lock, Printer, Calendar, Lightbulb, Zap, Info, DollarSign, ChevronRight } from "lucide-react";
 import { DOMAINS, fmtRelative, fmtDate } from "@/lib/domain";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
@@ -55,6 +56,7 @@ export default function SessionFlow() {
   const [recentVisits, setRecentVisits] = useState<any[]>([]);
   const [suggestedScores, setSuggestedScores] = useState<Record<string, number | null> | null>(null);
   const [suggestedMeta, setSuggestedMeta] = useState<{ totalActivities: number; lastVisitDate: string | null } | null>(null);
+  const [billingSummary, setBillingSummary] = useState<any | null>(null);
 
   useEffect(() => {
     api(`/patients/${id}`).then((d: any) => {
@@ -105,16 +107,42 @@ export default function SessionFlow() {
         method: "POST",
         body: JSON.stringify({ patientId: id, stepsCompleted: steps, clinicalNotes: notes, checkinId }),
       });
-      const nextAppt = pdata.appointments?.find((a: any) => new Date(a.scheduledFor) > new Date());
       toast.success("Session submitted successfully.", { style: { background: "#277458", color: "#fff" } });
-      setSessionResult({
-        patientName: pdata.patient.name,
-        sessionDate: new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
-        scores,
-        rxIssued: !!steps.step5,
-        carePlanUpdated: !!steps.step4,
-        nextAppointment: nextAppt ? fmtDate(nextAppt.scheduledFor) : null,
-      });
+
+      // Fetch billing suggestion
+      try {
+        const billingData = await api("/billing/suggest", {
+          method: "POST",
+          body: JSON.stringify({
+            patientId: id,
+            scores,
+            isTelehealth: true,
+            wellnessRxIssued: !!steps.step5,
+            culturalStressorsDocumented: !!steps.step2,
+          }),
+        });
+        const nextAppt = pdata.appointments?.find((a: any) => new Date(a.scheduledFor) > new Date());
+        setBillingSummary({
+          ...billingData,
+          patientName: pdata.patient.name,
+          sessionDate: new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
+          scores,
+          rxIssued: !!steps.step5,
+          carePlanUpdated: !!steps.step4,
+          nextAppointment: nextAppt ? fmtDate(nextAppt.scheduledFor) : null,
+        });
+      } catch {
+        // If billing suggest fails, go straight to session result
+        const nextAppt = pdata.appointments?.find((a: any) => new Date(a.scheduledFor) > new Date());
+        setSessionResult({
+          patientName: pdata.patient.name,
+          sessionDate: new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
+          scores,
+          rxIssued: !!steps.step5,
+          carePlanUpdated: !!steps.step4,
+          nextAppointment: nextAppt ? fmtDate(nextAppt.scheduledFor) : null,
+        });
+      }
     } catch (err: any) {
       toast.error(err.message || "Failed to submit session.", { style: { background: "#E8593C", color: "#fff" } });
     } finally {
@@ -124,6 +152,16 @@ export default function SessionFlow() {
 
   const step4Locked = notes.trim().length < 20;
   const requiredDone = STEPS.filter((s) => s.required).every((s) => steps[s.id]);
+
+  if (billingSummary) {
+    return (
+      <BillingSummary
+        data={billingSummary}
+        patientId={id!}
+        onContinue={(result: SessionResult) => { setBillingSummary(null); setSessionResult(result); }}
+      />
+    );
+  }
 
   if (sessionResult) {
     return <SessionSummary result={sessionResult} patientId={id!} />;
@@ -378,6 +416,173 @@ export default function SessionFlow() {
         </AlertDialogContent>
       </AlertDialog>
     </TooltipProvider>
+  );
+}
+
+const CPT_OVERRIDES = [
+  { value: "90792", label: "90792 — Psychiatric Diagnostic Evaluation ($280)" },
+  { value: "99213", label: "99213 — Office Visit, Low Complexity ($90)" },
+  { value: "99214", label: "99214 — Office Visit, Moderate Complexity ($140)" },
+  { value: "99215", label: "99215 — Office Visit, High Complexity ($200)" },
+  { value: "99492", label: "99492 — CoCM Initial Month ($240)" },
+  { value: "99493", label: "99493 — CoCM Subsequent Month ($180)" },
+];
+
+function BillingSummary({ data, patientId, onContinue }: { data: any; patientId: string; onContinue: (result: SessionResult) => void }) {
+  const suggestion = data.suggestion ?? {};
+  const [selectedCode, setSelectedCode] = useState<string>(suggestion.primaryCode ?? "99214");
+  const [showWhy, setShowWhy] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const accepted = selectedCode === suggestion.primaryCode;
+
+  const handleFinish = async () => {
+    setSaving(true);
+    try {
+      await api("/billing/record", {
+        method: "POST",
+        body: JSON.stringify({
+          patientId,
+          primaryCptCode: selectedCode,
+          addonCptCodes: suggestion.addonCodes?.map((a: any) => a.code) ?? [],
+          modifiers: suggestion.modifiers ?? [],
+          placeOfService: suggestion.placeOfService ?? "02",
+          suggestedCode: suggestion.primaryCode,
+          providerAcceptedSuggestion: accepted,
+          estimatedReimbursement: suggestion.estimatedReimbursement,
+          isTelehealth: data.context?.isTelehealth ?? true,
+          isInitialVisit: data.context?.isInitialVisit ?? false,
+          domainsUpdated: data.context?.domainsUpdated ?? 0,
+          wellnessRxIssued: data.context?.wellnessRxIssued ?? false,
+          culturalStressorsDocumented: data.context?.culturalStressorsDocumented ?? false,
+          riskLevel: data.context?.riskLevel,
+          cocmEnrolled: data.context?.cocmEnrolled ?? false,
+        }),
+      });
+    } catch {
+      // non-blocking
+    } finally {
+      setSaving(false);
+    }
+    onContinue({
+      patientName: data.patientName,
+      sessionDate: data.sessionDate,
+      scores: data.scores,
+      rxIssued: data.rxIssued,
+      carePlanUpdated: data.carePlanUpdated,
+      nextAppointment: data.nextAppointment,
+    });
+  };
+
+  return (
+    <div className="p-6 lg:p-8 max-w-2xl space-y-6">
+      <div className="flex items-center gap-3 mb-2">
+        <div className="h-10 w-10 rounded-full bg-[hsl(var(--green))]/10 flex items-center justify-center shrink-0">
+          <DollarSign className="h-5 w-5 text-[hsl(var(--green))]" />
+        </div>
+        <div>
+          <h2 className="text-xl font-bold text-navy">Billing Summary</h2>
+          <p className="text-sm text-muted-foreground">Review and confirm the suggested billing code before closing.</p>
+        </div>
+      </div>
+
+      <Card className="border-[hsl(var(--green))]/30">
+        <CardContent className="p-6 space-y-5">
+          <div>
+            <p className="text-xs text-muted-foreground uppercase tracking-wider font-semibold mb-2">Kel AI Suggested Code</p>
+            <div className="flex items-center gap-3">
+              <div className="text-3xl font-bold text-navy font-mono">{suggestion.primaryCode ?? "—"}</div>
+              <Badge className="bg-[hsl(var(--green))] text-white text-xs">AI Suggested</Badge>
+              <button
+                onClick={() => setShowWhy(!showWhy)}
+                className="ml-auto flex items-center gap-1 text-xs text-[hsl(var(--green))] hover:underline"
+              >
+                <Info className="h-3.5 w-3.5" /> Why this code?
+              </button>
+            </div>
+            {showWhy && (
+              <div className="mt-3 rounded-lg bg-[hsl(var(--green))]/5 border border-[hsl(var(--green))]/20 p-3 text-sm text-navy">
+                <p className="font-medium mb-1">Reasoning</p>
+                <p className="text-muted-foreground">{suggestion.reason}</p>
+                {data.context && (
+                  <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
+                    <span className="text-muted-foreground">Initial visit: <strong>{data.context.isInitialVisit ? "Yes" : "No"}</strong></span>
+                    <span className="text-muted-foreground">Risk level: <strong>{data.context.riskLevel ?? "low"}</strong></span>
+                    <span className="text-muted-foreground">Domains below 60: <strong>{data.context.minScoreBelow60}</strong></span>
+                    <span className="text-muted-foreground">CoCM enrolled: <strong>{data.context.cocmEnrolled ? "Yes" : "No"}</strong></span>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {suggestion.addonCodes && suggestion.addonCodes.length > 0 && (
+            <div>
+              <p className="text-xs text-muted-foreground uppercase tracking-wider font-semibold mb-2">Add-On Codes</p>
+              <div className="space-y-2">
+                {suggestion.addonCodes.map((addon: any) => (
+                  <div key={addon.code} className="flex items-start gap-2 rounded-lg border bg-muted/30 px-3 py-2">
+                    <Badge variant="outline" className="font-mono text-xs shrink-0 mt-0.5">{addon.code}</Badge>
+                    <p className="text-xs text-muted-foreground">{addon.reason}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {suggestion.modifiers && suggestion.modifiers.length > 0 && (
+            <div className="flex items-center gap-2 text-sm">
+              <span className="text-muted-foreground">Modifier:</span>
+              {suggestion.modifiers.map((m: string) => (
+                <Badge key={m} variant="secondary" className="font-mono">{m}</Badge>
+              ))}
+              <span className="text-xs text-muted-foreground">· POS: {suggestion.placeOfService}</span>
+            </div>
+          )}
+
+          <div className="flex items-center gap-2 rounded-lg border px-4 py-3 bg-muted/20">
+            <DollarSign className="h-4 w-4 text-[hsl(var(--green))] shrink-0" />
+            <div>
+              <p className="text-xs text-muted-foreground">Estimated reimbursement</p>
+              <p className="text-sm font-bold text-navy">${((suggestion.estimatedReimbursement ?? 0) / 100).toFixed(2)}</p>
+            </div>
+          </div>
+
+          <div>
+            <p className="text-xs text-muted-foreground uppercase tracking-wider font-semibold mb-2">Provider Override</p>
+            <Select value={selectedCode} onValueChange={setSelectedCode}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select CPT code" />
+              </SelectTrigger>
+              <SelectContent>
+                {CPT_OVERRIDES.map((c) => (
+                  <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {!accepted && (
+              <p className="text-xs text-amber-600 mt-1.5 flex items-center gap-1">
+                <AlertTriangle className="h-3 w-3" /> Override recorded — AI suggested {suggestion.primaryCode}
+              </p>
+            )}
+            {accepted && (
+              <p className="text-xs text-[hsl(var(--green))] mt-1.5 flex items-center gap-1">
+                <Check className="h-3 w-3" /> AI suggestion accepted
+              </p>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
+      <p className="text-xs text-muted-foreground text-center">Billing codes are AI-generated suggestions. Verify against payer guidelines before submission.</p>
+
+      <Button
+        className="w-full bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90"
+        onClick={handleFinish}
+        disabled={saving}
+      >
+        {saving ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Saving…</> : <>Confirm & View Session Summary <ChevronRight className="h-4 w-4 ml-1" /></>}
+      </Button>
+    </div>
   );
 }
 

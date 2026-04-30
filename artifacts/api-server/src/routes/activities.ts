@@ -1,7 +1,8 @@
 import { Router, type IRouter } from "express";
 import {
   db, patientActivities, patients, sessions, wellnessVisits, patientJournal,
-  providerNotifications, users,
+  providerNotifications, users, wellnessCheckins,
+  patientPoints, patientAchievements, patientMedals, patientStreaks, patientLevel,
 } from "@workspace/db";
 import { eq, desc, gte, and, sql, count } from "drizzle-orm";
 import { requireAuth } from "../lib/auth";
@@ -175,6 +176,95 @@ async function computeEarnedAchievements(patientId: string): Promise<string[]> {
   return earned;
 }
 
+// ─── Persistence helpers ──────────────────────────────────────────────────────
+async function persistGamificationState(opts: {
+  patientId: string;
+  domain: string;
+  pointsEarned: number;
+  lifetimePtsAfter: number;
+  streakDays: number;
+  newAchievements: string[];
+  justEarnedMedal: boolean;
+  levelAfter: ReturnType<typeof getLevel>;
+}): Promise<void> {
+  const { patientId, domain, pointsEarned, lifetimePtsAfter, streakDays, newAchievements, justEarnedMedal, levelAfter } = opts;
+  const now = new Date();
+  const month = now.getMonth() + 1;
+  const year = now.getFullYear();
+  const todayStr = now.toISOString().slice(0, 10);
+
+  await Promise.allSettled([
+    // Upsert patient_level
+    db.insert(patientLevel).values({
+      patientId,
+      levelName: levelAfter.name,
+      starCount: levelAfter.stars,
+      totalPoints: lifetimePtsAfter,
+    }).onConflictDoUpdate({
+      target: patientLevel.patientId,
+      set: { levelName: levelAfter.name, starCount: levelAfter.stars, totalPoints: lifetimePtsAfter, updatedAt: new Date() },
+    }),
+
+    // Upsert patient_streaks
+    db.insert(patientStreaks).values({
+      patientId,
+      currentStreak: streakDays,
+      longestStreak: streakDays,
+      lastLogDate: todayStr,
+    }).onConflictDoUpdate({
+      target: patientStreaks.patientId,
+      set: {
+        currentStreak: streakDays,
+        longestStreak: sql`GREATEST(${patientStreaks.longestStreak}, ${streakDays})`,
+        lastLogDate: todayStr,
+        updatedAt: new Date(),
+      },
+    }),
+
+    // Upsert patient_points (per domain per month)
+    db.insert(patientPoints).values({
+      patientId, domain, points: pointsEarned, month, year, totalLifetime: lifetimePtsAfter,
+    }).onConflictDoUpdate({
+      target: [patientPoints.patientId, patientPoints.domain, patientPoints.month, patientPoints.year],
+      set: {
+        points: sql`${patientPoints.points} + ${pointsEarned}`,
+        totalLifetime: lifetimePtsAfter,
+      },
+    }).catch(async () => {
+      // If unique constraint doesn't exist, do a manual upsert
+      const [existing] = await db.select().from(patientPoints)
+        .where(and(eq(patientPoints.patientId, patientId), eq(patientPoints.domain, domain),
+          sql`${patientPoints.month} = ${month}`, sql`${patientPoints.year} = ${year}`))
+        .limit(1);
+      if (existing) {
+        await db.update(patientPoints)
+          .set({ points: existing.points + pointsEarned, totalLifetime: lifetimePtsAfter })
+          .where(eq(patientPoints.id, existing.id));
+      } else {
+        await db.insert(patientPoints).values({
+          patientId, domain, points: pointsEarned, month, year, totalLifetime: lifetimePtsAfter,
+        });
+      }
+    }),
+
+    // Insert new achievements
+    ...(newAchievements.length > 0
+      ? [db.insert(patientAchievements).values(
+          newAchievements.map((type) => ({
+            patientId,
+            achievementType: type,
+            achievementName: ACHIEVEMENT_META[type]?.name ?? type,
+          }))
+        ).catch(() => {})]
+      : []),
+
+    // Insert medal if earned
+    ...(justEarnedMedal
+      ? [db.insert(patientMedals).values({ patientId, domain, month, year }).catch(() => {})]
+      : []),
+  ]);
+}
+
 // ─── Routes ───────────────────────────────────────────────────────────────────
 router.post("/activities", requireAuth, async (req, res) => {
   const u = req.user!;
@@ -272,6 +362,18 @@ router.post("/activities", requireAuth, async (req, res) => {
     }
   }
 
+  // Persist gamification state to DB tables (fire-and-forget, non-blocking)
+  void persistGamificationState({
+    patientId: me.id,
+    domain,
+    pointsEarned,
+    lifetimePtsAfter,
+    streakDays: streakResult + 1,
+    newAchievements: newAchievements.map((a) => a.type),
+    justEarnedMedal,
+    levelAfter,
+  });
+
   res.status(201).json({
     ...activity,
     streakDays: streakResult + 1,
@@ -331,7 +433,7 @@ router.get("/activities/summary", requireAuth, async (req, res) => {
   startOfWeek.setDate(now.getDate() - now.getDay());
   startOfWeek.setHours(0, 0, 0, 0);
 
-  const [allActs, weekActs, streak] = await Promise.all([
+  const [allActs, weekActs, streak, latestCheckin] = await Promise.all([
     db.select({
       domain: patientActivities.domain,
       pointsEarned: patientActivities.pointsEarned,
@@ -341,6 +443,11 @@ router.get("/activities/summary", requireAuth, async (req, res) => {
       .from(patientActivities)
       .where(and(eq(patientActivities.patientId, patientId), gte(patientActivities.loggedAt, startOfWeek))),
     calcStreak(patientId),
+    db.select({ mindScore: wellnessCheckins.mindScore, visitDate: wellnessCheckins.visitDate })
+      .from(wellnessCheckins)
+      .where(and(eq(wellnessCheckins.patientId, patientId), eq(wellnessCheckins.isDraft, false)))
+      .orderBy(desc(wellnessCheckins.visitDate))
+      .limit(1),
   ]);
 
   const DOMAINS = ["Mind", "Body", "Nutrition", "Spirit", "Community"];
@@ -395,6 +502,8 @@ router.get("/activities/summary", requireAuth, async (req, res) => {
   const weekDomains = new Set(weekActs.map((a) => a.domain));
   const wellnessScore = Math.round(Object.values(domainScores).reduce((s, v) => s + v, 0) / 5);
 
+  const mindClinicalScore = latestCheckin[0]?.mindScore ?? null;
+
   res.json({
     domainScores,
     monthlyPoints,
@@ -409,6 +518,7 @@ router.get("/activities/summary", requireAuth, async (req, res) => {
     weeklyDomains: weekDomains.size,
     currentMonthMedals,
     allMedals: medalMonths,
+    mindClinicalScore,
   });
 });
 

@@ -546,3 +546,134 @@ export type WellnessPackagePayment = typeof wellnessPackagePayments.$inferSelect
 export type WellnessPackagePayout = typeof wellnessPackagePayouts.$inferSelect;
 export type DirectSessionPayment = typeof directSessionPayments.$inferSelect;
 export type BookingRequest = typeof bookingRequests.$inferSelect;
+
+// ── Gamification (Section 01) ─────────────────────────────────────────────────
+export const patientPoints = pgTable("patient_points", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  patientId: uuid("patient_id").notNull().references(() => patients.id, { onDelete: "cascade" }),
+  domain: text("domain").notNull(),
+  points: integer("points").notNull().default(0),
+  month: integer("month").notNull(),
+  year: integer("year").notNull(),
+  totalLifetime: integer("total_lifetime").notNull().default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const patientAchievements = pgTable("patient_achievements", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  patientId: uuid("patient_id").notNull().references(() => patients.id, { onDelete: "cascade" }),
+  achievementType: text("achievement_type").notNull(),
+  achievementName: text("achievement_name").notNull(),
+  earnedAt: timestamp("earned_at").defaultNow().notNull(),
+});
+
+export const patientMedals = pgTable("patient_medals", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  patientId: uuid("patient_id").notNull().references(() => patients.id, { onDelete: "cascade" }),
+  domain: text("domain").notNull(),
+  month: integer("month").notNull(),
+  year: integer("year").notNull(),
+  earnedAt: timestamp("earned_at").defaultNow().notNull(),
+});
+
+export const patientStreaks = pgTable("patient_streaks", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  patientId: uuid("patient_id").notNull().references(() => patients.id, { onDelete: "cascade" }).unique(),
+  currentStreak: integer("current_streak").notNull().default(0),
+  longestStreak: integer("longest_streak").notNull().default(0),
+  lastLogDate: text("last_log_date"),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const patientLevel = pgTable("patient_level", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  patientId: uuid("patient_id").notNull().references(() => patients.id, { onDelete: "cascade" }).unique(),
+  levelName: text("level_name").notNull().default("Wellness Starter"),
+  starCount: integer("star_count").notNull().default(1),
+  totalPoints: integer("total_points").notNull().default(0),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type PatientPoints = typeof patientPoints.$inferSelect;
+export type PatientAchievement = typeof patientAchievements.$inferSelect;
+export type PatientMedal = typeof patientMedals.$inferSelect;
+export type PatientStreak = typeof patientStreaks.$inferSelect;
+export type PatientLevel = typeof patientLevel.$inferSelect;
+
+// ── 8-Field Domain Plans (Section 03) ────────────────────────────────────────
+export const domainPlans = pgTable("domain_plans", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  carePlanId: uuid("care_plan_id").notNull().references(() => carePlans.id, { onDelete: "cascade" }),
+  domain: text("domain").notNull(),
+  goal: text("goal").notNull().default(""),
+  recommendedAction: text("recommended_action").notNull().default(""),
+  frequency: text("frequency").notNull().default("weekly"),
+  assignedProviderId: uuid("assigned_provider_id").references(() => providers.id, { onDelete: "set null" }),
+  patientTask: text("patient_task").notNull().default(""),
+  measurement: text("measurement").notNull().default(""),
+  milestone30Day: text("milestone_30_day").notNull().default(""),
+  notes: text("notes").notNull().default(""),
+  isPriority: boolean("is_priority").notNull().default(false),
+  priorityOverrideReason: text("priority_override_reason"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type DomainPlan = typeof domainPlans.$inferSelect;
+
+// ── Billing Intelligence (Section 05) ────────────────────────────────────────
+export const sessionBilling = pgTable("session_billing", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  sessionId: uuid("session_id").references(() => sessions.id, { onDelete: "set null" }),
+  patientId: uuid("patient_id").notNull().references(() => patients.id, { onDelete: "cascade" }),
+  providerId: uuid("provider_id").notNull().references(() => providers.id, { onDelete: "cascade" }),
+  primaryCptCode: text("primary_cpt_code"),
+  addonCptCodes: text("addon_cpt_codes").array().notNull().default(sql`'{}'::text[]`),
+  icd10Codes: text("icd10_codes").array().notNull().default(sql`'{}'::text[]`),
+  modifiers: text("modifiers").array().notNull().default(sql`'{}'::text[]`),
+  placeOfService: text("place_of_service").notNull().default("02"),
+  suggestedCode: text("suggested_code"),
+  suggestionReason: text("suggestion_reason"),
+  providerAcceptedSuggestion: boolean("provider_accepted_suggestion"),
+  selfPay: boolean("self_pay").notNull().default(false),
+  estimatedReimbursement: integer("estimated_reimbursement"),
+  sessionDurationMinutes: integer("session_duration_minutes"),
+  isTelehealth: boolean("is_telehealth").notNull().default(false),
+  isInitialVisit: boolean("is_initial_visit").notNull().default(false),
+  domainsUpdated: integer("domains_updated").notNull().default(0),
+  wellnessRxIssued: boolean("wellness_rx_issued").notNull().default(false),
+  culturalStressorsDocumented: boolean("cultural_stressors_documented").notNull().default(false),
+  riskLevel: text("risk_level"),
+  cocmEnrolled: boolean("cocm_enrolled").notNull().default(false),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const careManagementLog = pgTable("care_management_log", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  patientId: uuid("patient_id").notNull().references(() => patients.id, { onDelete: "cascade" }),
+  providerId: uuid("provider_id").notNull().references(() => providers.id, { onDelete: "cascade" }),
+  activityType: text("activity_type").notNull(),
+  minutes: integer("minutes").notNull().default(0),
+  month: integer("month").notNull(),
+  year: integer("year").notNull(),
+  cocmEnrolled: boolean("cocm_enrolled").notNull().default(false),
+  billingFlagStatus: text("billing_flag_status").notNull().default("pending"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const tmsTracker = pgTable("tms_tracker", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  patientId: uuid("patient_id").notNull().references(() => patients.id, { onDelete: "cascade" }).unique(),
+  courseStartDate: timestamp("course_start_date"),
+  totalSessionsApproved: integer("total_sessions_approved").notNull().default(0),
+  sessionsCompleted: integer("sessions_completed").notNull().default(0),
+  paNumber: text("pa_number"),
+  paExpiry: timestamp("pa_expiry"),
+  currentCptCode: text("current_cpt_code").notNull().default("90867"),
+  status: text("status").notNull().default("not_started"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export type SessionBilling = typeof sessionBilling.$inferSelect;
+export type CareManagementLog = typeof careManagementLog.$inferSelect;
+export type TmsTracker = typeof tmsTracker.$inferSelect;

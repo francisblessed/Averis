@@ -13,6 +13,7 @@ import marketplaceRouter from "./marketplace";
 import billingRouter from "./billing";
 import packagesRouter from "./packages";
 import adminBillingRouter from "./adminBilling";
+import billingIntelligenceRouter from "./billing-intelligence";
 
 const router: IRouter = Router();
 
@@ -30,5 +31,6 @@ router.use(marketplaceRouter);
 router.use(billingRouter);
 router.use(packagesRouter);
 router.use(adminBillingRouter);
+router.use(billingIntelligenceRouter);
 
 export default router;

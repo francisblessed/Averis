@@ -24,7 +24,7 @@ import {
 import {
   ArrowLeft, Save, FileText, Download, Plus, ClipboardList, History, Loader2,
   Eye, Clock, MapPin, Calendar, Trophy, AlertTriangle, CheckCircle,
-  Smartphone, Zap, Activity, Target, Star,
+  Smartphone, Zap, Activity, Target, Star, Flag, Info, ChevronDown, ChevronUp,
 } from "lucide-react";
 import { toast } from "@/components/ui/sonner";
 
@@ -1062,141 +1062,242 @@ function CulturalLensPanel({ patient, onSaved }: { patient: any; onSaved: () => 
   );
 }
 
-const CARE_PLAN_SECTIONS = [
-  { key: "clinicalGoals",   label: "Mind — clinical goals",        color: "hsl(var(--mind))",      placeholder: "Target symptoms, therapy frequency, medication plan…" },
-  { key: "movementPlan",    label: "Body — movement plan",         color: "hsl(var(--body))",      placeholder: "Daily movement, fitness, sleep practices…" },
-  { key: "nutritionGoals",  label: "Nutrition — goals",            color: "hsl(var(--nutrition))", placeholder: "Eating patterns honoring the patient's food culture…" },
-  { key: "spiritGrounding", label: "Spirit — grounding practices", color: "hsl(var(--spirit))",    placeholder: "Faith practices, meditation, meaning…" },
-  { key: "supportNetwork",  label: "Community — support network",  color: "hsl(var(--community))", placeholder: "Family, peers, community connection…" },
-] as const;
+const DOMAIN_META: Record<string, { label: string; color: string; hex: string }> = {
+  Mind:      { label: "Mind",      color: "hsl(var(--mind))",      hex: "#7F77DD" },
+  Body:      { label: "Body",      color: "hsl(var(--body))",      hex: "#00B4A0" },
+  Nutrition: { label: "Nutrition", color: "hsl(var(--nutrition))", hex: "#8CC23A" },
+  Spirit:    { label: "Spirit",    color: "hsl(var(--spirit))",    hex: "#F59E0B" },
+  Community: { label: "Community", color: "hsl(var(--community))", hex: "#3B82F6" },
+};
 
-function CarePlanPanel({ patientId, plan, onSaved }: { patientId: string; plan: any; onSaved: () => void }) {
+const FREQ_OPTIONS = ["Daily", "3×/week", "Weekly", "Monthly", "As needed"];
+const MEASURE_OPTIONS = ["Domain score", "Attendance", "Self-report", "Lab values", "Session notes", "Activity log"];
+
+const PHASE_LABELS = [
+  { label: "Days 1–30: Stabilize + Engage",         pct: 33 },
+  { label: "Days 31–60: Build Routines + Referrals", pct: 33 },
+  { label: "Days 61–90: Measure + Adjust",           pct: 34 },
+];
+
+function DomainPlanCard({
+  domainPlan,
+  isPriority,
+  onSave,
+}: {
+  domainPlan: any;
+  isPriority: boolean;
+  onSave: (domain: string, data: any) => Promise<void>;
+}) {
+  const dm = DOMAIN_META[domainPlan.domain] ?? { label: domainPlan.domain, color: "#277458", hex: "#277458" };
+  const [open, setOpen] = useState(isPriority);
   const [form, setForm] = useState({
-    clinicalGoals: plan?.clinicalGoals ?? "",
-    movementPlan: plan?.movementPlan ?? "",
-    nutritionGoals: plan?.nutritionGoals ?? "",
-    spiritGrounding: plan?.spiritGrounding ?? "",
-    supportNetwork: plan?.supportNetwork ?? "",
+    goal: domainPlan.goal ?? "",
+    recommendedAction: domainPlan.recommendedAction ?? "",
+    frequency: domainPlan.frequency ?? "Weekly",
+    patientTask: domainPlan.patientTask ?? "",
+    measurement: domainPlan.measurement ?? "Self-report",
+    milestone30Day: domainPlan.milestone30Day ?? "",
+    notes: domainPlan.notes ?? "",
+    isPriority: domainPlan.isPriority ?? isPriority,
+    priorityOverrideReason: domainPlan.priorityOverrideReason ?? "",
   });
   const [saving, setSaving] = useState(false);
-  const [history, setHistory] = useState<any[]>([]);
-  const [historyLoading, setHistoryLoading] = useState(true);
-  const [viewSnapshot, setViewSnapshot] = useState<any | null>(null);
 
-  useEffect(() => {
-    setHistoryLoading(true);
-    api(`/patients/${patientId}/care-plan/history`)
-      .then((h: any) => setHistory(h))
-      .finally(() => setHistoryLoading(false));
-  }, [patientId]);
+  const set = (k: string, v: string | boolean) => setForm((f) => ({ ...f, [k]: v }));
 
-  const doSave = async () => {
+  const handleSave = async () => {
     setSaving(true);
-    await api(`/patients/${patientId}/care-plan`, { method: "PUT", body: JSON.stringify(form) });
+    await onSave(domainPlan.domain, form);
     setSaving(false);
-    onSaved();
-    api(`/patients/${patientId}/care-plan/history`).then((h: any) => setHistory(h));
-    toast.success("Care Plan saved successfully.", { style: { background: "#277458", color: "#fff" } });
   };
 
-  const { status: autoStatus } = useAutoSave(doSave, Object.values(form));
-
   return (
-    <>
-      <div className="grid lg:grid-cols-[1fr_320px] gap-6">
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <CardTitle>Care Plan</CardTitle>
-              <AutoSaveIndicator status={autoStatus} />
-            </div>
-            <CardDescription>Each save creates a versioned history entry.</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {CARE_PLAN_SECTIONS.map((s) => (
-              <div key={s.key}>
-                <Label htmlFor={`cp-${s.key}`} className="flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full" style={{ backgroundColor: s.color }} aria-hidden="true" /> {s.label}
-                </Label>
-                <Textarea
-                  id={`cp-${s.key}`}
-                  rows={3}
-                  value={(form as any)[s.key]}
-                  placeholder={s.placeholder}
-                  onChange={(e) => setForm((f) => ({ ...f, [s.key]: e.target.value }))}
-                />
-              </div>
-            ))}
-            <div className="flex items-center justify-between pt-2">
-              <p className="text-xs text-muted-foreground">
-                {plan?.updatedAt ? `Last updated ${fmtRelative(plan.updatedAt)}` : "Not yet started"}
-              </p>
-              <Button onClick={doSave} disabled={saving} className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90">
-                {saving ? <><Loader2 className="h-4 w-4 mr-1.5 animate-spin" aria-hidden="true" /> Saving…</> : <><Save className="h-4 w-4 mr-1.5" aria-hidden="true" /> Save Care Plan</>}
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="h-fit">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-sm flex items-center gap-2">
-              <History className="h-4 w-4 text-[hsl(var(--green))]" /> Version history
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            {historyLoading ? (
-              <div className="flex items-center gap-2 text-sm text-muted-foreground py-4">
-                <Loader2 className="h-4 w-4 animate-spin" /> Loading…
-              </div>
-            ) : history.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No versions yet.</p>
-            ) : (
-              <div className="space-y-2">
-                {history.map((h, idx) => (
-                  <div key={h.id} className="rounded-md border p-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium text-navy truncate">{h.changedByName ?? "Unknown"}</p>
-                        <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
-                          <Clock className="h-3 w-3" /><time dateTime={h.changedAt}>{fmtRelative(h.changedAt)}</time>
-                        </p>
-                        {idx === 0 && <Badge variant="secondary" className="text-[10px] mt-1">Latest</Badge>}
-                      </div>
-                      <Button size="sm" variant="ghost" className="shrink-0 h-7 px-2 text-xs" onClick={() => setViewSnapshot(h.snapshot)}>
-                        <Eye className="h-3.5 w-3.5 mr-1" /> View
-                      </Button>
-                    </div>
-                  </div>
-                ))}
-              </div>
+    <Card className={`transition-all ${isPriority ? "border-yellow-400 shadow-md" : ""}`}>
+      <CardHeader className="pb-3">
+        <button
+          type="button"
+          className="flex items-center justify-between w-full text-left"
+          onClick={() => setOpen((o) => !o)}
+        >
+          <div className="flex items-center gap-3">
+            <span className="h-3 w-3 rounded-full shrink-0" style={{ backgroundColor: dm.hex }} />
+            <span className="font-bold text-navy text-base">{dm.label}</span>
+            {isPriority && (
+              <Badge className="text-[10px] bg-yellow-400 text-yellow-900 flex items-center gap-1">
+                <Star className="h-2.5 w-2.5" /> Priority Focus
+              </Badge>
             )}
-          </CardContent>
-        </Card>
-      </div>
-      <Dialog open={!!viewSnapshot} onOpenChange={(o) => { if (!o) setViewSnapshot(null); }}>
-        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-navy">
-              <History className="h-4 w-4" /> Care Plan — Read-only snapshot
-            </DialogTitle>
-          </DialogHeader>
-          {viewSnapshot && (
-            <div className="space-y-4 pt-2">
-              {CARE_PLAN_SECTIONS.map((s) => (
-                <div key={s.key}>
-                  <p className="text-xs font-semibold flex items-center gap-1.5 mb-1" style={{ color: s.color }}>
-                    <span className="h-2 w-2 rounded-full inline-block" style={{ backgroundColor: s.color }} /> {s.label}
-                  </p>
-                  <div className="rounded-md bg-muted/50 border px-3 py-2 text-sm text-navy whitespace-pre-wrap min-h-[2.5rem]">
-                    {(viewSnapshot as any)[s.key] || <span className="text-muted-foreground italic">Empty</span>}
-                  </div>
-                </div>
-              ))}
+            {form.goal && !open && (
+              <span className="text-xs text-muted-foreground truncate max-w-[200px] hidden sm:inline">{form.goal}</span>
+            )}
+          </div>
+          {open ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
+        </button>
+      </CardHeader>
+
+      {open && (
+        <CardContent className="space-y-4">
+          {isPriority && (
+            <div className="rounded-lg bg-yellow-50 border border-yellow-200 px-3 py-2 text-xs text-yellow-800 flex items-center gap-2">
+              <Flag className="h-3.5 w-3.5 shrink-0" />
+              This domain is identified as a priority focus area based on the patient's latest scores.
             </div>
           )}
-        </DialogContent>
-      </Dialog>
-    </>
+
+          <div className="grid md:grid-cols-2 gap-4">
+            <div>
+              <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">1. Goal</Label>
+              <Textarea rows={2} placeholder="What we are working toward in this domain…" value={form.goal}
+                onChange={(e) => set("goal", e.target.value)} className="mt-1" />
+            </div>
+            <div>
+              <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">2. Recommended Action</Label>
+              <Textarea rows={2} placeholder="Specific clinical or wellness action…" value={form.recommendedAction}
+                onChange={(e) => set("recommendedAction", e.target.value)} className="mt-1" />
+            </div>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-4">
+            <div>
+              <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">3. Frequency</Label>
+              <Select value={form.frequency} onValueChange={(v) => set("frequency", v)}>
+                <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {FREQ_OPTIONS.map((f) => <SelectItem key={f} value={f}>{f}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">5. Measurement</Label>
+              <Select value={form.measurement} onValueChange={(v) => set("measurement", v)}>
+                <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {MEASURE_OPTIONS.map((m) => <SelectItem key={m} value={m}>{m}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">6. 30-Day Milestone</Label>
+              <Input placeholder="Measurable target at 30 days…" value={form.milestone30Day}
+                onChange={(e) => set("milestone30Day", e.target.value)} className="mt-1" />
+            </div>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-4">
+            <div>
+              <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">4. Patient Task</Label>
+              <Textarea rows={2} placeholder="What the patient does on their own…" value={form.patientTask}
+                onChange={(e) => set("patientTask", e.target.value)} className="mt-1" />
+            </div>
+            <div>
+              <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">8. Notes</Label>
+              <Textarea rows={2} placeholder="Clinical context, cultural considerations…" value={form.notes}
+                onChange={(e) => set("notes", e.target.value)} className="mt-1" />
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between pt-2">
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <Info className="h-3.5 w-3.5" />
+              Field 7 (Assigned Provider) set in the Care Team tab.
+            </div>
+            <Button size="sm" onClick={handleSave} disabled={saving}
+              className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90">
+              {saving ? <><Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" /> Saving…</> : <><Save className="h-3.5 w-3.5 mr-1.5" /> Save {dm.label}</>}
+            </Button>
+          </div>
+        </CardContent>
+      )}
+    </Card>
+  );
+}
+
+function CarePlanPanel({ patientId, plan: _plan, onSaved }: { patientId: string; plan: any; onSaved: () => void }) {
+  const [loading, setLoading] = useState(true);
+  const [domainData, setDomainData] = useState<{ plans: any[]; priorityDomains: string[]; latestScores: Record<string, number> } | null>(null);
+
+  const load = useCallback(() => {
+    setLoading(true);
+    api(`/patients/${patientId}/domain-plans`)
+      .then((d: any) => setDomainData(d))
+      .catch(() => setDomainData(null))
+      .finally(() => setLoading(false));
+  }, [patientId]);
+
+  useEffect(() => { load(); }, [load]);
+
+  const handleSaveDomain = async (domain: string, data: any) => {
+    await api(`/patients/${patientId}/domain-plans/${domain}`, { method: "PUT", body: JSON.stringify(data) });
+    toast.success(`${domain} plan saved.`, { style: { background: "#277458", color: "#fff" } });
+    onSaved();
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center gap-2 text-muted-foreground py-8">
+        <Loader2 className="h-5 w-5 animate-spin" /> Loading domain plans…
+      </div>
+    );
+  }
+
+  const { plans = [], priorityDomains = [] } = domainData ?? {};
+
+  return (
+    <div className="space-y-5">
+      {/* Banner */}
+      {priorityDomains.length > 0 && (
+        <div className="rounded-xl border border-yellow-300 bg-yellow-50 px-4 py-3 flex items-center gap-3">
+          <Star className="h-4 w-4 text-yellow-600 shrink-0" />
+          <p className="text-sm text-yellow-800">
+            Based on this patient's scores, <strong>{priorityDomains.join(" and ")}</strong> {priorityDomains.length > 1 ? "are" : "is"} the priority focus area{priorityDomains.length > 1 ? "s" : ""}.
+          </p>
+        </div>
+      )}
+
+      {/* 90-Day Timeline */}
+      <Card>
+        <CardContent className="p-4">
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 flex items-center gap-1.5">
+            <Calendar className="h-3.5 w-3.5" /> 90-Day Care Timeline
+          </p>
+          <div className="flex rounded-lg overflow-hidden border">
+            {PHASE_LABELS.map((phase, i) => (
+              <div
+                key={i}
+                className="flex-1 px-3 py-2 text-center text-xs font-medium border-r last:border-r-0"
+                style={{
+                  background: i === 0 ? "#277458" : i === 1 ? "#1f5c44" : "#173D31",
+                  color: "white",
+                  width: `${phase.pct}%`,
+                }}
+              >
+                <div className="font-bold">{i === 0 ? "Phase 1" : i === 1 ? "Phase 2" : "Phase 3"}</div>
+                <div className="opacity-80 mt-0.5 hidden sm:block">{phase.label}</div>
+              </div>
+            ))}
+          </div>
+          <div className="grid grid-cols-3 gap-2 mt-2 text-xs text-muted-foreground text-center">
+            <div>Provider: Assess & Engage<br /><span className="text-navy font-medium">Patient: Learn tools</span></div>
+            <div>Provider: Referrals & Rx<br /><span className="text-navy font-medium">Patient: Build routines</span></div>
+            <div>Provider: Review & Adjust<br /><span className="text-navy font-medium">Patient: Reflect & sustain</span></div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Domain Plan Cards */}
+      {plans.map((p: any) => (
+        <DomainPlanCard
+          key={p.domain}
+          domainPlan={p}
+          isPriority={priorityDomains.includes(p.domain)}
+          onSave={handleSaveDomain}
+        />
+      ))}
+
+      {plans.length === 0 && (
+        <p className="text-sm text-muted-foreground text-center py-8">No domain plans found. Start a session to initialize.</p>
+      )}
+    </div>
   );
 }
 
