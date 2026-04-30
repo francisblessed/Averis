@@ -14,6 +14,7 @@ import billingRouter from "./billing";
 import packagesRouter from "./packages";
 import adminBillingRouter from "./adminBilling";
 import billingIntelligenceRouter from "./billing-intelligence";
+import aiRouter from "./ai";
 
 const router: IRouter = Router();
 
@@ -32,5 +33,6 @@ router.use(billingRouter);
 router.use(packagesRouter);
 router.use(adminBillingRouter);
 router.use(billingIntelligenceRouter);
+router.use(aiRouter);
 
 export default router;

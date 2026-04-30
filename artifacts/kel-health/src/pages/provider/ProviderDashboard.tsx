@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { api } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { fmtDate, fmtRelative, flagLabel } from "@/lib/domain";
-import { AlertCircle, ArrowRight, Calendar, Users, Bell, Trophy, PartyPopper, CheckCircle2 } from "lucide-react";
+import { AlertCircle, ArrowRight, Calendar, Users, Bell, Trophy, PartyPopper, CheckCircle2, Sparkles, TrendingUp, ChevronDown, ChevronUp } from "lucide-react";
 import { toast } from "@/components/ui/sonner";
 
 const NOTIF_ICON: Record<string, string> = {
@@ -132,6 +133,8 @@ export default function ProviderDashboard() {
 
       <MilestoneCard />
 
+      <RevenueOptimizerCard />
+
       <div className="grid lg:grid-cols-2 gap-6">
         <Card>
           <CardHeader><CardTitle className="flex items-center gap-2"><AlertCircle className="h-5 w-5 text-coral" /> Action required</CardTitle></CardHeader>
@@ -181,6 +184,99 @@ export default function ProviderDashboard() {
         </Card>
       </div>
     </div>
+  );
+}
+
+function RevenueOptimizerCard() {
+  const { user } = useAuth();
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState<any | null>(null);
+  const [expanded, setExpanded] = useState(false);
+
+  const run = async () => {
+    if (loading || !user) return;
+    setLoading(true);
+    try {
+      const data = await api("/ai/revenue-optimizer", {
+        method: "POST",
+        body: JSON.stringify({ providerId: user.id }),
+      });
+      setResult(data);
+      setExpanded(true);
+    } catch (err: any) {
+      toast.error(err?.message ?? "Revenue optimizer unavailable — try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <Card>
+      <CardHeader className="pb-3">
+        <div className="flex items-center justify-between">
+          <CardTitle className="flex items-center gap-2 text-base">
+            <TrendingUp className="h-5 w-5 text-[#277458]" /> Revenue Optimizer
+          </CardTitle>
+          <Badge variant="secondary" className="text-[10px] bg-[#277458]/10 text-[#277458]">Powered by Kel AI</Badge>
+        </div>
+        <p className="text-xs text-muted-foreground">AI-powered recommendations to grow your practice revenue</p>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        {!result ? (
+          <div className="space-y-3">
+            <p className="text-sm text-muted-foreground">Get personalized strategies based on your current billing patterns, patient panel, and available wellness packages.</p>
+            <Button
+              size="sm"
+              className="bg-[#277458] hover:bg-[#277458]/90 gap-1.5"
+              onClick={run}
+              disabled={loading}
+            >
+              {loading ? <><Sparkles className="h-3.5 w-3.5 animate-spin" /> Analyzing…</> : <><Sparkles className="h-3.5 w-3.5" /> Run Analysis</>}
+            </Button>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {result.summary && (
+              <div className="rounded-lg bg-[#277458]/5 border border-[#277458]/20 px-3 py-2.5">
+                <p className="text-sm text-[#0A1628] leading-relaxed">{result.summary}</p>
+              </div>
+            )}
+            <button
+              className="flex items-center gap-1 text-xs text-[#277458] font-medium"
+              onClick={() => setExpanded((e) => !e)}
+            >
+              {expanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+              {expanded ? "Hide" : "Show"} recommendations
+            </button>
+            {expanded && result.recommendations && (
+              <div className="space-y-2">
+                {result.recommendations.map((rec: any, i: number) => (
+                  <div key={i} className="rounded-lg border bg-white px-3 py-2.5 space-y-0.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="text-sm font-medium text-[#0A1628]">{rec.title ?? rec.recommendation}</p>
+                      {rec.impact && (
+                        <Badge variant="secondary" className="text-[10px] shrink-0 bg-emerald-50 text-emerald-700">{rec.impact}</Badge>
+                      )}
+                    </div>
+                    {rec.detail && <p className="text-xs text-muted-foreground">{rec.detail}</p>}
+                    {rec.action && <p className="text-xs font-medium text-[#277458]">→ {rec.action}</p>}
+                  </div>
+                ))}
+              </div>
+            )}
+            <Button
+              size="sm"
+              variant="outline"
+              className="text-xs gap-1.5 text-[#277458] border-[#277458]/30"
+              onClick={() => { setResult(null); setExpanded(false); }}
+            >
+              <Sparkles className="h-3 w-3" /> Run again
+            </Button>
+            <p className="text-[10px] text-muted-foreground">Generated by Kel AI — reviewed by {user?.name ?? "Provider"}</p>
+          </div>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 

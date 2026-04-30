@@ -677,3 +677,28 @@ export const tmsTracker = pgTable("tms_tracker", {
 export type SessionBilling = typeof sessionBilling.$inferSelect;
 export type CareManagementLog = typeof careManagementLog.$inferSelect;
 export type TmsTracker = typeof tmsTracker.$inferSelect;
+
+export const aiOutputs = pgTable("ai_outputs", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  patientId: uuid("patient_id").references(() => patients.id, { onDelete: "set null" }),
+  providerId: uuid("provider_id").references(() => providers.id, { onDelete: "set null" }),
+  feature: text("feature").notNull(),
+  model: text("model").notNull(),
+  promptSummary: text("prompt_summary"),
+  response: text("response").notNull(),
+  tokensUsed: integer("tokens_used"),
+  flaggedCrisis: boolean("flagged_crisis").notNull().default(false),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const wellnessCoachMessages = pgTable("wellness_coach_messages", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  patientId: uuid("patient_id").notNull().references(() => patients.id, { onDelete: "cascade" }),
+  role: text("role").notNull(),
+  content: text("content").notNull(),
+  flaggedCrisis: boolean("flagged_crisis").notNull().default(false),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export type AiOutput = typeof aiOutputs.$inferSelect;
+export type WellnessCoachMessage = typeof wellnessCoachMessages.$inferSelect;

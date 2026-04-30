@@ -7,7 +7,7 @@ import {
   LayoutDashboard, Users, UserCog, BarChart3, Settings, ClipboardList,
   AlertCircle, FileText, MessageSquare, Activity, Heart, Plus, MapPin,
   BookOpen, TrendingUp, Trophy, Store, HeartHandshake, CreditCard,
-  DollarSign, Package, Fingerprint, ShieldAlert,
+  DollarSign, Package, Fingerprint, ShieldAlert, Sparkles,
 } from "lucide-react";
 
 import Login from "@/pages/Login";
@@ -37,6 +37,7 @@ import PatientSettings from "@/pages/patient/PatientSettings";
 import PatientSelfTracking from "@/pages/patient/PatientSelfTracking";
 import PatientAchievements from "@/pages/patient/PatientAchievements";
 import PatientHealthProfile from "@/pages/patient/PatientHealthProfile";
+import WellnessCoach from "@/pages/patient/WellnessCoach";
 import MarketplaceRegister from "@/pages/marketplace/MarketplaceRegister";
 import MarketplaceOnboarding from "@/pages/marketplace/MarketplaceOnboarding";
 import MarketplaceBrowse from "@/pages/marketplace/MarketplaceBrowse";
@@ -82,6 +83,7 @@ const PATIENT_NAV: NavItem[] = [
   { label: "My Care Plan",    href: "/care-plan",      icon: Heart           },
   { label: "My Wellness Rx",  href: "/rx",             icon: FileText        },
   { label: "My Packages",     href: "/packages",       icon: Package         },
+  { label: "Wellness Coach",  href: "/wellness-coach", icon: Sparkles        },
   { label: "My Journal",      href: "/journal",        icon: BookOpen        },
   { label: "My Visits",       href: "/visits",         icon: MapPin          },
   { label: "Marketplace",     href: "/marketplace",    icon: Store           },
@@ -209,6 +211,7 @@ function ShellRoutes() {
         <Route path="/cultural-lens"   component={PatientCulturalLens}   />
         <Route path="/progress"        component={PatientSelfTracking}   />
         <Route path="/achievements"    component={PatientAchievements}   />
+        <Route path="/wellness-coach"  component={WellnessCoach}         />
         <Route path="/visits"          component={PatientVisits}         />
         <Route path="/journal"         component={PatientJournal}        />
         <Route path="/marketplace"     component={MarketplaceBrowse}     />
