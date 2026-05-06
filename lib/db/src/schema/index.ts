@@ -903,3 +903,44 @@ export const careNavigatorAssignments = pgTable("care_navigator_assignments", {
   assignedAt: timestamp("assigned_at").defaultNow().notNull(),
   status: text("status").notNull().default("active"), // active | inactive
 });
+
+// ── Clinical Questionnaires (Prompt 7 — MDQ / PCL-5) ─────────────────────────
+export const clinicalQuestionnaires = pgTable("clinical_questionnaires", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  patientId: uuid("patient_id").notNull().references(() => patients.id, { onDelete: "cascade" }),
+  providerId: uuid("provider_id").notNull().references(() => users.id),
+  questionnaireType: text("questionnaire_type").notNull(), // "MDQ" | "PCL5"
+  status: text("status").notNull().default("pending"), // "pending" | "completed"
+  responses: jsonb("responses").$type<Record<string, any>>(),
+  totalScore: integer("total_score"),
+  severityLevel: text("severity_level"),
+  positiveScreen: boolean("positive_screen"),
+  administeredAt: timestamp("administered_at").defaultNow().notNull(),
+  completedAt: timestamp("completed_at"),
+  administeredBy: text("administered_by"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export type ClinicalQuestionnaire = typeof clinicalQuestionnaires.$inferSelect;
+
+// ── Provider Reviews (Prompt 8 — Marketplace Rating & Review System) ──────────
+export const providerReviews = pgTable("provider_reviews", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  patientId: uuid("patient_id").notNull().references(() => patients.id, { onDelete: "cascade" }),
+  marketplaceProviderId: uuid("marketplace_provider_id").notNull().references(() => marketplaceProviders.id, { onDelete: "cascade" }),
+  visitId: uuid("visit_id").references(() => wellnessVisits.id, { onDelete: "set null" }),
+  overallRating: integer("overall_rating").notNull(), // 1–5
+  culturalRating: integer("cultural_rating").notNull(), // 1–5
+  wouldRecommend: boolean("would_recommend").notNull(),
+  whatWentWell: text("what_went_well"),
+  suggestions: text("suggestions"),
+  isPublic: boolean("is_public").notNull().default(false),
+  isAnonymous: boolean("is_anonymous").notNull().default(true),
+  isFlagged: boolean("is_flagged").notNull().default(false),
+  flagReason: text("flag_reason"),
+  adminStatus: text("admin_status").notNull().default("approved"), // "approved" | "removed" | "under_review"
+  providerResponse: text("provider_response"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export type ProviderReview = typeof providerReviews.$inferSelect;

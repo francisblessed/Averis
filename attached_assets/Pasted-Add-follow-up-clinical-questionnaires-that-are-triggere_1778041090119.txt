@@ -1,0 +1,79 @@
+Add follow-up clinical questionnaires that are triggered after the initial intake based on the provider's clinical assessment. These are secondary screening tools used after a diagnosis direction is established.
+THE TWO QUESTIONNAIRES:
+QUESTIONNAIRE 1 — MDQ (Mood Disorder Questionnaire) — for bipolar screening
+Triggered when: Provider checks "Bipolar disorder" or "Mood disorder" or "Manic episode" in the diagnosis/impression field during a session.
+The MDQ consists of:
+Part 1 — 13 yes/no questions:
+"Has there ever been a period of time when you were not your usual self and..."
+
+...you felt so good or so hyper that other people thought you were not your normal self or you were so hyper that you got into trouble?
+...you were so irritable that you shouted at people or started fights or arguments?
+...you felt much more self-confident than usual?
+...you got much less sleep than usual and found you didn't really miss it?
+...you were much more talkative or spoke much faster than usual?
+...thoughts raced through your head or you couldn't slow your mind down?
+...you were so easily distracted by things around you that you had trouble concentrating or staying on track?
+...you had much more energy than usual?
+...you were much more active or did many more things than usual?
+...you were much more social or outgoing than usual — for example, you telephoned friends in the middle of the night?
+...you were much more interested in sex than usual?
+...you did things that were unusual for you or that other people might have seen as excessive, foolish, or risky?
+...spending money got you or your family into trouble?
+
+Part 2: "If you checked YES to more than one of the above, have several of these ever happened during the same period of time?" (yes/no)
+Part 3: "How much of a problem did any of these cause you — like being unable to work; having family, money, or legal troubles; getting into arguments or fights?" (No problem / Minor problem / Moderate problem / Serious problem)
+Positive screen: 7+ yes answers in Part 1 + Part 2 = yes + Part 3 = Moderate or Serious problem
+QUESTIONNAIRE 2 — PCL-5 (PTSD Checklist for DSM-5) — for trauma/PTSD screening
+Triggered when: Provider checks "PTSD" or "Trauma" or "Acute stress" in diagnosis/impression, or when patient selects "Trauma flashbacks or nightmares" in their patient history symptoms.
+The PCL-5 consists of 20 questions about problems experienced in the past month:
+Scale: Not at all=0 / A little bit=1 / Moderately=2 / Quite a bit=3 / Extremely=4
+(Include all 20 standard PCL-5 questions covering re-experiencing, avoidance, negative cognitions, and hyperarousal symptom clusters — these are in the public domain and Francis should use the standard validated wording from the VA's public PCL-5 documentation.)
+Scoring: Total score 0–80. Cutoff ≥33 suggests probable PTSD diagnosis.
+HOW IT WORKS IN THE PLATFORM:
+Provider triggers the questionnaire from inside a session note or from the patient profile. Click "Send Follow-up Questionnaire" → select MDQ or PCL-5 → confirm patient email/notification → send.
+Patient receives: in-app notification + email "Your provider has requested you complete a brief questionnaire. Please complete it before your next appointment."
+Patient completes it on their phone or computer in the patient portal under "My Assessments."
+When complete: Provider receives notification "Patient [name] has completed the [MDQ/PCL-5]. Results are ready to review."
+Results display on the Patient Snapshot with score, severity interpretation, and date completed.
+Providers can re-administer questionnaires to track change over time. Store all administrations with dates to show trend.
+DATABASE addition:
+clinical_questionnaires (id, patient_id, provider_id, questionnaire_type, responses, total_score, severity_level, positive_screen, administered_at, completed_at, administered_by)
+
+PROMPT 8 — Provider Rating and Review System (Paste after Prompt 7)
+
+Add provider ratings and reviews to the marketplace. Jumoke specifically requested this feature.
+Build a complete provider rating system:
+After each confirmed visit logged in the Journey Tracker (whether through the platform booking system or manually logged by the patient), show the patient a review prompt 24 hours after the appointment date.
+The review prompt appears as a card on the patient dashboard:
+"How was your visit with [Provider Name] on [Date]?"
+RATING FORM:
+
+Overall rating: 1–5 stars (required)
+Cultural competency rating: 1–5 stars labeled "Did this provider make you feel culturally seen and respected?" (required — this is Kel's unique differentiator)
+Would you recommend this provider? yes/no (required)
+What went well: open text (optional, 300 words max)
+Any suggestions: open text (optional, 300 words max)
+Is this review public or anonymous? toggle — default: anonymous
+A note: "Anonymous reviews show only your star ratings, not your name or any identifying information."
+
+Patients can skip the review with one tap. After skipping 3 times for the same provider, stop prompting.
+WHAT SHOWS ON THE PROVIDER PROFILE:
+
+Overall star rating (average, shown with star icons)
+Cultural competency star rating (shown separately with a distinct label — "Cultural Care Rating")
+Total review count
+Most recent 5 reviews (anonymized unless patient chose public)
+Percentage who would recommend (e.g., "94% would recommend")
+
+PROVIDER REVIEW MANAGEMENT:
+In the provider's dashboard Settings page — show all their reviews with:
+
+Date, star rating, cultural rating, recommendation, review text
+A "Flag for Review" button if the provider believes a review violates the platform's review policy
+Provider can respond to public reviews (response is visible on their profile)
+
+MODERATION:
+Admin can see all flagged reviews and mark as: Approved / Removed / Under Review
+Reviews containing personal information, profanity, or clearly false claims can be removed by admin.
+DATABASE addition:
+provider_reviews (id, patient_id, provider_id, visit_id, overall_rating, cultural_rating, would_recommend, what_went_well, suggestions, is_public, is_anonymous, is_flagged, flag_reason, admin_status, provider_response, created_at)
