@@ -2,6 +2,7 @@ import { Router, type IRouter } from "express";
 import {
   db, users, patients, marketplaceProviders, marketplaceProviderPhotos,
   marketplacePatientSelections, marketplaceProviderReviews, bookingRequests,
+  providerReviews,
 } from "@workspace/db";
 import { eq, and, ne, avg, count, sql, desc } from "drizzle-orm";
 import { requireAuth, requireRole } from "../lib/auth";
@@ -42,18 +43,36 @@ function computeCulturalMatchScore(patient: any, provider: any): number {
 
 // ── Review aggregation helper ─────────────────────────────────────────────────
 async function getReviewStats(providerId: string) {
-  const reviews = await db
-    .select({
-      overallRating: marketplaceProviderReviews.overallRating,
-      culturalRating: marketplaceProviderReviews.culturalRating,
-    })
-    .from(marketplaceProviderReviews)
-    .where(eq(marketplaceProviderReviews.marketplaceProviderId, providerId));
+  const [oldReviews, newReviews] = await Promise.all([
+    db
+      .select({
+        overallRating: marketplaceProviderReviews.overallRating,
+        culturalRating: marketplaceProviderReviews.culturalRating,
+        wouldRecommend: marketplaceProviderReviews.wouldRecommend,
+      })
+      .from(marketplaceProviderReviews)
+      .where(eq(marketplaceProviderReviews.marketplaceProviderId, providerId)),
+    db
+      .select({
+        overallRating: providerReviews.overallRating,
+        culturalRating: providerReviews.culturalRating,
+        wouldRecommend: providerReviews.wouldRecommend,
+      })
+      .from(providerReviews)
+      .where(
+        and(
+          eq(providerReviews.marketplaceProviderId, providerId),
+          eq(providerReviews.adminStatus, "approved"),
+        ),
+      ),
+  ]);
 
-  if (reviews.length === 0) return { avgRating: null, avgCulturalRating: null, reviewCount: 0 };
-  const avgRating = Math.round((reviews.reduce((s, r) => s + r.overallRating, 0) / reviews.length) * 10) / 10;
-  const avgCulturalRating = Math.round((reviews.reduce((s, r) => s + r.culturalRating, 0) / reviews.length) * 10) / 10;
-  return { avgRating, avgCulturalRating, reviewCount: reviews.length };
+  const all = [...oldReviews, ...newReviews];
+  if (all.length === 0) return { avgRating: null, avgCulturalRating: null, reviewCount: 0, pctRecommend: null };
+  const avgRating = Math.round((all.reduce((s, r) => s + r.overallRating, 0) / all.length) * 10) / 10;
+  const avgCulturalRating = Math.round((all.reduce((s, r) => s + r.culturalRating, 0) / all.length) * 10) / 10;
+  const pctRecommend = Math.round((all.filter((r) => r.wouldRecommend).length / all.length) * 100);
+  return { avgRating, avgCulturalRating, reviewCount: all.length, pctRecommend };
 }
 
 // ── NPI Registry validation ───────────────────────────────────────────────────
@@ -466,8 +485,12 @@ router.delete("/marketplace/select/:id", requireAuth, requireRole("patient"), as
 });
 
 // ── GET /marketplace/providers/:id/reviews ────────────────────────────────────
-router.get("/marketplace/providers/:id/reviews", requireAuth, async (req, res) => {
-  const reviews = await db
+// Public endpoint — merges legacy marketplaceProviderReviews and new providerReviews tables.
+router.get("/marketplace/providers/:id/reviews", async (req, res) => {
+  const providerId = req.params.id;
+
+  // Old-style reviews (reviewText field, no whatWentWell/suggestions)
+  const oldRows = await db
     .select({
       id: marketplaceProviderReviews.id,
       overallRating: marketplaceProviderReviews.overallRating,
@@ -479,11 +502,11 @@ router.get("/marketplace/providers/:id/reviews", requireAuth, async (req, res) =
       patientId: marketplaceProviderReviews.patientId,
     })
     .from(marketplaceProviderReviews)
-    .where(eq(marketplaceProviderReviews.marketplaceProviderId, req.params.id))
+    .where(eq(marketplaceProviderReviews.marketplaceProviderId, providerId))
     .orderBy(sql`${marketplaceProviderReviews.createdAt} DESC`);
 
-  const enriched = await Promise.all(reviews.map(async (r) => {
-    let reviewerName = "Anonymous";
+  const enrichedOld = await Promise.all(oldRows.map(async (r) => {
+    let reviewerName: string | null = null;
     if (r.isPublic) {
       const [p] = await db
         .select({ name: users.name })
@@ -496,13 +519,59 @@ router.get("/marketplace/providers/:id/reviews", requireAuth, async (req, res) =
         reviewerName = parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1][0]}.` : parts[0];
       }
     }
-    // Never expose patientId to callers — anonymous reviews must stay anonymous
-    const { patientId: _removed, ...safeReview } = r;
-    return { ...safeReview, reviewerName };
+    return {
+      id: r.id, overallRating: r.overallRating, culturalRating: r.culturalRating,
+      wouldRecommend: r.wouldRecommend, reviewText: r.reviewText,
+      whatWentWell: null, suggestions: null, isPublic: r.isPublic,
+      isAnonymous: !r.isPublic, providerResponse: null,
+      createdAt: r.createdAt, reviewerName, source: "legacy" as const,
+    };
   }));
 
-  const stats = await getReviewStats(req.params.id);
-  return res.json({ reviews: enriched, stats });
+  // New-style reviews (whatWentWell/suggestions, adminStatus gating)
+  const newRows = await db
+    .select({
+      id: providerReviews.id,
+      overallRating: providerReviews.overallRating,
+      culturalRating: providerReviews.culturalRating,
+      wouldRecommend: providerReviews.wouldRecommend,
+      whatWentWell: providerReviews.whatWentWell,
+      suggestions: providerReviews.suggestions,
+      isPublic: providerReviews.isPublic,
+      isAnonymous: providerReviews.isAnonymous,
+      providerResponse: providerReviews.providerResponse,
+      createdAt: providerReviews.createdAt,
+      reviewerName: users.name,
+      patientId: providerReviews.patientId,
+    })
+    .from(providerReviews)
+    .innerJoin(patients, eq(patients.id, providerReviews.patientId))
+    .innerJoin(users, eq(users.id, patients.userId))
+    .where(
+      and(
+        eq(providerReviews.marketplaceProviderId, providerId),
+        eq(providerReviews.adminStatus, "approved"),
+      ),
+    )
+    .orderBy(desc(providerReviews.createdAt))
+    .limit(50);
+
+  const enrichedNew = newRows.map((r) => ({
+    id: r.id, overallRating: r.overallRating, culturalRating: r.culturalRating,
+    wouldRecommend: r.wouldRecommend, reviewText: null,
+    whatWentWell: r.whatWentWell, suggestions: r.suggestions,
+    isPublic: r.isPublic, isAnonymous: r.isAnonymous,
+    providerResponse: r.providerResponse, createdAt: r.createdAt,
+    reviewerName: r.isAnonymous ? null : r.reviewerName,
+    source: "new" as const,
+  }));
+
+  const all = [...enrichedOld, ...enrichedNew].sort(
+    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+  );
+
+  const stats = await getReviewStats(providerId);
+  return res.json({ reviews: all.slice(0, 10), stats });
 });
 
 // ── POST /marketplace/providers/:id/reviews ───────────────────────────────────

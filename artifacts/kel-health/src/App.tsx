@@ -8,6 +8,7 @@ import {
   AlertCircle, FileText, MessageSquare, Activity, Heart, Plus, MapPin,
   BookOpen, TrendingUp, Trophy, Store, HeartHandshake, CreditCard,
   DollarSign, Package, Fingerprint, ShieldAlert, Sparkles, Compass,
+  Stethoscope,
 } from "lucide-react";
 
 import Login from "@/pages/Login";
@@ -54,6 +55,7 @@ import PatientPackages from "@/pages/patient/PatientPackages";
 import NotFound from "@/pages/not-found";
 import CareNavigatorDashboard from "@/pages/care-navigator/CareNavigatorDashboard";
 import CareNavigatorPatient from "@/pages/care-navigator/CareNavigatorPatient";
+import PatientAssessments from "@/pages/patient/PatientAssessments";
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000 } } });
 
@@ -89,6 +91,7 @@ const PATIENT_NAV: NavItem[] = [
   { label: "My Journal",      href: "/journal",        icon: BookOpen        },
   { label: "My Visits",       href: "/visits",         icon: MapPin          },
   { label: "Marketplace",     href: "/marketplace",    icon: Store           },
+  { label: "My Assessments",  href: "/assessments",    icon: Stethoscope     },
   { label: "My Care Team",    href: "/my-care-team",   icon: HeartHandshake  },
   { label: "Messages",        href: "/messages",       icon: MessageSquare   },
   { label: "Settings",        href: "/settings",       icon: Settings        },
@@ -244,6 +247,7 @@ function ShellRoutes() {
         <Route path="/my-care-team"    component={MyCareTeam}           />
         <Route path="/packages"        component={PatientPackages}       />
         <Route path="/packages/:id"    component={PatientPackages}       />
+        <Route path="/assessments"     component={PatientAssessments}    />
         <Route path="/settings"        component={PatientSettings}       />
         <Route component={NotFound} />
       </Switch>

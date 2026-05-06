@@ -20,6 +20,8 @@ import patientHistoryRouter from "./patient-history";
 import careNavigatorRouter from "./care-navigator";
 import sessionSafetyRouter from "./session-safety";
 import externalNotesRouter from "./external-notes";
+import questionnairesRouter from "./questionnaires";
+import reviewsRouter from "./reviews";
 
 const router: IRouter = Router();
 
@@ -44,5 +46,7 @@ router.use(patientHistoryRouter);
 router.use(careNavigatorRouter);
 router.use(sessionSafetyRouter);
 router.use(externalNotesRouter);
+router.use(questionnairesRouter);
+router.use(reviewsRouter);
 
 export default router;

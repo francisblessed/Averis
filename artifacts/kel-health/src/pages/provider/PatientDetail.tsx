@@ -29,6 +29,7 @@ import {
 import { toast } from "@/components/ui/sonner";
 import { PatientHistoryTab } from "./PatientHistoryTab";
 import { ExternalNotesTab } from "./ExternalNotesTab";
+import { QuestionnairesTab } from "./QuestionnairesTab";
 
 // ── Level constants ──────────────────────────────────────────────────────────
 const LEVELS = [
@@ -1851,7 +1852,7 @@ export default function PatientDetail() {
 
       {/* 7 main tabs */}
       <Tabs defaultValue="snapshot" className="space-y-4">
-        <TabsList className="grid grid-cols-8 w-full max-w-5xl">
+        <TabsList className="grid grid-cols-9 w-full max-w-5xl">
           <TabsTrigger value="snapshot">Snapshot</TabsTrigger>
           <TabsTrigger value="history">History</TabsTrigger>
           <TabsTrigger value="journey">Journey</TabsTrigger>
@@ -1860,6 +1861,7 @@ export default function PatientDetail() {
           <TabsTrigger value="goals">Goals</TabsTrigger>
           <TabsTrigger value="careteam">Care Team</TabsTrigger>
           <TabsTrigger value="uploads">Uploads</TabsTrigger>
+          <TabsTrigger value="assessments">Assessments</TabsTrigger>
         </TabsList>
 
         <TabsContent value="snapshot">
@@ -1892,6 +1894,10 @@ export default function PatientDetail() {
 
         <TabsContent value="uploads">
           <ExternalNotesTab patientId={p.id} />
+        </TabsContent>
+
+        <TabsContent value="assessments">
+          <QuestionnairesTab patientId={p.id} />
         </TabsContent>
       </Tabs>
     </div>

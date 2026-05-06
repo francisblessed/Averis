@@ -51,7 +51,7 @@ export default function MarketplaceProviderProfile() {
 
   // Review form state
   const [showReviewForm, setShowReviewForm] = useState(false);
-  const [reviewForm, setReviewForm] = useState({ overallRating: 5, culturalRating: 5, wouldRecommend: true, reviewText: "", isPublic: false });
+  const [reviewForm, setReviewForm] = useState({ overallRating: 5, culturalRating: 5, wouldRecommend: true, whatWentWell: "", suggestions: "", isPublic: false });
   const [submittingReview, setSubmittingReview] = useState(false);
 
   useEffect(() => {
@@ -98,13 +98,14 @@ export default function MarketplaceProviderProfile() {
   const submitReview = async () => {
     setSubmittingReview(true);
     try {
-      const newReview = await api(`/marketplace/providers/${id}/reviews`, {
+      const newReview = await api(`/provider-reviews`, {
         method: "POST",
-        body: JSON.stringify(reviewForm),
+        body: JSON.stringify({ ...reviewForm, marketplaceProviderId: id }),
       });
       setReviews((prev) => [newReview, ...prev]);
       toast.success("Review submitted — thank you!", { style: { background: "#277458", color: "#fff" } });
       setShowReviewForm(false);
+      setReviewForm({ overallRating: 5, culturalRating: 5, wouldRecommend: true, whatWentWell: "", suggestions: "", isPublic: false });
     } catch (e: any) {
       toast.error(e.message || "Could not submit review.");
     } finally {
@@ -218,6 +219,15 @@ export default function MarketplaceProviderProfile() {
               <CardContent className="space-y-3">
                 {reviewStats.avgRating != null && <StarRow value={reviewStats.avgRating} label="Overall rating" />}
                 {reviewStats.avgCulturalRating != null && <StarRow value={reviewStats.avgCulturalRating} label="Cultural competency" teal />}
+                {reviewStats.pctRecommend != null && (
+                  <div className="flex items-center gap-2 pt-1 border-t">
+                    <span className="text-xs text-muted-foreground w-28 shrink-0">Would recommend</span>
+                    <div className="flex-1 h-2 rounded-full bg-gray-100 overflow-hidden">
+                      <div className="h-full rounded-full bg-[hsl(var(--green))]" style={{ width: `${reviewStats.pctRecommend}%` }} />
+                    </div>
+                    <span className="text-sm font-semibold text-navy">{reviewStats.pctRecommend}%</span>
+                  </div>
+                )}
               </CardContent>
             </Card>
           )}
@@ -267,12 +277,22 @@ export default function MarketplaceProviderProfile() {
                     </div>
                   </div>
                   <div>
-                    <p className="text-xs font-semibold text-muted-foreground mb-1.5">Share your experience (optional)</p>
+                    <p className="text-xs font-semibold text-muted-foreground mb-1.5">What went well? (optional)</p>
                     <Textarea
-                      placeholder="What stood out about working with this provider?"
-                      value={reviewForm.reviewText}
-                      onChange={(e) => setReviewForm((f) => ({ ...f, reviewText: e.target.value }))}
-                      rows={3}
+                      placeholder="e.g. Very culturally affirming, listened without judgment…"
+                      value={reviewForm.whatWentWell}
+                      onChange={(e) => setReviewForm((f) => ({ ...f, whatWentWell: e.target.value }))}
+                      rows={2}
+                      className="text-sm"
+                    />
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold text-muted-foreground mb-1.5">Suggestions for improvement? (optional)</p>
+                    <Textarea
+                      placeholder="Anything you'd like to see improved…"
+                      value={reviewForm.suggestions}
+                      onChange={(e) => setReviewForm((f) => ({ ...f, suggestions: e.target.value }))}
+                      rows={2}
                       className="text-sm"
                     />
                   </div>
@@ -326,9 +346,26 @@ export default function MarketplaceProviderProfile() {
                         </span>
                       </div>
                     </div>
-                    {r.reviewText && <p className="text-sm text-muted-foreground italic">"{r.reviewText}"</p>}
-                    {r.isPublic && r.reviewerName && <p className="text-[10px] text-muted-foreground">— {r.reviewerName}</p>}
-                    {!r.isPublic && <p className="text-[10px] text-muted-foreground">Anonymous patient</p>}
+                    {r.whatWentWell && (
+                      <div>
+                        <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider mb-0.5">What went well</p>
+                        <p className="text-sm text-muted-foreground italic">"{r.whatWentWell}"</p>
+                      </div>
+                    )}
+                    {r.suggestions && (
+                      <div>
+                        <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider mb-0.5">Suggestions</p>
+                        <p className="text-sm text-muted-foreground italic">"{r.suggestions}"</p>
+                      </div>
+                    )}
+                    {r.providerResponse && (
+                      <div className="rounded-lg bg-[hsl(var(--green))]/5 border border-[hsl(var(--green))]/20 px-3 py-2">
+                        <p className="text-[10px] text-[hsl(var(--green))] font-semibold uppercase tracking-wider mb-0.5">Provider response</p>
+                        <p className="text-xs text-muted-foreground">{r.providerResponse}</p>
+                      </div>
+                    )}
+                    {r.reviewerName && !r.isAnonymous && <p className="text-[10px] text-muted-foreground">— {r.reviewerName}</p>}
+                    {(r.isAnonymous || !r.reviewerName) && <p className="text-[10px] text-muted-foreground">Anonymous patient</p>}
                   </CardContent>
                 </Card>
               ))}

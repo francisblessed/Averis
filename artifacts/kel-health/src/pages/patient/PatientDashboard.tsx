@@ -11,7 +11,7 @@ import {
   Calendar, MessageSquare, FileText, Heart, BookOpen, TrendingUp,
   Target, Stethoscope, X, CheckCircle2, Activity, Star, Flame,
   Brain, Dumbbell, Salad, Sparkles, Users, Footprints, Utensils,
-  Smile, ClipboardList,
+  Smile, ClipboardList, ThumbsUp,
 } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } from "recharts";
 
@@ -460,6 +460,219 @@ function QuickWinCard({ latest }: { latest: any }) {
   );
 }
 
+// ─── 9. Pending Assessments Card ─────────────────────────────────────────────
+function PendingAssessmentsCard() {
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    api("/assessments/pending").then((rows: any[]) => setCount(rows.length)).catch(() => {});
+  }, []);
+  if (count === 0) return null;
+  return (
+    <Card className="border-amber-300 bg-amber-50/60">
+      <CardContent className="p-5 flex items-center gap-4">
+        <div className="h-10 w-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+          <ClipboardList className="h-5 w-5" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="font-semibold text-navy">
+            You have {count} pending assessment{count > 1 ? "s" : ""}
+          </p>
+          <p className="text-sm text-muted-foreground mt-0.5">
+            Your provider has sent you a clinical questionnaire to complete before your next appointment.
+          </p>
+        </div>
+        <Link href="/assessments">
+          <Button size="sm" className="bg-amber-500 hover:bg-amber-600 text-white shrink-0">
+            Complete now
+          </Button>
+        </Link>
+      </CardContent>
+    </Card>
+  );
+}
+
+// ─── 10. Review Prompt Card ───────────────────────────────────────────────────
+function ReviewPromptCard() {
+  const [data, setData] = useState<{ pendingVisits: any[]; marketplaceProviders: any[] } | null>(null);
+  const [visitIdx, setVisitIdx] = useState(0);
+  const [selectedProvider, setSelectedProvider] = useState<string>("");
+  const [step, setStep] = useState<"prompt" | "form" | "done">("prompt");
+  const [form, setForm] = useState({ overallRating: 5, culturalRating: 5, wouldRecommend: true, whatWentWell: "", suggestions: "", isPublic: false });
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    api("/reviews/pending-visits").then((d: any) => {
+      setData(d);
+      if (d?.marketplaceProviders?.length === 1) setSelectedProvider(d.marketplaceProviders[0].id);
+    }).catch(() => {});
+  }, []);
+
+  if (!data || data.pendingVisits.length === 0 || data.marketplaceProviders.length === 0) return null;
+
+  const visit = data.pendingVisits[visitIdx];
+  if (!visit) return null;
+
+  const skipKey = `review-skip-count-${visit.id}`;
+  const skipCount = parseInt(localStorage.getItem(skipKey) ?? "0", 10);
+  if (skipCount >= 3) return null;
+
+  const skip = () => {
+    const next = skipCount + 1;
+    localStorage.setItem(skipKey, String(next));
+    if (visitIdx + 1 < data.pendingVisits.length) setVisitIdx((i) => i + 1);
+    else setData(null);
+    setStep("prompt");
+  };
+
+  const submit = async () => {
+    if (!selectedProvider) return;
+    setSubmitting(true);
+    try {
+      await api("/provider-reviews", {
+        method: "POST",
+        body: JSON.stringify({
+          marketplaceProviderId: selectedProvider,
+          visitId: visit.id,
+          ...form,
+        }),
+      });
+      setStep("done");
+    } catch {
+      setStep("done");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (step === "done") {
+    return (
+      <Card className="border-[hsl(var(--green))]/40 bg-[hsl(var(--green))]/5">
+        <CardContent className="p-5 flex items-center gap-4">
+          <CheckCircle2 className="h-8 w-8 text-[hsl(var(--green))] shrink-0" />
+          <div>
+            <p className="font-semibold text-navy">Review submitted — thank you!</p>
+            <p className="text-sm text-muted-foreground mt-0.5">Your feedback helps other patients find culturally-affirming care.</p>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (step === "prompt") {
+    return (
+      <Card className="border-navy/20 bg-navy/3">
+        <CardContent className="p-5 flex items-start gap-4">
+          <div className="h-10 w-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+            <ThumbsUp className="h-5 w-5" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="font-semibold text-navy">How was your recent visit?</p>
+            <p className="text-sm text-muted-foreground mt-0.5">
+              You visited <strong>{visit.placeName}</strong> on{" "}
+              {new Date(visit.visitedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}.
+              Leave a quick rating to help your care team and community.
+            </p>
+            <div className="flex items-center gap-2 mt-3">
+              <Button size="sm" className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90 text-white h-8" onClick={() => setStep("form")}>
+                <Star className="h-3.5 w-3.5 mr-1.5" /> Leave a review
+              </Button>
+              <button onClick={skip} className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-2">
+                Not now ({3 - skipCount - 1} skip{3 - skipCount - 1 !== 1 ? "s" : ""} left)
+              </button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <Card className="border-[hsl(var(--green))]/30">
+      <CardHeader className="pb-3">
+        <div className="flex items-center justify-between">
+          <CardTitle className="text-base flex items-center gap-2">
+            <Star className="h-4 w-4 text-amber-400" /> Rate your provider
+          </CardTitle>
+          <button onClick={skip} className="text-muted-foreground hover:text-foreground"><X className="h-4 w-4" /></button>
+        </div>
+        <p className="text-xs text-muted-foreground">Visit: {visit.placeName} on {new Date(visit.visitedAt).toLocaleDateString()}</p>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {data.marketplaceProviders.length > 1 && (
+          <div>
+            <p className="text-xs font-semibold text-muted-foreground mb-1.5">Which provider are you reviewing?</p>
+            <div className="flex flex-wrap gap-2">
+              {data.marketplaceProviders.map((p: any) => (
+                <button key={p.id} onClick={() => setSelectedProvider(p.id)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${selectedProvider === p.id ? "bg-navy text-white border-navy" : "bg-white text-gray-600 border-gray-300 hover:border-gray-400"}`}>
+                  {p.displayName}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        <div className="grid sm:grid-cols-2 gap-3">
+          <div>
+            <p className="text-xs font-semibold text-muted-foreground mb-1">Overall rating</p>
+            <div className="flex gap-0.5">
+              {[1,2,3,4,5].map((i) => (
+                <button key={i} onClick={() => setForm((f) => ({ ...f, overallRating: i }))}>
+                  <Star className={`h-7 w-7 transition-colors ${i <= form.overallRating ? "fill-amber-400 text-amber-400" : "text-gray-200 hover:text-amber-200"}`} />
+                </button>
+              ))}
+            </div>
+          </div>
+          <div>
+            <p className="text-xs font-semibold text-muted-foreground mb-1">Cultural competency</p>
+            <div className="flex gap-0.5">
+              {[1,2,3,4,5].map((i) => (
+                <button key={i} onClick={() => setForm((f) => ({ ...f, culturalRating: i }))}>
+                  <Star className={`h-7 w-7 transition-colors ${i <= form.culturalRating ? "fill-[hsl(var(--green))] text-[hsl(var(--green))]" : "text-gray-200 hover:text-[hsl(var(--green))]/30"}`} />
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div>
+          <p className="text-xs font-semibold text-muted-foreground mb-1.5">Would you recommend?</p>
+          <div className="flex gap-2">
+            {[true, false].map((v) => (
+              <Button key={String(v)} size="sm" variant={form.wouldRecommend === v ? "default" : "outline"}
+                className={form.wouldRecommend === v ? (v ? "bg-green-600 hover:bg-green-700 text-white h-7 text-xs" : "bg-red-600 hover:bg-red-700 text-white h-7 text-xs") : "h-7 text-xs"}
+                onClick={() => setForm((f) => ({ ...f, wouldRecommend: v }))}>
+                {v ? "Yes" : "No"}
+              </Button>
+            ))}
+          </div>
+        </div>
+        <div>
+          <p className="text-xs font-semibold text-muted-foreground mb-1">What went well? (optional)</p>
+          <textarea value={form.whatWentWell} onChange={(e) => setForm((f) => ({ ...f, whatWentWell: e.target.value }))}
+            placeholder="e.g. Very culturally affirming, listened without judgment…"
+            rows={2} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-[hsl(var(--green))]/40" />
+        </div>
+        <div>
+          <p className="text-xs font-semibold text-muted-foreground mb-1">Suggestions? (optional)</p>
+          <textarea value={form.suggestions} onChange={(e) => setForm((f) => ({ ...f, suggestions: e.target.value }))}
+            placeholder="Anything you'd like to see improved…"
+            rows={2} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-[hsl(var(--green))]/40" />
+        </div>
+        <div className="flex items-center gap-2">
+          <input type="checkbox" id="rp-public" checked={form.isPublic} onChange={(e) => setForm((f) => ({ ...f, isPublic: e.target.checked }))} className="h-3.5 w-3.5 accent-[hsl(var(--green))]" />
+          <label htmlFor="rp-public" className="text-xs text-muted-foreground cursor-pointer">Show my name with this review (unchecked = anonymous)</label>
+        </div>
+        <div className="flex gap-2">
+          <Button size="sm" onClick={submit} disabled={!selectedProvider || submitting}
+            className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90 text-white text-xs">
+            {submitting ? "Submitting…" : "Submit Review"}
+          </Button>
+          <Button size="sm" variant="ghost" className="text-xs" onClick={skip}>Skip</Button>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
 // ─── 8. Consultation Prompt ───────────────────────────────────────────────────
 function ConsultationPromptCard({ daysSince, providerName }: { daysSince: number | null; providerName?: string }) {
   const [dismissed, setDismissed] = useState(() => localStorage.getItem("consult-prompt-" + new Date().toISOString().slice(0, 7)) === "1");
@@ -557,6 +770,12 @@ export default function PatientDashboard() {
       {/* ── Weekly highlights (Sundays) + Quick Win (Mondays) ─────────────── */}
       {isSunday && <WeeklyHighlightsCard />}
       {isMonday && latest && <QuickWinCard latest={latest} />}
+
+      {/* ── Pending clinical assessments ──────────────────────────────────── */}
+      <PendingAssessmentsCard />
+
+      {/* ── Review prompt for recent wellness visits ──────────────────────── */}
+      <ReviewPromptCard />
 
       {/* ── Consultation prompt ────────────────────────────────────────────── */}
       {showConsultationPrompt && (

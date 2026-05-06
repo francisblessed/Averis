@@ -429,8 +429,8 @@ export function AppLayout({ nav, children }: { nav: NavItem[]; children: ReactNo
         />
       )}
 
-      {/* Crisis safety banner — patients only, always visible */}
-      {isPatient && <CrisisSafetyBanner />}
+      {/* Crisis safety banner — all authenticated users */}
+      <CrisisSafetyBanner />
     </div>
   );
 }
