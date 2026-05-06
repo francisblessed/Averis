@@ -27,6 +27,7 @@ import {
   Smartphone, Zap, Activity, Target, Star, Flag, Info, ChevronDown, ChevronUp, Sparkles,
 } from "lucide-react";
 import { toast } from "@/components/ui/sonner";
+import { PatientHistoryTab } from "./PatientHistoryTab";
 
 // ── Level constants ──────────────────────────────────────────────────────────
 const LEVELS = [
@@ -1847,19 +1848,24 @@ export default function PatientDetail() {
         </p>
       </div>
 
-      {/* 6 main tabs */}
+      {/* 7 main tabs */}
       <Tabs defaultValue="snapshot" className="space-y-4">
-        <TabsList className="grid grid-cols-6 w-full max-w-4xl">
+        <TabsList className="grid grid-cols-7 w-full max-w-4xl">
           <TabsTrigger value="snapshot">Snapshot</TabsTrigger>
+          <TabsTrigger value="history">History</TabsTrigger>
           <TabsTrigger value="journey">Journey</TabsTrigger>
           <TabsTrigger value="clinical">Clinical</TabsTrigger>
-          <TabsTrigger value="appcontext">App Context</TabsTrigger>
+          <TabsTrigger value="appcontext">App</TabsTrigger>
           <TabsTrigger value="goals">Goals</TabsTrigger>
           <TabsTrigger value="careteam">Care Team</TabsTrigger>
         </TabsList>
 
         <TabsContent value="snapshot">
           <SnapshotTab snapshot={snapshot} loading={snapshotLoading} patientId={p.id} />
+        </TabsContent>
+
+        <TabsContent value="history">
+          <PatientHistoryTab patientId={p.id} />
         </TabsContent>
 
         <TabsContent value="journey">

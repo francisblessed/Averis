@@ -1,0 +1,79 @@
+PROMPT 3 — Pre-Appointment Patient History Form (Paste after Prompt 2 is confirmed)
+
+Add a comprehensive pre-appointment patient history form that patients complete before their first session. This gives the provider a complete clinical picture before they say hello.
+WHEN IT TRIGGERS:
+After the patient completes the intake screening (Columbia, PHQ-9, GAD-7) and their booking is confirmed — show a notification: "One more step before your appointment. Please complete your patient history form. This helps your provider prepare and makes your first session more effective. Estimated time: 8–12 minutes."
+The form must be completed at least 24 hours before the appointment. If not completed, send a reminder notification. If still not completed 1 hour before the appointment, flag the provider: "Patient history form not yet completed."
+PATIENT HISTORY FORM — SECTIONS:
+SECTION 1 — Reason for Visit
+
+What brings you to Kel Health today? (open text, 500 words max)
+How long have you been experiencing this? (dropdown: Less than 1 month / 1–6 months / 6–12 months / 1–3 years / More than 3 years)
+What has changed recently that made you seek help now? (open text, 300 words max)
+What are your main goals for treatment? (open text, 300 words max)
+
+SECTION 2 — Current Mental Health Symptoms
+Checklist — select all that apply:
+Depressed mood / Anxiety or excessive worry / Panic attacks / Mood swings / Irritability or anger / Difficulty sleeping / Sleeping too much / Low energy or fatigue / Difficulty concentrating / Memory problems / Hearing or seeing things others don't / Feeling disconnected from reality / Racing thoughts / Impulsive behaviors / Eating issues / Substance use concerns / Trauma flashbacks or nightmares / Avoiding people or places / Suicidal thoughts (past) / Self-harm (past) / Other (text)
+For each selected symptom: How severe is this on a scale of 1–10? (slider)
+SECTION 3 — Psychiatric History
+
+Have you ever received mental health treatment before? (yes/no)
+If yes: What type? (checkboxes: Therapy / Psychiatry / Medication / Hospitalization / Intensive outpatient / Residential / Other)
+Previous diagnoses (checkboxes — comprehensive list of DSM-5 categories + Other text field)
+Previous medications (text field: name, dose, how long, why stopped)
+Have you ever been hospitalized for mental health? (yes/no — if yes: how many times, most recent year)
+Have you ever attempted suicide? (yes/no — if yes: approximate year, method — text, treatment received)
+Have you ever engaged in self-harm? (yes/no — this information is confidential and helps your provider keep you safe)
+
+SECTION 4 — Current Medications
+
+List all current medications (text field: medication name, dose, prescribing provider, condition being treated)
+Any known allergies to medications? (text)
+Are you currently taking any supplements, herbs, or over-the-counter medications? (text)
+
+SECTION 5 — Medical History
+
+Any significant medical conditions? (checkboxes: Diabetes / Heart disease / Thyroid disorder / Chronic pain / Autoimmune condition / Neurological condition / Cancer / HIV/AIDS / Other)
+Any recent hospitalizations or surgeries? (text)
+When was your last physical exam? (dropdown: Within 6 months / 6–12 months / 1–2 years / More than 2 years / Never)
+Primary care provider name (optional text)
+
+SECTION 6 — Substance Use
+Present this section with a note: "This information is confidential and helps your provider give you the best possible care. There are no wrong answers."
+
+Alcohol: Do you drink? (never/occasionally/regularly/daily) — if yes: how many drinks per week on average?
+Cannabis: Do you use? (never/occasionally/regularly/daily)
+Tobacco/Nicotine: Do you use? (never/occasionally/regularly/daily)
+Prescription medications not as prescribed: (never/occasionally/regularly)
+Other substances: (checkboxes: Cocaine / Methamphetamine / Heroin / Opioids / Benzodiazepines / Hallucinogens / Other — with text)
+Have you ever been in treatment for substance use? (yes/no — if yes: type and year)
+
+SECTION 7 — Family History
+
+Family history of mental health conditions (checkboxes: Depression / Bipolar disorder / Schizophrenia / Anxiety disorders / Substance use / Suicide attempt / Suicide death / ADHD / Autism / Other)
+Family history of medical conditions relevant to mental health (checkboxes: Thyroid disease / Diabetes / Heart disease / Neurological conditions)
+
+SECTION 8 — Social and Cultural Background
+Note: "This section helps us match you with the right care and respect your values."
+
+Current living situation (dropdown: Living alone / With partner/spouse / With family / With roommates / In supported housing / Homeless/unstable housing / Other)
+Employment status (dropdown: Employed full-time / Employed part-time / Self-employed / Student / Unemployed / Retired / Disability / Other)
+Highest education level
+Primary language (text)
+Cultural background (text — open field, no dropdown so patients can describe themselves)
+Faith or spiritual tradition (optional text)
+Immigration history (optional dropdown: Born in US / First generation immigrant / Second generation / Refugee / Recent arrival — less than 5 years)
+Sexual orientation (optional: Straight/heterosexual / Gay or lesbian / Bisexual / Prefer to self-describe / Prefer not to say)
+Gender identity (optional: Man / Woman / Non-binary / Transgender / Prefer to self-describe / Prefer not to say)
+Do you have children? (yes/no — if yes: how many, ages range)
+Primary support system (who do you rely on for support — text)
+
+SECTION 9 — Telehealth Safety Check
+
+Do you have a private, confidential space to attend telehealth appointments? (yes/no/sometimes)
+Is there anyone at home who might interfere with your sessions? (yes/no)
+Do you have reliable internet and a device that supports video calls? (yes/no)
+In case of a mental health emergency during a telehealth session, what is your safety plan? (text — provider will review this before the session)
+Emergency contact name and phone number (required)
+Emergency contact relationship to patient (required)

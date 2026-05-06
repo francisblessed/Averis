@@ -746,3 +746,93 @@ export const intakeAlerts = pgTable("intake_alerts", {
   resolvedAt: timestamp("resolved_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+
+// ── Patient History Form ──────────────────────────────────────────────────────
+export const patientHistoryForms = pgTable("patient_history_forms", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  patientId: uuid("patient_id").notNull().references(() => patients.id, { onDelete: "cascade" }),
+  bookingRequestId: uuid("booking_request_id"),
+  status: text("status").notNull().default("in_progress"), // in_progress | completed
+  completedAt: timestamp("completed_at"),
+
+  // Section 1 — Reason for Visit
+  reasonForVisit: text("reason_for_visit"),
+  durationOfIssue: text("duration_of_issue"),
+  whatChangedRecently: text("what_changed_recently"),
+  treatmentGoals: text("treatment_goals"),
+
+  // Section 2 — Current Symptoms [{name,severity}]
+  symptoms: jsonb("symptoms").$type<{ name: string; severity: number }[]>().notNull().default(sql`'[]'::jsonb`),
+  symptomsOther: text("symptoms_other"),
+
+  // Section 3 — Psychiatric History
+  previousTreatment: boolean("previous_treatment"),
+  previousTreatmentTypes: jsonb("previous_treatment_types").$type<string[]>().notNull().default(sql`'[]'::jsonb`),
+  previousDiagnoses: jsonb("previous_diagnoses").$type<string[]>().notNull().default(sql`'[]'::jsonb`),
+  previousMedications: text("previous_medications"),
+  hospitalized: boolean("hospitalized"),
+  hospitalizationCount: integer("hospitalization_count"),
+  hospitalizationRecentYear: text("hospitalization_recent_year"),
+  suicideAttempt: boolean("suicide_attempt"),
+  suicideAttemptYear: text("suicide_attempt_year"),
+  suicideAttemptMethod: text("suicide_attempt_method"),
+  suicideAttemptTreatment: text("suicide_attempt_treatment"),
+  selfHarm: boolean("self_harm"),
+
+  // Section 4 — Current Medications
+  currentMedications: text("current_medications"),
+  medicationAllergies: text("medication_allergies"),
+  supplements: text("supplements"),
+
+  // Section 5 — Medical History
+  medicalConditions: jsonb("medical_conditions").$type<string[]>().notNull().default(sql`'[]'::jsonb`),
+  recentHospitalizations: text("recent_hospitalizations"),
+  lastPhysical: text("last_physical"),
+  pcpName: text("pcp_name"),
+
+  // Section 6 — Substance Use
+  alcoholUse: text("alcohol_use"),
+  alcoholDrinksPerWeek: integer("alcohol_drinks_per_week"),
+  cannabisUse: text("cannabis_use"),
+  tobaccoUse: text("tobacco_use"),
+  prescriptionMisuse: text("prescription_misuse"),
+  otherSubstances: jsonb("other_substances").$type<string[]>().notNull().default(sql`'[]'::jsonb`),
+  substanceTreatment: boolean("substance_treatment"),
+  substanceTreatmentDetail: text("substance_treatment_detail"),
+
+  // Section 7 — Family History
+  familyMentalHealth: jsonb("family_mental_health").$type<string[]>().notNull().default(sql`'[]'::jsonb`),
+  familyMedical: jsonb("family_medical").$type<string[]>().notNull().default(sql`'[]'::jsonb`),
+
+  // Section 8 — Social & Cultural Background
+  livingSituation: text("living_situation"),
+  employmentStatus: text("employment_status"),
+  educationLevel: text("education_level"),
+  primaryLanguage: text("primary_language"),
+  culturalBackground: text("cultural_background"),
+  faithTradition: text("faith_tradition"),
+  immigrationHistory: text("immigration_history"),
+  sexualOrientation: text("sexual_orientation"),
+  genderIdentity: text("gender_identity"),
+  hasChildren: boolean("has_children"),
+  childrenInfo: text("children_info"),
+  supportSystem: text("support_system"),
+
+  // Section 9 — Telehealth Safety
+  hasPrivateSpace: text("has_private_space"), // yes | no | sometimes
+  homeInterference: boolean("home_interference"),
+  hasReliableTech: boolean("has_reliable_tech"),
+  safetyPlan: text("safety_plan"),
+  emergencyContactName: text("emergency_contact_name"),
+  emergencyContactPhone: text("emergency_contact_phone"),
+  emergencyContactRelationship: text("emergency_contact_relationship"),
+
+  // Provider review
+  reviewedByProviderId: uuid("reviewed_by_provider_id"),
+  reviewedAt: timestamp("reviewed_at"),
+
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type PatientHistoryForm = typeof patientHistoryForms.$inferSelect;
