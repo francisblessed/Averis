@@ -53,7 +53,12 @@ const patientSummary = async (practiceId: string) => {
         .where(
           and(eq(wellnessRx.patientId, p.id), eq(wellnessRx.status, "active")),
         );
-      return { ...p, latestCheckin: latest ?? null, activeRxCount: activeRx.length };
+      // Patient history form status
+      const historyRows = await db.execute(
+        sql`SELECT status FROM patient_history_forms WHERE patient_id = ${p.id} ORDER BY created_at DESC LIMIT 1`
+      );
+      const historyFormStatus = (historyRows.rows[0] as any)?.status ?? null;
+      return { ...p, latestCheckin: latest ?? null, activeRxCount: activeRx.length, historyFormStatus };
     }),
   );
   return enriched;

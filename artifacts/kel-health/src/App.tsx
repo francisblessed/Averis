@@ -7,7 +7,7 @@ import {
   LayoutDashboard, Users, UserCog, BarChart3, Settings, ClipboardList,
   AlertCircle, FileText, MessageSquare, Activity, Heart, Plus, MapPin,
   BookOpen, TrendingUp, Trophy, Store, HeartHandshake, CreditCard,
-  DollarSign, Package, Fingerprint, ShieldAlert, Sparkles,
+  DollarSign, Package, Fingerprint, ShieldAlert, Sparkles, Compass,
 } from "lucide-react";
 
 import Login from "@/pages/Login";
@@ -52,6 +52,8 @@ import InvestorDemo from "@/pages/InvestorDemo";
 import AdminPayments from "@/pages/admin/AdminPayments";
 import PatientPackages from "@/pages/patient/PatientPackages";
 import NotFound from "@/pages/not-found";
+import CareNavigatorDashboard from "@/pages/care-navigator/CareNavigatorDashboard";
+import CareNavigatorPatient from "@/pages/care-navigator/CareNavigatorPatient";
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000 } } });
 
@@ -90,6 +92,13 @@ const PATIENT_NAV: NavItem[] = [
   { label: "My Care Team",    href: "/my-care-team",   icon: HeartHandshake  },
   { label: "Messages",        href: "/messages",       icon: MessageSquare   },
   { label: "Settings",        href: "/settings",       icon: Settings        },
+];
+
+const CARE_NAVIGATOR_NAV: NavItem[] = [
+  { label: "Dashboard",     href: "/",                           icon: LayoutDashboard },
+  { label: "My Patients",   href: "/care-navigator/patients",    icon: Users           },
+  { label: "Messages",      href: "/messages",                   icon: MessageSquare   },
+  { label: "Settings",      href: "/settings",                   icon: Settings        },
 ];
 
 const MARKETPLACE_PROVIDER_NAV: NavItem[] = [
@@ -165,6 +174,22 @@ function ShellRoutes() {
           <Route path="/settings"        component={SettingsPage}      />
           <Route path="/session/:id"     component={SessionFlow}       />
           <Route path="/rx/:id"          component={IssueRx}           />
+          <Route component={NotFound} />
+        </Switch>
+      </AppLayout>
+    );
+  }
+
+  if (user.role === "care_navigator") {
+    return (
+      <AppLayout nav={CARE_NAVIGATOR_NAV}>
+        <Switch>
+          <Route path="/login"><Redirect to="/" /></Route>
+          <Route path="/"                              component={CareNavigatorDashboard} />
+          <Route path="/care-navigator/patients/:id"   component={CareNavigatorPatient}   />
+          <Route path="/care-navigator/patients"       component={CareNavigatorDashboard} />
+          <Route path="/messages"                      component={PatientMessages}         />
+          <Route path="/settings"                      component={SettingsPage}            />
           <Route component={NotFound} />
         </Switch>
       </AppLayout>

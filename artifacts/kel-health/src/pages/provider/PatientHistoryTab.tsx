@@ -227,18 +227,25 @@ export function PatientHistoryTab({ patientId }: { patientId: string }) {
         <Chips label="Treatment types received" items={prevTreatmentTypes} />
         <Chips label="Previous diagnoses" items={prevDiagnoses} />
         {form.previous_medications && (
-          <div>
-            <p className="text-muted-foreground mb-1">Previous medications</p>
-            <p className="text-[#0A1628] leading-relaxed bg-muted/40 rounded-lg px-3 py-2">{form.previous_medications}</p>
+          <div className="rounded-lg bg-amber-50 border border-amber-200 px-3 py-2.5">
+            <p className="text-amber-800 text-xs font-semibold mb-1 flex items-center gap-1">
+              <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 5a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 5zm0 9a1 1 0 100-2 1 1 0 000 2z" clipRule="evenodd" /></svg>
+              Previous medications
+            </p>
+            <p className="text-[#0A1628] leading-relaxed text-sm">{form.previous_medications}</p>
           </div>
         )}
-        <Row label="Psychiatric hospitalization" value={form.hospitalized} />
         {form.hospitalized && (
-          <>
+          <div className="rounded-lg bg-amber-50 border border-amber-200 px-3 py-2.5 space-y-1.5">
+            <p className="text-amber-800 text-xs font-semibold flex items-center gap-1">
+              <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 5a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 5zm0 9a1 1 0 100-2 1 1 0 000 2z" clipRule="evenodd" /></svg>
+              Psychiatric hospitalization — clinically significant
+            </p>
             <Row label="Number of hospitalizations" value={form.hospitalization_count} />
             <Row label="Most recent year" value={form.hospitalization_recent_year} />
-          </>
+          </div>
         )}
+        {!form.hospitalized && <Row label="Psychiatric hospitalization" value={form.hospitalized} />}
         <Row label="Suicide attempt history" value={form.suicide_attempt} />
         {form.suicide_attempt && (
           <>
@@ -252,10 +259,20 @@ export function PatientHistoryTab({ patientId }: { patientId: string }) {
       {/* Section 4 — Medications */}
       <Section icon={Pill} title="Current Medications">
         {form.current_medications
-          ? <div><p className="text-muted-foreground mb-1">Current medications</p>
-            <p className="text-[#0A1628] leading-relaxed bg-muted/40 rounded-lg px-3 py-2">{form.current_medications}</p></div>
-          : <p className="text-muted-foreground">No current medications reported.</p>}
-        <Row label="Medication allergies" value={form.medication_allergies} />
+          ? <div className="rounded-lg bg-amber-50 border border-amber-200 px-3 py-2.5">
+              <p className="text-amber-800 text-xs font-semibold mb-1.5 flex items-center gap-1">
+                <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 5a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 5zm0 9a1 1 0 100-2 1 1 0 000 2z" clipRule="evenodd" /></svg>
+                Active medications — review for interactions
+              </p>
+              <p className="text-[#0A1628] leading-relaxed text-sm">{form.current_medications}</p>
+            </div>
+          : <p className="text-muted-foreground text-sm">No current medications reported.</p>}
+        {form.medication_allergies && (
+          <div className="rounded-lg bg-amber-50 border border-amber-200 px-3 py-2.5">
+            <p className="text-amber-800 text-xs font-semibold mb-1">Medication allergies</p>
+            <p className="text-sm text-[#0A1628]">{form.medication_allergies}</p>
+          </div>
+        )}
         <Row label="Supplements / OTC" value={form.supplements} />
       </Section>
 
@@ -269,6 +286,38 @@ export function PatientHistoryTab({ patientId }: { patientId: string }) {
 
       {/* Section 6 — Substance Use */}
       <Section icon={Beaker} title="Substance Use">
+        {/* Clinically significant substance use — yellow highlight */}
+        {(
+          form.alcohol_use === "regularly" || form.alcohol_use === "daily" ||
+          form.cannabis_use === "regularly" || form.cannabis_use === "daily" ||
+          form.prescription_misuse === "regularly" ||
+          (otherSubstances.length > 0) ||
+          form.substance_treatment
+        ) && (
+          <div className="rounded-lg bg-amber-50 border border-amber-200 px-3 py-2.5 mb-2">
+            <p className="text-amber-800 text-xs font-semibold mb-2 flex items-center gap-1">
+              <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 5a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 5zm0 9a1 1 0 100-2 1 1 0 000 2z" clipRule="evenodd" /></svg>
+              Clinically significant substance use reported
+            </p>
+            <div className="space-y-1 text-sm">
+              {(form.alcohol_use === "regularly" || form.alcohol_use === "daily") && (
+                <p><span className="text-muted-foreground">Alcohol:</span> <span className="text-[#0A1628] font-medium capitalize">{form.alcohol_use}{form.alcohol_drinks_per_week ? ` · ${form.alcohol_drinks_per_week} drinks/week` : ""}</span></p>
+              )}
+              {(form.cannabis_use === "regularly" || form.cannabis_use === "daily") && (
+                <p><span className="text-muted-foreground">Cannabis:</span> <span className="text-[#0A1628] font-medium capitalize">{form.cannabis_use}</span></p>
+              )}
+              {form.prescription_misuse === "regularly" && (
+                <p><span className="text-muted-foreground">Prescription misuse:</span> <span className="text-[#0A1628] font-medium">Regularly</span></p>
+              )}
+              {otherSubstances.length > 0 && (
+                <p><span className="text-muted-foreground">Other substances:</span> <span className="text-[#0A1628] font-medium">{otherSubstances.join(", ")}</span></p>
+              )}
+              {form.substance_treatment && (
+                <p><span className="text-muted-foreground">Prior treatment:</span> <span className="text-[#0A1628] font-medium">{form.substance_treatment_detail || "Yes"}</span></p>
+              )}
+            </div>
+          </div>
+        )}
         <div className="grid grid-cols-2 gap-x-6 gap-y-2">
           <Row label="Alcohol" value={form.alcohol_use} />
           {form.alcohol_drinks_per_week != null && <Row label="Drinks/week" value={form.alcohol_drinks_per_week} />}

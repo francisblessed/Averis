@@ -10,7 +10,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
-export const roleEnum = pgEnum("user_role", ["admin", "provider", "patient", "marketplace_provider"]);
+export const roleEnum = pgEnum("user_role", ["admin", "provider", "patient", "marketplace_provider", "care_navigator"]);
 export const rxStatusEnum = pgEnum("rx_status", [
   "active",
   "completed",
@@ -836,3 +836,35 @@ export const patientHistoryForms = pgTable("patient_history_forms", {
 });
 
 export type PatientHistoryForm = typeof patientHistoryForms.$inferSelect;
+
+// ── Care Navigator ────────────────────────────────────────────────────────────
+export const careNavigatorProfiles = pgTable("care_navigator_profiles", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  supervisingProviderId: uuid("supervising_provider_id").references(() => users.id),
+  licenseType: text("license_type"),
+  organization: text("organization"),
+  status: text("status").notNull().default("active"), // active | inactive
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const careCoordinationNotes = pgTable("care_coordination_notes", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  patientId: uuid("patient_id").notNull().references(() => patients.id, { onDelete: "cascade" }),
+  navigatorId: uuid("navigator_id").notNull().references(() => users.id),
+  supervisingProviderId: uuid("supervising_provider_id").references(() => users.id),
+  noteType: text("note_type").notNull().default("coordination_note"), // contact_log | coordination_note | rx_followup | appointment_log
+  content: text("content").notNull(),
+  contactMethod: text("contact_method"), // call | message | video | email
+  contactOutcome: text("contact_outcome"), // reached | voicemail | no_answer | scheduled | completed
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const careNavigatorAssignments = pgTable("care_navigator_assignments", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  patientId: uuid("patient_id").notNull().references(() => patients.id, { onDelete: "cascade" }),
+  navigatorId: uuid("navigator_id").notNull().references(() => users.id),
+  assignedByProviderId: uuid("assigned_by_provider_id").references(() => users.id),
+  assignedAt: timestamp("assigned_at").defaultNow().notNull(),
+  status: text("status").notNull().default("active"), // active | inactive
+});

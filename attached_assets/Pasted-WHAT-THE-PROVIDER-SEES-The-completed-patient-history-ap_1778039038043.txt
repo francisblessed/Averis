@@ -1,0 +1,75 @@
+WHAT THE PROVIDER SEES:
+The completed patient history appears in the Provider Patient Snapshot as a dedicated "Patient History" tab. It shows all responses formatted cleanly — not as raw form data but as readable clinical notes organized by section. Highlight any clinically significant responses (previous hospitalization, medication history, substance use) with a subtle yellow background.
+A "History Complete" green badge appears on the patient card in the provider's patient list when the history form is fully submitted.
+DATABASE — add this table:
+patient_history (id, patient_id, reason_for_visit, symptom_checklist, symptom_severity, psychiatric_history, current_medications, medical_history, substance_use, family_history, social_background, cultural_background, telehealth_safety, emergency_contact_name, emergency_contact_phone, emergency_contact_relationship, completed_at, updated_at)
+
+PROMPT 4 — Care Navigator Role (Paste after Prompt 3 is confirmed)
+
+Add a Care Navigator user role to the platform. This is a licensed medical professional working under physician or NP supervision who coordinates care plans and communicates with patients on behalf of the clinical team.
+THE CARE NAVIGATOR ROLE — DEFINITION:
+A Care Navigator is NOT a clinical provider. They do NOT make clinical decisions, diagnose, or prescribe. They coordinate and implement the care plan that the licensed provider has already created.
+WHAT CARE NAVIGATORS CAN DO:
+
+View the patient's Care Plan (read access)
+View the patient's domain scores (read access)
+View the patient's Cultural Lens profile (read access)
+View the patient's intake screening results (read access)
+View the patient's patient history form (read access)
+Send messages to patients (with a visible label: "Message from Care Navigator")
+Schedule appointments for patients with providers and wellness partners
+Update care coordination notes (a separate section from clinical notes — visible to care team only)
+Log that a patient has been contacted, appointment scheduled, or follow-up completed
+View the patient's visit history from the Journey Tracker
+View active Wellness Rx referrals and their status
+Send follow-up reminders to patients about their Wellness Rx
+View provider-approved care plans but NOT edit them
+
+WHAT CARE NAVIGATORS CANNOT DO:
+
+Edit clinical assessments, domain scores, or Care Plans
+View or edit session notes
+View or edit diagnoses or medications (unless the provider explicitly grants this)
+Issue a Wellness Rx (only clinical providers can do this)
+Approve or reject provider applications
+Access the billing module
+See patients not assigned to their care team
+
+HOW CARE NAVIGATORS ARE ASSIGNED:
+
+Admin assigns a Care Navigator to a patient's care team
+The Care Navigator sees all patients assigned to them in a dedicated "My Patients" view
+The assigning provider is listed as the supervising provider on every Care Navigator action
+
+CARE NAVIGATOR DASHBOARD — new pages to build:
+Page 1 — Care Navigator Dashboard
+
+Assigned patient list with status indicators
+Today's tasks: scheduled follow-ups, pending check-ins, Wellness Rx follow-ups due
+Messages inbox from patients
+Alerts: patients who haven't been contacted in 7+ days
+Care Plan implementation rate: % of patients actively following their plan
+
+Page 2 — Patient Coordination View (per patient)
+
+Patient name, cultural lens summary, care team members
+Active Care Plan (read-only)
+Active Wellness Rx with partner names and follow-up dates
+Message history with this patient
+Coordination notes (editable by navigator only)
+Appointment history and upcoming appointments
+A "Log Contact" button: records that the navigator contacted the patient, the date, method (call/message/video), and outcome
+
+Page 3 — Coordination Notes
+
+Separate from clinical session notes
+Visible to: Care Navigator + assigned clinical providers
+NOT visible to: patients, wellness partners, admin (unless escalation)
+Examples of what goes here: "Called patient on 5/12 — voicemail left." "Patient confirmed yoga session scheduled." "Patient reports difficulty with nutrition goals — recommend provider follow up."
+
+SUPERVISION LABEL:
+Every message and note created by a Care Navigator must display: "Care coordination note by [Navigator Name] — under supervision of [Supervising Provider Name], [Credentials]"
+DATABASE — add this table:
+care_navigator_profiles (id, user_id, supervising_provider_id, license_type, organization, assigned_patient_ids, status, created_at)
+care_coordination_notes (id, patient_id, navigator_id, supervising_provider_id, note_type, content, contact_method, contact_outcome, created_at)
+care_navigator_assignments (id, patient_id, navigator_id, assigned_by_provider_id, assigned_at, status)

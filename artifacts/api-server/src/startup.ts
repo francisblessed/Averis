@@ -1,12 +1,13 @@
-import { db, practices, users, providers, patients, marketplaceProviders } from "@workspace/db";
+import { db, practices, users, providers, patients, marketplaceProviders, careNavigatorProfiles } from "@workspace/db";
 import { eq, inArray } from "drizzle-orm";
 import { hashPassword } from "./lib/auth";
+import { sql } from "drizzle-orm";
 
 interface DemoAccount {
   email: string;
   password: string;
   name: string;
-  role: "admin" | "provider" | "patient" | "marketplace_provider";
+  role: "admin" | "provider" | "patient" | "marketplace_provider" | "care_navigator";
 }
 
 const DEMO_ACCOUNTS: DemoAccount[] = [
@@ -58,6 +59,12 @@ const DEMO_ACCOUNTS: DemoAccount[] = [
     name: "Sister Joy Mensah",
     role: "marketplace_provider",
   },
+  {
+    email: "navigator@kel.health",
+    password: "KelNavigator2025!",
+    name: "Amara Osei, RN",
+    role: "care_navigator",
+  },
 ];
 
 export async function ensureDemoAccounts(): Promise<void> {
@@ -104,6 +111,31 @@ export async function ensureDemoAccounts(): Promise<void> {
         specializations: ["General"],
         bio: "Demo provider account for testing.",
       });
+    }
+
+    if (demo.role === "care_navigator") {
+      // Check if a profile already exists
+      const existing = await db.execute(
+        sql`SELECT id FROM care_navigator_profiles WHERE user_id = ${newUser.id} LIMIT 1`
+      );
+      if (!existing.rows[0]) {
+        await db.insert(careNavigatorProfiles).values({
+          userId: newUser.id,
+          supervisingProviderId: firstProvider?.userId ?? null,
+          licenseType: "RN",
+          organization: "Kel Health & Wellness",
+          status: "active",
+        });
+        // Auto-assign demo patients to this navigator
+        const demoPatients = await db.select({ id: patients.id }).from(patients).limit(2);
+        for (const dp of demoPatients) {
+          await db.execute(
+            sql`INSERT INTO care_navigator_assignments (patient_id, navigator_id, assigned_by_provider_id, status)
+                VALUES (${dp.id}, ${newUser.id}, ${firstProvider?.userId ?? null}, 'active')
+                ON CONFLICT DO NOTHING`
+          );
+        }
+      }
     }
 
     if (demo.role === "patient" && firstProvider) {

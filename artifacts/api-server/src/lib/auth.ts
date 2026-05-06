@@ -17,7 +17,7 @@ export interface AuthedUser {
   id: string;
   email: string;
   name: string;
-  role: "admin" | "provider" | "patient" | "marketplace_provider";
+  role: "admin" | "provider" | "patient" | "marketplace_provider" | "care_navigator";
   practiceId: string | null;
 }
 

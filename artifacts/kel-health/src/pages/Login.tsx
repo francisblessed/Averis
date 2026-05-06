@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAuth } from "@/lib/auth";
-import { ArrowRight, Loader2, ShieldCheck, Users, Stethoscope, Store } from "lucide-react";
+import { ArrowRight, Loader2, ShieldCheck, Users, Stethoscope, Store, Compass } from "lucide-react";
 
 interface DemoAccount {
   label: string;
@@ -24,9 +24,10 @@ const ADMIN_ACCOUNT: DemoAccount = {
 };
 
 const DEMO_ACCOUNTS: DemoAccount[] = [
-  { label: "Login as Provider",             email: "ferdinand@kel.health",  password: "KelProvider2025!", icon: Stethoscope, color: "#7F77DD" },
-  { label: "Login as Patient",              email: "maya@example.com",       password: "KelPatient2025!",  icon: Users,       color: "#378ADD" },
-  { label: "Login as Marketplace Provider", email: "marcus@demo.provider",   password: "KelMarket2025!",   icon: Store,       color: "#277458" },
+  { label: "Login as Provider",             email: "ferdinand@kel.health",    password: "KelProvider2025!",   icon: Stethoscope, color: "#7F77DD" },
+  { label: "Login as Patient",              email: "maya@example.com",         password: "KelPatient2025!",    icon: Users,       color: "#378ADD" },
+  { label: "Login as Marketplace Provider", email: "marcus@demo.provider",     password: "KelMarket2025!",     icon: Store,       color: "#277458" },
+  { label: "Login as Care Navigator",       email: "navigator@kel.health",     password: "KelNavigator2025!",  icon: Compass,     color: "#0A7C4F" },
 ];
 
 export default function Login() {
