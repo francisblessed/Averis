@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { api } from "@/lib/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -12,8 +12,9 @@ import { VerificationBadge } from "@/components/VerificationBadge";
 import {
   Search, Loader2, Star, Globe, Video, MapPin, CheckCircle2,
   Calendar, Clock, X, Heart, ChevronRight, Stethoscope, Send,
-  Filter, Users, Sparkles,
+  Filter, Users, Sparkles, ShieldCheck,
 } from "lucide-react";
+import { IntakeFlow } from "./IntakeFlow";
 
 // ─── Brand colours ────────────────────────────────────────────────────────────
 const TEAL = "hsl(var(--green))";
@@ -350,7 +351,25 @@ export default function PatientBook() {
   const [langFilter, setLangFilter]   = useState<string>("all");
   const [rxFilter, setRxFilter]       = useState(false);
   const [bookingProvider, setBookingProvider] = useState<any>(null);
+  const [intakeProvider, setIntakeProvider] = useState<any>(null);
+  const [checkingIntake, setCheckingIntake] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
+
+  const handleBookRequest = useCallback(async (provider: any) => {
+    setCheckingIntake(true);
+    try {
+      const status = await api<any>("/intake/status");
+      if (status.needsIntake) {
+        setIntakeProvider(provider);
+      } else {
+        setBookingProvider(provider);
+      }
+    } catch {
+      setBookingProvider(provider);
+    } finally {
+      setCheckingIntake(false);
+    }
+  }, []);
 
   const load = async () => {
     try {
@@ -500,13 +519,35 @@ export default function PatientBook() {
       ) : (
         <div className="space-y-4">
           {filtered.map((p) => (
-            <ProviderCard key={p.id} provider={p} onBook={setBookingProvider} />
+            <ProviderCard key={p.id} provider={p} onBook={handleBookRequest} />
           ))}
         </div>
       )}
 
       {/* My past booking requests */}
       <MyRequests requests={requests} />
+
+      {/* Intake flow — intercepts first booking */}
+      {intakeProvider && (
+        <IntakeFlow
+          providerName={intakeProvider.displayName ?? intakeProvider.name ?? "Your Provider"}
+          providerId={intakeProvider.userId ?? intakeProvider.id}
+          onComplete={() => {
+            setIntakeProvider(null);
+            setBookingProvider(intakeProvider);
+          }}
+        />
+      )}
+
+      {/* Checking intake overlay */}
+      {checkingIntake && (
+        <div className="fixed inset-0 z-50 bg-black/30 flex items-center justify-center">
+          <div className="bg-white rounded-2xl shadow-xl px-8 py-6 flex items-center gap-3">
+            <Loader2 className="h-5 w-5 animate-spin text-[#277458]" />
+            <p className="text-sm font-medium text-[#0A1628]">Checking intake requirements…</p>
+          </div>
+        </div>
+      )}
 
       {/* Booking modal */}
       {bookingProvider && (

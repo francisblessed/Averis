@@ -702,3 +702,47 @@ export const wellnessCoachMessages = pgTable("wellness_coach_messages", {
 
 export type AiOutput = typeof aiOutputs.$inferSelect;
 export type WellnessCoachMessage = typeof wellnessCoachMessages.$inferSelect;
+
+// ── Intake Screening ──────────────────────────────────────────────────────────
+export const consentRecords = pgTable("consent_records", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  patientId: uuid("patient_id").notNull().references(() => patients.id, { onDelete: "cascade" }),
+  providerId: uuid("provider_id"),
+  bookingId: uuid("booking_id"),
+  consentType: text("consent_type").notNull().default("intake"),
+  patientSignature: text("patient_signature").notNull(),
+  signedAt: timestamp("signed_at").defaultNow().notNull(),
+  ipAddress: text("ip_address"),
+  formVersion: text("form_version").notNull().default("1.0"),
+});
+
+export const intakeScreenings = pgTable("intake_screenings", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  patientId: uuid("patient_id").notNull().references(() => patients.id, { onDelete: "cascade" }),
+  providerId: uuid("provider_id"),
+  bookingId: uuid("booking_id"),
+  columbiaResponses: jsonb("columbia_responses").notNull().default(sql`'[]'::jsonb`),
+  columbiaRiskLevel: text("columbia_risk_level"),
+  phq9Responses: jsonb("phq9_responses").notNull().default(sql`'[]'::jsonb`),
+  phq9Score: integer("phq9_score"),
+  phq9Severity: text("phq9_severity"),
+  gad7Responses: jsonb("gad7_responses").notNull().default(sql`'[]'::jsonb`),
+  gad7Score: integer("gad7_score"),
+  gad7Severity: text("gad7_severity"),
+  completedAt: timestamp("completed_at").defaultNow().notNull(),
+  reviewedByProviderId: uuid("reviewed_by_provider_id"),
+  reviewedAt: timestamp("reviewed_at"),
+});
+
+export const intakeAlerts = pgTable("intake_alerts", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  patientId: uuid("patient_id").notNull().references(() => patients.id, { onDelete: "cascade" }),
+  providerId: uuid("provider_id"),
+  alertType: text("alert_type").notNull(),
+  alertLevel: text("alert_level").notNull(),
+  message: text("message").notNull(),
+  isResolved: boolean("is_resolved").notNull().default(false),
+  resolvedBy: uuid("resolved_by"),
+  resolvedAt: timestamp("resolved_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});

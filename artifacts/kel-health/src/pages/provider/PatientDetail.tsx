@@ -23,7 +23,7 @@ import {
 } from "recharts";
 import {
   ArrowLeft, Save, FileText, Download, Plus, ClipboardList, History, Loader2,
-  Eye, Clock, MapPin, Calendar, Trophy, AlertTriangle, CheckCircle,
+  Eye, Clock, MapPin, Calendar, Trophy, AlertTriangle, CheckCircle, CheckCircle2, ShieldCheck,
   Smartphone, Zap, Activity, Target, Star, Flag, Info, ChevronDown, ChevronUp, Sparkles,
 } from "lucide-react";
 import { toast } from "@/components/ui/sonner";
@@ -163,7 +163,7 @@ function PatientWellnessContextModal({
 // ══════════════════════════════════════════════════════════════════════════════
 // TAB 1 — SNAPSHOT
 // ══════════════════════════════════════════════════════════════════════════════
-function SnapshotTab({ snapshot, loading }: { snapshot: any; loading: boolean }) {
+function SnapshotTab({ snapshot, loading, patientId }: { snapshot: any; loading: boolean; patientId: string }) {
   if (loading) return (
     <div className="flex items-center gap-2 py-12 text-muted-foreground" role="status">
       <Loader2 className="h-5 w-5 animate-spin" /> Loading snapshot…
@@ -323,7 +323,160 @@ function SnapshotTab({ snapshot, loading }: { snapshot: any; loading: boolean })
           </CardContent>
         </Card>
       </div>
+
+      {/* Pre-Session Screening */}
+      <ScreeningPanel patientId={patientId} />
     </div>
+  );
+}
+
+// ── Pre-Session Screening Panel ───────────────────────────────────────────────
+function ScreeningPanel({ patientId }: { patientId: string }) {
+  const [data, setData] = useState<any | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [reviewing, setReviewing] = useState(false);
+
+  const load = useCallback(() => {
+    setLoading(true);
+    api(`/patients/${patientId}/intake`)
+      .then(setData)
+      .catch(() => setData(null))
+      .finally(() => setLoading(false));
+  }, [patientId]);
+
+  useEffect(() => { load(); }, [load]);
+
+  const markReviewed = async () => {
+    setReviewing(true);
+    try {
+      await api(`/patients/${patientId}/intake/review`, { method: "PUT" });
+      toast.success("Screening marked as reviewed.", { style: { background: "#277458", color: "#fff" } });
+      load();
+    } finally {
+      setReviewing(false);
+    }
+  };
+
+  const columbiaColors: Record<string, string> = {
+    "No Ideation": "bg-green-100 text-green-700 border-green-200",
+    "Passive Ideation": "bg-yellow-100 text-yellow-800 border-yellow-300",
+    "Active Ideation without Plan": "bg-amber-100 text-amber-800 border-amber-300",
+    "Active Ideation with Intent": "bg-red-100 text-red-700 border-red-300",
+    "Recent Attempt": "bg-red-200 text-red-900 border-red-400",
+  };
+  const phq9Colors: Record<string, string> = {
+    "Minimal": "bg-green-100 text-green-700 border-green-200",
+    "Mild": "bg-blue-100 text-blue-700 border-blue-200",
+    "Moderate": "bg-yellow-100 text-yellow-800 border-yellow-300",
+    "Moderately Severe": "bg-amber-100 text-amber-800 border-amber-300",
+    "Severe": "bg-red-100 text-red-700 border-red-300",
+  };
+  const gad7Colors: Record<string, string> = {
+    "Minimal": "bg-green-100 text-green-700 border-green-200",
+    "Mild": "bg-blue-100 text-blue-700 border-blue-200",
+    "Moderate": "bg-amber-100 text-amber-800 border-amber-300",
+    "Severe": "bg-red-100 text-red-700 border-red-300",
+  };
+
+  if (loading) return (
+    <Card className="mt-4">
+      <CardContent className="p-4 flex items-center gap-2 text-muted-foreground">
+        <Loader2 className="h-4 w-4 animate-spin" /> Loading screening data…
+      </CardContent>
+    </Card>
+  );
+
+  const s = data?.screening;
+  const consent = data?.consent;
+
+  if (!s) return (
+    <Card className="mt-4">
+      <CardHeader className="pb-2">
+        <CardTitle className="text-sm flex items-center gap-2">
+          <ShieldCheck className="h-4 w-4 text-muted-foreground" /> Pre-Session Screening
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <p className="text-sm text-muted-foreground">Patient has not completed intake screening yet.</p>
+        {consent && <p className="text-xs text-muted-foreground mt-1">Consent signed: {fmtDate(consent.signedAt)}</p>}
+      </CardContent>
+    </Card>
+  );
+
+  const isReviewed = !!s.reviewedByProviderId;
+
+  return (
+    <Card className={`mt-4 border-2 ${isReviewed ? "border-[#277458]/20" : "border-amber-300"}`}>
+      <CardHeader className="pb-2">
+        <div className="flex items-center justify-between">
+          <CardTitle className="text-sm flex items-center gap-2">
+            <ShieldCheck className={`h-4 w-4 ${isReviewed ? "text-[#277458]" : "text-amber-600"}`} />
+            Pre-Session Screening
+          </CardTitle>
+          {isReviewed
+            ? <Badge className="text-[10px] bg-[#277458]/10 text-[#277458] border-0">Reviewed</Badge>
+            : <Badge className="text-[10px] bg-amber-100 text-amber-800 border-amber-300">Review Required</Badge>
+          }
+        </div>
+        <p className="text-xs text-muted-foreground">Completed {fmtDate(s.completedAt)}</p>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        <div className="grid gap-2">
+          <div className="flex items-center justify-between rounded-lg border px-3 py-2">
+            <div>
+              <p className="text-xs font-semibold text-[#0A1628]">Columbia C-SSRS</p>
+              <p className="text-xs text-muted-foreground">Suicide risk screener</p>
+            </div>
+            <Badge className={`text-[11px] border ${columbiaColors[s.columbiaRiskLevel] ?? "bg-muted text-muted-foreground"}`}>
+              {s.columbiaRiskLevel ?? "—"}
+            </Badge>
+          </div>
+          <div className="flex items-center justify-between rounded-lg border px-3 py-2">
+            <div>
+              <p className="text-xs font-semibold text-[#0A1628]">PHQ-9 Depression</p>
+              <p className="text-xs text-muted-foreground">Score: {s.phq9Score ?? "—"} / 27</p>
+            </div>
+            <Badge className={`text-[11px] border ${phq9Colors[s.phq9Severity] ?? "bg-muted text-muted-foreground"}`}>
+              {s.phq9Severity ?? "—"}
+            </Badge>
+          </div>
+          <div className="flex items-center justify-between rounded-lg border px-3 py-2">
+            <div>
+              <p className="text-xs font-semibold text-[#0A1628]">GAD-7 Anxiety</p>
+              <p className="text-xs text-muted-foreground">Score: {s.gad7Score ?? "—"} / 21</p>
+            </div>
+            <Badge className={`text-[11px] border ${gad7Colors[s.gad7Severity] ?? "bg-muted text-muted-foreground"}`}>
+              {s.gad7Severity ?? "—"}
+            </Badge>
+          </div>
+        </div>
+
+        {!isReviewed && (
+          <div className="rounded-lg border-2 border-amber-200 bg-amber-50 px-3 py-3 space-y-2">
+            <p className="text-xs font-semibold text-amber-900 flex items-center gap-1.5">
+              <AlertTriangle className="h-3.5 w-3.5" /> Provider Review Required
+            </p>
+            <p className="text-xs text-amber-800">You must review the screening results before beginning this patient's session.</p>
+            <Button
+              size="sm"
+              className="bg-[#277458] hover:bg-[#277458]/90 text-white text-xs gap-1.5"
+              disabled={reviewing}
+              onClick={markReviewed}
+            >
+              {reviewing ? <Loader2 className="h-3 w-3 animate-spin" /> : <CheckCircle2 className="h-3 w-3" />}
+              Mark as Reviewed
+            </Button>
+          </div>
+        )}
+
+        {isReviewed && (
+          <p className="text-xs text-muted-foreground flex items-center gap-1">
+            <CheckCircle2 className="h-3 w-3 text-[#277458]" />
+            Reviewed {s.reviewedAt ? fmtDate(s.reviewedAt) : ""}
+          </p>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 
@@ -1706,7 +1859,7 @@ export default function PatientDetail() {
         </TabsList>
 
         <TabsContent value="snapshot">
-          <SnapshotTab snapshot={snapshot} loading={snapshotLoading} />
+          <SnapshotTab snapshot={snapshot} loading={snapshotLoading} patientId={p.id} />
         </TabsContent>
 
         <TabsContent value="journey">

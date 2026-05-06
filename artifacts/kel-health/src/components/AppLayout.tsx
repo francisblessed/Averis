@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { type ReactNode, useState, useEffect, useRef } from "react";
 import { api } from "@/lib/api";
+import { CrisisSafetyBanner } from "./CrisisSafetyBanner";
 
 export type NavItem = { label: string; href: string; icon: LucideIcon };
 
@@ -412,7 +413,7 @@ export function AppLayout({ nav, children }: { nav: NavItem[]; children: ReactNo
         <main
           className={cn(
             "flex-1 overflow-x-hidden pt-[52px] md:pt-0",
-            isPatient && "pb-20 md:pb-0",
+            isPatient && "pb-[100px] md:pb-8",
           )}
           id="main-content"
         >
@@ -427,6 +428,9 @@ export function AppLayout({ nav, children }: { nav: NavItem[]; children: ReactNo
           onMore={() => setMobileOpen(true)}
         />
       )}
+
+      {/* Crisis safety banner — patients only, always visible */}
+      {isPatient && <CrisisSafetyBanner />}
     </div>
   );
 }
