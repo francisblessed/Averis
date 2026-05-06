@@ -6,7 +6,8 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
-import { Loader2, AlertTriangle, Phone, CheckCircle2, ShieldCheck, FileText, Brain, Heart } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Loader2, AlertTriangle, Phone, CheckCircle2, ShieldCheck, FileText, Brain, Heart, Video } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 // ── PHQ-9 Questions ───────────────────────────────────────────────────────────
@@ -384,12 +385,133 @@ function Gad7Step({ onChange }: { onChange: (responses: number[]) => void }) {
   );
 }
 
+// ── Telehealth Exclusion Questions ────────────────────────────────────────────
+const TELEHEALTH_EXCLUSION_ITEMS = [
+  "Hearing voices or seeing things others cannot hear or see",
+  "Believing things that others tell you are not true",
+  "Feeling completely unable to care for yourself (not eating, not sleeping for days)",
+  "Actively withdrawing from alcohol after heavy daily use",
+  "Actively withdrawing from benzodiazepines or opioids after heavy daily use",
+  "None of the above",
+];
+
+// ── Telehealth Exclusion Screen ───────────────────────────────────────────────
+function TelehealthExclusionScreen() {
+  return (
+    <div className="fixed inset-0 z-[100] bg-[#0A1628] flex items-center justify-center p-6">
+      <div className="max-w-lg w-full text-center space-y-6">
+        <div className="h-20 w-20 rounded-full bg-amber-500/20 flex items-center justify-center mx-auto">
+          <Video className="h-10 w-10 text-amber-400" />
+        </div>
+        <div className="space-y-3">
+          <h1 className="text-2xl font-bold text-white leading-tight">
+            Telehealth may not be the safest option for you right now.
+          </h1>
+          <p className="text-base text-white/80 leading-relaxed">
+            Based on your responses, we recommend seeking in-person care immediately. Call 988 for guidance on the right level of care, or go to your nearest emergency room or urgent care psychiatric facility.
+          </p>
+          <p className="text-sm text-white/60 leading-relaxed">
+            When you are safe and your condition is stabilized, Kel Health providers will be glad to work with you via telehealth.
+          </p>
+        </div>
+        <div className="flex flex-col sm:flex-row gap-3 justify-center">
+          <a
+            href="tel:988"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-lg px-8 py-4 transition-colors"
+          >
+            <Phone className="h-5 w-5" /> Call 988 Now
+          </a>
+          <a
+            href="tel:911"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-lg px-8 py-4 transition-colors border border-white/20"
+          >
+            <Phone className="h-5 w-5" /> Call 911 Now
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Telehealth Suitability Step ───────────────────────────────────────────────
+function TelehealthSuitabilityStep({ onChange }: { onChange: (responses: boolean[]) => void }) {
+  const [checked, setChecked] = useState<boolean[]>(Array(6).fill(false));
+
+  const toggle = (i: number) => {
+    let next = [...checked];
+    if (i === 5) {
+      // "None of the above" — unchecks all others
+      next = Array(6).fill(false);
+      next[5] = !checked[5];
+    } else {
+      next[i] = !checked[i];
+      // If selecting any real item, uncheck "None of the above"
+      if (next[i]) next[5] = false;
+    }
+    setChecked(next);
+    // Always fire onChange once at least one box is interacted with
+    onChange(next);
+  };
+
+  const anySelected = checked.some(Boolean);
+
+  return (
+    <div className="space-y-5">
+      <div className="flex items-center gap-3 mb-2">
+        <div className="h-10 w-10 rounded-xl bg-teal-50 flex items-center justify-center shrink-0">
+          <Video className="h-5 w-5 text-teal-600" />
+        </div>
+        <div>
+          <h2 className="text-lg font-bold text-[#0A1628]">Telehealth Suitability</h2>
+          <p className="text-sm text-muted-foreground">Help us make sure telehealth is the right fit for you today</p>
+        </div>
+      </div>
+      <p className="text-sm text-muted-foreground leading-relaxed">
+        Are you currently experiencing any of the following? Select all that apply.
+      </p>
+      <div className="space-y-3">
+        {TELEHEALTH_EXCLUSION_ITEMS.map((item, i) => (
+          <div
+            key={i}
+            className={cn(
+              "flex items-start gap-3 rounded-lg border p-4 cursor-pointer transition-colors",
+              checked[i]
+                ? i === 5
+                  ? "border-[#277458] bg-[#277458]/5"
+                  : "border-amber-400 bg-amber-50"
+                : "border-muted hover:border-muted-foreground/40 bg-white"
+            )}
+            onClick={() => toggle(i)}
+          >
+            <Checkbox
+              id={`excl-${i}`}
+              checked={checked[i]}
+              onCheckedChange={() => toggle(i)}
+              className="mt-0.5 shrink-0"
+            />
+            <Label htmlFor={`excl-${i}`} className={cn(
+              "text-sm font-medium cursor-pointer leading-relaxed",
+              i === 5 ? "text-[#277458]" : checked[i] ? "text-amber-900" : "text-[#0A1628]"
+            )}>
+              {item}
+            </Label>
+          </div>
+        ))}
+      </div>
+      {!anySelected && (
+        <p className="text-xs text-muted-foreground text-center">Please select all that apply, or select "None of the above" to continue.</p>
+      )}
+    </div>
+  );
+}
+
 // ── Step header labels ────────────────────────────────────────────────────────
 const STEPS = [
   { id: "consent", label: "Consent", icon: ShieldCheck },
   { id: "columbia", label: "Safety", icon: Brain },
   { id: "phq9", label: "Depression", icon: Heart },
   { id: "gad7", label: "Anxiety", icon: Brain },
+  { id: "telehealth", label: "Telehealth", icon: Video },
 ];
 
 // ── Main IntakeFlow ───────────────────────────────────────────────────────────
@@ -406,14 +528,17 @@ export function IntakeFlow({
   const [columbiaResponses, setColumbiaResponses] = useState<boolean[] | null>(null);
   const [phq9Responses, setPhq9Responses] = useState<number[] | null>(null);
   const [gad7Responses, setGad7Responses] = useState<number[] | null>(null);
+  const [telehealthExclusionResponses, setTelehealthExclusionResponses] = useState<boolean[] | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [crisisBlocked, setCrisisBlocked] = useState(false);
+  const [telehealthBlocked, setTelehealthBlocked] = useState(false);
 
   const canAdvance = () => {
     if (stepIdx === 0) return true; // consent handled by its own button
     if (stepIdx === 1) return columbiaResponses !== null;
     if (stepIdx === 2) return phq9Responses !== null;
     if (stepIdx === 3) return gad7Responses !== null;
+    if (stepIdx === 4) return telehealthExclusionResponses !== null && telehealthExclusionResponses.some(Boolean);
     return false;
   };
 
@@ -429,11 +554,14 @@ export function IntakeFlow({
           columbiaResponses,
           phq9Responses,
           gad7Responses,
+          telehealthExclusionResponses: telehealthExclusionResponses ?? [],
           providerId: providerId ?? undefined,
         }),
       });
       if (result.blocked) {
         setCrisisBlocked(true);
+      } else if (result.telehealthBlocked) {
+        setTelehealthBlocked(true);
       } else {
         onComplete();
       }
@@ -443,6 +571,7 @@ export function IntakeFlow({
   };
 
   if (crisisBlocked) return <CrisisScreen />;
+  if (telehealthBlocked) return <TelehealthExclusionScreen />;
 
   const progress = ((stepIdx) / (STEPS.length)) * 100;
 
@@ -489,6 +618,7 @@ export function IntakeFlow({
             {stepIdx === 1 && <ColumbiaStep onChange={setColumbiaResponses} />}
             {stepIdx === 2 && <Phq9Step onChange={setPhq9Responses} />}
             {stepIdx === 3 && <Gad7Step onChange={setGad7Responses} />}
+            {stepIdx === 4 && <TelehealthSuitabilityStep onChange={setTelehealthExclusionResponses} />}
           </CardContent>
         </Card>
 

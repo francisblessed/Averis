@@ -99,6 +99,7 @@ export const patients = pgTable("patients", {
   priorNegativeExperiences: text("prior_negative_experiences"),
   culturalStrengths: text("cultural_strengths"),
   matchPreference: matchPrefEnum("match_preference").default("no_preference"),
+  safetyEventFlag: boolean("safety_event_flag").notNull().default(false),
   dailyContentEnabled: boolean("daily_content_enabled").notNull().default(true),
   weeklyChallengeEnabled: boolean("weekly_challenge_enabled").notNull().default(true),
   contentTraditionOverride: text("content_tradition_override"),
@@ -729,6 +730,9 @@ export const intakeScreenings = pgTable("intake_screenings", {
   gad7Responses: jsonb("gad7_responses").notNull().default(sql`'[]'::jsonb`),
   gad7Score: integer("gad7_score"),
   gad7Severity: text("gad7_severity"),
+  // Telehealth exclusion criteria (Prompt 5)
+  telehealthExclusionResponses: jsonb("telehealth_exclusion_responses").default(sql`'[]'::jsonb`),
+  telehealthBlocked: boolean("telehealth_blocked").notNull().default(false),
   completedAt: timestamp("completed_at").defaultNow().notNull(),
   reviewedByProviderId: uuid("reviewed_by_provider_id"),
   reviewedAt: timestamp("reviewed_at"),
@@ -836,6 +840,37 @@ export const patientHistoryForms = pgTable("patient_history_forms", {
 });
 
 export type PatientHistoryForm = typeof patientHistoryForms.$inferSelect;
+
+// ── Session Safety Events (Prompt 5 — Step 0 provider safety check) ───────────
+export const sessionSafetyEvents = pgTable("session_safety_events", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  sessionId: text("session_id"), // references the clinical session if available
+  patientId: uuid("patient_id").notNull().references(() => patients.id, { onDelete: "cascade" }),
+  providerId: uuid("provider_id").notNull().references(() => users.id),
+  practiceId: uuid("practice_id").references(() => practices.id),
+  flaggedItems: jsonb("flagged_items").notNull().default(sql`'[]'::jsonb`), // which checkboxes failed
+  clinicalDecision: text("clinical_decision").notNull(), // required rationale text
+  sessionContinued: boolean("session_continued").notNull().default(false),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// ── External Clinical Notes (Prompt 6 — PDF uploads from external EHRs) ───────
+export const externalClinicalNotes = pgTable("external_clinical_notes", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  patientId: uuid("patient_id").notNull().references(() => patients.id, { onDelete: "cascade" }),
+  uploadedByProviderId: uuid("uploaded_by_provider_id").notNull().references(() => users.id),
+  filePath: text("file_path").notNull(), // sanitized server path, never original filename
+  fileSize: integer("file_size").notNull(), // bytes
+  noteDate: text("note_date").notNull(), // date of service (ISO string)
+  noteType: text("note_type").notNull(), // Initial Evaluation | Progress Note | etc.
+  briefSummary: text("brief_summary"), // max 250 chars
+  ehrSource: text("ehr_source"), // optional: SimplePractice, TherapyNotes, Epic, etc.
+  isDeleted: boolean("is_deleted").notNull().default(false),
+  deletedBy: uuid("deleted_by").references(() => users.id),
+  deletedAt: timestamp("deleted_at"),
+  deletedReason: text("deleted_reason"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
 
 // ── Care Navigator ────────────────────────────────────────────────────────────
 export const careNavigatorProfiles = pgTable("care_navigator_profiles", {

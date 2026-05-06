@@ -18,6 +18,8 @@ import aiRouter from "./ai";
 import intakeRouter from "./intake";
 import patientHistoryRouter from "./patient-history";
 import careNavigatorRouter from "./care-navigator";
+import sessionSafetyRouter from "./session-safety";
+import externalNotesRouter from "./external-notes";
 
 const router: IRouter = Router();
 
@@ -40,5 +42,7 @@ router.use(aiRouter);
 router.use(intakeRouter);
 router.use(patientHistoryRouter);
 router.use(careNavigatorRouter);
+router.use(sessionSafetyRouter);
+router.use(externalNotesRouter);
 
 export default router;

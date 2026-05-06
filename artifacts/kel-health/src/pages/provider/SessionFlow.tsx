@@ -8,12 +8,13 @@ import { Slider } from "@/components/ui/slider";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { WellnessRadar } from "@/components/WellnessRadar";
 import { AutoSaveIndicator } from "@/components/AutoSaveIndicator";
 import { useAutoSave } from "@/lib/useAutoSave";
-import { ArrowLeft, Check, Loader2, AlertTriangle, Lock, Printer, Calendar, Lightbulb, Zap, Info, DollarSign, ChevronRight, Sparkles } from "lucide-react";
+import { ArrowLeft, Check, Loader2, AlertTriangle, Lock, Printer, Calendar, Lightbulb, Zap, Info, DollarSign, ChevronRight, Sparkles, Shield, ShieldAlert, Phone } from "lucide-react";
 import { DOMAINS, fmtRelative, fmtDate } from "@/lib/domain";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
@@ -40,6 +41,141 @@ interface SessionResult {
   nextAppointment: string | null;
 }
 
+// ── Step 0 Safety Check Items ─────────────────────────────────────────────────
+const SAFETY_CHECK_ITEMS = [
+  "Patient is in a safe, private location",
+  "Patient appears oriented to person, place, and time",
+  "No signs of acute psychosis (disorganized thinking, hallucinations, delusions)",
+  "No signs of severe alcohol or substance withdrawal (tremors, severe agitation, confusion)",
+  "No active suicidal ideation with plan or intent",
+];
+
+// ── Step 0 Safety Check Card ──────────────────────────────────────────────────
+function SafetyCheckCard({
+  checks, onToggle, clinicalDecision, onDecisionChange, onConfirm, onLogAndContinue, confirmed, logging,
+}: {
+  checks: boolean[];
+  onToggle: (i: number) => void;
+  clinicalDecision: string;
+  onDecisionChange: (v: string) => void;
+  onConfirm: () => void;
+  onLogAndContinue: () => void;
+  confirmed: boolean;
+  logging: boolean;
+}) {
+  const allPassed = checks.every(Boolean);
+  const anyFailed = checks.some((c) => !c);
+  const failedItems = SAFETY_CHECK_ITEMS.filter((_, i) => !checks[i]);
+
+  if (confirmed) {
+    return (
+      <Card className="border-green-500/40 bg-green-50/50">
+        <CardContent className="p-4 flex items-center gap-3">
+          <div className="h-8 w-8 rounded-full bg-green-100 flex items-center justify-center shrink-0">
+            <Shield className="h-4 w-4 text-green-600" />
+          </div>
+          <div>
+            <p className="text-sm font-semibold text-green-800">Safety Check Complete</p>
+            <p className="text-xs text-green-700">All telehealth safety criteria confirmed. Proceed with session.</p>
+          </div>
+          <Badge className="ml-auto bg-green-100 text-green-700 border-0 shrink-0">Step 0 ✓</Badge>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <Card className={anyFailed ? "border-amber-400" : "border-[#277458]/30"}>
+      <CardHeader className="pb-3">
+        <div className="flex items-start gap-3">
+          <div className={`h-7 w-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${allPassed ? "bg-[#277458]/20 text-[#277458]" : "bg-amber-100 text-amber-700"}`}>
+            {allPassed ? <Shield className="h-4 w-4" /> : <ShieldAlert className="h-3.5 w-3.5" />}
+          </div>
+          <div>
+            <CardTitle className="text-base flex items-center gap-2">
+              Safety Check
+              <span className="text-[10px] uppercase tracking-wider text-destructive font-semibold">required</span>
+              <Badge className="text-[9px] bg-amber-50 text-amber-700 border-amber-200 h-4">Step 0</Badge>
+            </CardTitle>
+            <p className="text-xs text-muted-foreground mt-0.5">Confirm before proceeding with this telehealth session</p>
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="space-y-3">
+          {SAFETY_CHECK_ITEMS.map((item, i) => (
+            <div key={i} className={`flex items-start gap-3 rounded-lg border p-3 transition-colors ${checks[i] ? "border-[#277458]/30 bg-[#277458]/5" : "border-amber-300 bg-amber-50"}`}>
+              <Checkbox
+                id={`safety-${i}`}
+                checked={checks[i]}
+                onCheckedChange={() => onToggle(i)}
+                className="mt-0.5 shrink-0"
+              />
+              <Label htmlFor={`safety-${i}`} className={`text-sm cursor-pointer leading-relaxed ${checks[i] ? "text-[#0A1628]" : "text-amber-900 font-medium"}`}>
+                {item}
+              </Label>
+            </div>
+          ))}
+        </div>
+
+        {allPassed ? (
+          <Button className="w-full bg-[#277458] hover:bg-[#277458]/90" onClick={onConfirm}>
+            <Shield className="h-4 w-4 mr-2" /> Confirm Safety Check &amp; Proceed
+          </Button>
+        ) : (
+          <div className="rounded-xl border border-amber-400 bg-amber-50 p-4 space-y-4">
+            <div className="flex items-start gap-2">
+              <AlertTriangle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
+              <div className="space-y-1">
+                <p className="text-sm font-semibold text-amber-900">
+                  This patient may not meet criteria for telehealth today.
+                </p>
+                <p className="text-xs text-amber-800 leading-relaxed">Please consider:</p>
+                <ol className="text-xs text-amber-800 list-decimal list-inside space-y-0.5">
+                  <li>Calling emergency services if patient is in immediate danger.</li>
+                  <li>Directing patient to nearest emergency room.</li>
+                  <li>Contacting patient's emergency contact.</li>
+                  <li>Documenting clinical decision and reason for ending or continuing session.</li>
+                </ol>
+                <div className="flex items-center gap-3 mt-2">
+                  <a href="tel:911" className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-700 hover:underline">
+                    <Phone className="h-3.5 w-3.5" /> Call 911
+                  </a>
+                  <a href="tel:988" className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 hover:underline">
+                    <Phone className="h-3.5 w-3.5" /> Call 988
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="clinical-decision" className="text-sm font-semibold text-amber-900">
+                Clinical decision and rationale: <span className="text-red-500">*</span>
+              </Label>
+              <p className="text-xs text-amber-700">Flagged: {failedItems.join(", ")}</p>
+              <Textarea
+                id="clinical-decision"
+                rows={3}
+                value={clinicalDecision}
+                onChange={(e) => onDecisionChange(e.target.value)}
+                placeholder="Document your clinical reasoning for ending or continuing this session…"
+                className="border-amber-300 bg-white"
+              />
+              <Button
+                className="w-full bg-amber-600 hover:bg-amber-700 text-white"
+                disabled={clinicalDecision.trim().length < 20 || logging}
+                onClick={onLogAndContinue}
+              >
+                {logging ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <ShieldAlert className="h-4 w-4 mr-2" />}
+                {logging ? "Logging safety event…" : "Log Safety Event & Continue Session"}
+              </Button>
+            </div>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
 export default function SessionFlow() {
   const { id } = useParams<{ id: string }>();
   const [, navigate] = useLocation();
@@ -59,6 +195,13 @@ export default function SessionFlow() {
   const [billingSummary, setBillingSummary] = useState<any | null>(null);
   const [aiSoap, setAiSoap] = useState<any | null>(null);
   const [generatingSoap, setGeneratingSoap] = useState(false);
+
+  // Step 0 Safety Check state
+  const [safetyChecks, setSafetyChecks] = useState<boolean[]>(Array(5).fill(false));
+  const [safetyCheckConfirmed, setSafetyCheckConfirmed] = useState(false);
+  const [safetyFlagged, setSafetyFlagged] = useState(false);
+  const [clinicalDecision, setClinicalDecision] = useState("");
+  const [loggingSafety, setLoggingSafety] = useState(false);
 
   useEffect(() => {
     api(`/patients/${id}`).then((d: any) => {
@@ -83,6 +226,44 @@ export default function SessionFlow() {
   const { status: noteAutoStatus } = useAutoSave(async () => {}, [notes]);
 
   if (!pdata) return <div className="p-8 flex items-center gap-2 text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin" /> Loading…</div>;
+
+  // ── Safety Check handlers ─────────────────────────────────────────────────
+  const handleToggleSafety = (i: number) => {
+    const next = [...safetyChecks];
+    next[i] = !next[i];
+    setSafetyChecks(next);
+  };
+
+  const handleConfirmSafety = () => {
+    setSafetyCheckConfirmed(true);
+    setSafetyFlagged(false);
+  };
+
+  const handleLogAndContinue = async () => {
+    if (clinicalDecision.trim().length < 20) return;
+    setLoggingSafety(true);
+    const flaggedItems = SAFETY_CHECK_ITEMS.filter((_, i) => !safetyChecks[i]);
+    try {
+      await api(`/patients/${id}/safety-event`, {
+        method: "POST",
+        body: JSON.stringify({
+          flaggedItems,
+          clinicalDecision: clinicalDecision.trim(),
+          sessionContinued: true,
+        }),
+      });
+      toast.error("Safety event logged. Proceed with caution.", {
+        style: { background: "#B45309", color: "#fff" },
+        duration: 6000,
+      });
+      setSafetyCheckConfirmed(true);
+      setSafetyFlagged(true);
+    } catch {
+      toast.error("Failed to log safety event — please try again.");
+    } finally {
+      setLoggingSafety(false);
+    }
+  };
 
   const saveCheckin = async () => {
     setSavingCheckin(true);
@@ -196,7 +377,29 @@ export default function SessionFlow() {
           <p className="text-muted-foreground mt-1">Five-step holistic visit. Steps 1, 3, and 4 are required.</p>
         </div>
 
+        {/* Safety Event Flag Banner */}
+        {pdata.patient?.safetyEventFlag && (
+          <div className="flex items-center gap-3 rounded-xl border border-red-300 bg-red-50 px-4 py-3">
+            <ShieldAlert className="h-5 w-5 text-red-600 shrink-0" />
+            <p className="text-sm font-semibold text-red-800">
+              ⚠ Safety Event Flag — A previous session flagged a telehealth safety concern for this patient. Review carefully before proceeding.
+            </p>
+          </div>
+        )}
+
         <div className="space-y-3">
+          {/* Step 0 — Safety Check (always first) */}
+          <SafetyCheckCard
+            checks={safetyChecks}
+            onToggle={handleToggleSafety}
+            clinicalDecision={clinicalDecision}
+            onDecisionChange={setClinicalDecision}
+            onConfirm={handleConfirmSafety}
+            onLogAndContinue={handleLogAndContinue}
+            confirmed={safetyCheckConfirmed}
+            logging={loggingSafety}
+          />
+
           {STEPS.map((s, i) => {
             const isLockedStep4 = s.id === "step4" && step4Locked;
             return (
@@ -459,9 +662,19 @@ export default function SessionFlow() {
 
         <div className="flex items-center justify-between pt-4 border-t">
           <p className="text-sm text-muted-foreground">
-            {requiredDone ? "All required steps complete." : "Complete required steps (1, 3, 4) to finish."}
+            {!safetyCheckConfirmed
+              ? "Complete Step 0 Safety Check before submitting."
+              : requiredDone
+              ? safetyFlagged
+                ? "⚠ Safety event logged — session will be submitted with documentation."
+                : "All required steps complete."
+              : "Complete required steps (1, 3, 4) to finish."}
           </p>
-          <Button onClick={() => setConfirmSubmit(true)} disabled={!requiredDone || saving} className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90">
+          <Button
+            onClick={() => setConfirmSubmit(true)}
+            disabled={!requiredDone || saving || !safetyCheckConfirmed}
+            className="bg-[hsl(var(--green))] hover:bg-[hsl(var(--green))]/90"
+          >
             {saving ? <><Loader2 className="h-4 w-4 animate-spin mr-1.5" aria-hidden="true" /> Finishing…</> : "Submit Session"}
           </Button>
         </div>

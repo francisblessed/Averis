@@ -1,0 +1,76 @@
+PROMPT 5 — Telehealth Exclusion Criteria Prompts (Paste after Prompt 4 is confirmed)
+
+Add telehealth exclusion criteria detection and alerts to the platform. This ensures patients who are not appropriate for telehealth are identified and directed to appropriate care before a session proceeds.
+TWO PLACES THIS TRIGGERS:
+PLACE 1 — At intake screening
+After the Columbia screening, if the patient indicates active suicidality with intent or plan (Questions 4, 5, or 6 = Yes) the booking is blocked and the crisis screen appears — this is already covered in Prompt 2 above.
+Additionally, add these questions to the end of the intake screening:
+"Are you currently experiencing any of the following?" (checkboxes — select all that apply):
+
+Hearing voices or seeing things others cannot hear or see
+Believing things that others tell you are not true
+Feeling completely unable to care for yourself (not eating, not sleeping for days)
+Actively withdrawing from alcohol after heavy daily use
+Actively withdrawing from benzodiazepines or opioids after heavy daily use
+None of the above
+
+If ANY of the first 5 items are selected — block the booking and show:
+"Based on your responses, telehealth may not be the safest option for you right now. Please seek in-person care immediately. Call 988 for guidance on the right level of care, or go to your nearest emergency room or urgent care psychiatric facility. When you are safe and your condition is stabilized, Kel Health providers will be glad to work with you via telehealth."
+PLACE 2 — During a session (Provider-side alert)
+Add a checklist at the START of every provider session form — before they begin the clinical check-in. This checklist appears as Step 0 before the existing Session Flow steps:
+"Safety Check — confirm before proceeding:"
+☐ Patient is in a safe, private location
+☐ Patient appears oriented to person, place, and time
+☐ No signs of acute psychosis (disorganized thinking, hallucinations, delusions)
+☐ No signs of severe alcohol or substance withdrawal (tremors, severe agitation, confusion)
+☐ No active suicidal ideation with plan or intent
+If the provider unchecks or cannot confirm any item — show a prompt:
+"This patient may not meet criteria for telehealth today. Please consider: (1) Calling emergency services if patient is in immediate danger. (2) Directing patient to nearest emergency room. (3) Contacting patient's emergency contact. (4) Documenting clinical decision and reason for ending or continuing session."
+Show a documentation field: "Clinical decision and rationale:" (required text field — must be completed before session can be closed).
+Log this event in the audit trail with: session ID, provider ID, patient ID, which safety check item was flagged, and the clinical decision documentation.
+Add a dedicated "Safety Event" flag to the patient record that is visible to all clinical providers on the care team.
+
+PROMPT 6 — PDF Clinical Note Upload for External EHR Providers (Paste after Prompt 5)
+
+Add PDF clinical note upload functionality for providers who use external EHR systems. This allows providers using SimplePractice, TherapyNotes, Epic, or any other EHR to participate in the Kel platform without abandoning their existing system.
+HOW IT WORKS:
+On the Provider Dashboard — add a section called "External Clinical Notes" under the patient profile. This is separate from session notes created inside the platform.
+Providers can:
+
+Upload a PDF of a clinical note or session summary from their external EHR
+Tag the upload with: date of service, note type (Initial Evaluation / Follow-up / Medication Management / Therapy Note / Discharge Summary / Other), and a brief summary (1–2 sentences)
+The uploaded note is stored securely and associated with the patient record
+
+The uploaded PDF is:
+
+Visible to: clinical providers on the care team (based on existing access permissions)
+NOT visible to: wellness marketplace partners, care navigators (unless supervising provider grants access)
+NOT visible to: patients (clinical notes are provider-facing only)
+Audit logged: every upload and every access is recorded with user ID and timestamp
+
+UPLOAD FORM:
+
+File upload field: PDF only, maximum 10MB per file
+Date of service: date picker
+Note type: dropdown (Initial Evaluation / Progress Note / Medication Management / Therapy Note / Discharge Summary / Consultation / Lab Result / Prior Authorization / Other)
+Brief summary: text field (250 characters max — for quick scanning without opening the PDF)
+EHR source: text field (optional — e.g., "SimplePractice", "TherapyNotes", "Epic")
+Provider name: auto-filled from logged-in user
+
+STORAGE:
+
+All uploaded PDFs stored encrypted at rest
+File names sanitized on upload (renamed to: patient_id_date_notetype_uuid.pdf)
+Original file names never stored for HIPAA reasons
+Maximum 50 PDF uploads per patient record
+
+PROVIDER DASHBOARD:
+Add an "Uploaded Notes" tab to the patient profile showing:
+
+List of all uploaded PDFs with: date, note type, brief summary, uploaded by, upload date
+Download button (opens PDF in new tab)
+Delete button (with confirmation modal — requires reason for deletion — logged in audit trail)
+A "No uploaded notes yet" empty state with instructions for how to export from common EHRs
+
+DATABASE — add this table:
+external_clinical_notes (id, patient_id, uploaded_by_provider_id, file_path, file_size, note_date, note_type, brief_summary, ehr_source, is_deleted, deleted_by, deleted_at,

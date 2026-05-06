@@ -116,7 +116,7 @@ router.post("/intake/screening", requireAuth, async (req, res) => {
   const patient = await getPatientForUser(u);
   if (!patient) return res.status(404).json({ error: "Patient record not found" });
 
-  const { columbiaResponses, phq9Responses, gad7Responses, providerId } = req.body;
+  const { columbiaResponses, phq9Responses, gad7Responses, providerId, telehealthExclusionResponses } = req.body;
 
   if (!Array.isArray(columbiaResponses) || columbiaResponses.length < 6)
     return res.status(400).json({ error: "Columbia responses required (6 questions)" });
@@ -128,6 +128,12 @@ router.post("/intake/screening", requireAuth, async (req, res) => {
   const columbia = scoreColumbia(columbiaResponses as boolean[]);
   const phq9 = scorePhq9(phq9Responses as number[]);
   const gad7 = scoreGad7(gad7Responses as number[]);
+
+  // Telehealth exclusion: block if any of first 5 items are checked
+  const exclusionItems: boolean[] = Array.isArray(telehealthExclusionResponses)
+    ? telehealthExclusionResponses
+    : [];
+  const telehealthBlocked = exclusionItems.slice(0, 5).some(Boolean);
 
   const [screening] = await db
     .insert(intakeScreenings)
@@ -142,6 +148,8 @@ router.post("/intake/screening", requireAuth, async (req, res) => {
       gad7Responses: gad7Responses as any,
       gad7Score: gad7.score,
       gad7Severity: gad7.severity,
+      telehealthExclusionResponses: exclusionItems as any,
+      telehealthBlocked,
     })
     .returning();
 
@@ -212,6 +220,7 @@ router.post("/intake/screening", requireAuth, async (req, res) => {
     phq9: { score: phq9.score, severity: phq9.severity },
     gad7: { score: gad7.score, severity: gad7.severity },
     blocked: columbia.blocked,
+    telehealthBlocked,
     alertLevel,
   });
 });
