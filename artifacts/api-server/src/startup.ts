@@ -14,7 +14,7 @@ const DEMO_ACCOUNTS: DemoAccount[] = [
   {
     email: "admin@kelhealthandwellness.com",
     password: "KelAdmin2025!",
-    name: "Kel Admin",
+    name: "Averis Admin",
     role: "admin",
   },
   {
@@ -123,7 +123,7 @@ export async function ensureDemoAccounts(): Promise<void> {
           userId: newUser.id,
           supervisingProviderId: firstProvider?.userId ?? null,
           licenseType: "RN",
-          organization: "Kel Health & Wellness",
+          organization: "Averis Health",
           status: "active",
         });
         // Auto-assign demo patients to this navigator

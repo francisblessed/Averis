@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-Kel Health is a pnpm monorepo for a multi-role health and wellness platform. The production application consists of an Express API in `artifacts/api-server`, a React/Vite frontend in `artifacts/kel-health`, and a shared PostgreSQL/Drizzle data layer in `lib/db`.
+Averis is a pnpm monorepo for a multi-role health and wellness platform. The production application consists of an Express API in `artifacts/api-server`, a React/Vite frontend in `artifacts/kel-health`, and a shared PostgreSQL/Drizzle data layer in `lib/db`.
 
 The platform handles sensitive healthcare-adjacent data for patients, providers, administrators, and marketplace providers. Production traffic crosses from an untrusted browser client into authenticated API routes under `/api`, then into PostgreSQL and a small number of external services such as the CMS NPI registry lookup used during marketplace verification.
 

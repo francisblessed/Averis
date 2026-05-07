@@ -27,7 +27,7 @@ async function seed() {
   const [practice] = await db
     .insert(practices)
     .values({
-      name: "Kel Health & Wellness Med Corp",
+      name: "Averis Health Med Corp",
       address: "Telehealth, California",
       phone: "(626) 768-2649",
       primaryContact: "Dr. Ferdinand Osuagwu",

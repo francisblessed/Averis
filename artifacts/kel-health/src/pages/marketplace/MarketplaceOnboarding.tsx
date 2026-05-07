@@ -415,8 +415,8 @@ export default function MarketplaceOnboarding() {
                 <div className="flex items-start gap-3 p-3 rounded-lg border border-[hsl(var(--green))]/30 bg-[hsl(var(--green))]/5">
                   <Checkbox id="acceptsWellnessRx" checked={form.acceptsWellnessRx} onCheckedChange={(v) => set("acceptsWellnessRx", !!v)} className="mt-0.5" />
                   <div>
-                    <Label htmlFor="acceptsWellnessRx" className="cursor-pointer font-semibold text-sm">Accept Wellness Rx referrals from Kel Health providers</Label>
-                    <p className="text-xs text-muted-foreground mt-0.5">Kel Health providers can issue Wellness Rx recommending your services. Opting in gives priority placement in results.</p>
+                    <Label htmlFor="acceptsWellnessRx" className="cursor-pointer font-semibold text-sm">Accept Wellness Rx referrals from Averis providers</Label>
+                    <p className="text-xs text-muted-foreground mt-0.5">Averis providers can issue Wellness Rx recommending your services. Opting in gives priority placement in results.</p>
                   </div>
                 </div>
                 <div className="flex gap-3">
@@ -638,14 +638,14 @@ export default function MarketplaceOnboarding() {
                       id="wellnessrx"
                       checked={form.agreementWellnessRxSigned}
                       onCheckedChange={(v) => set("agreementWellnessRxSigned", v)}
-                      label={<>I agree to the <span className="text-[hsl(var(--green))] font-semibold cursor-pointer hover:underline">Wellness Rx Referral Protocol</span>. I understand that patients referred via Wellness Rx are under the care of a licensed Kel Health provider, and I will coordinate appropriately and flag any clinical concerns.</>}
+                      label={<>I agree to the <span className="text-[hsl(var(--green))] font-semibold cursor-pointer hover:underline">Wellness Rx Referral Protocol</span>. I understand that patients referred via Wellness Rx are under the care of a licensed Averis provider, and I will coordinate appropriately and flag any clinical concerns.</>}
                     />
                   )}
                   <AgreementCheck
                     id="tos"
                     checked={form.agreementTosSigned}
                     onCheckedChange={(v) => set("agreementTosSigned", v)}
-                    label={<>I agree to the <span className="text-[hsl(var(--green))] font-semibold cursor-pointer hover:underline">Kel Provider Terms of Service</span>. I understand that Kel Health may remove my profile for violations of these terms or the Code of Conduct.</>}
+                    label={<>I agree to the <span className="text-[hsl(var(--green))] font-semibold cursor-pointer hover:underline">Averis Provider Terms of Service</span>. I understand that Averis may remove my profile for violations of these terms or the Code of Conduct.</>}
                   />
                   <AgreementCheck
                     id="privacy"

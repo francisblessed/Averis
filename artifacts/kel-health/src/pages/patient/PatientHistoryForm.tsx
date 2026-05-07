@@ -184,7 +184,7 @@ function Section1({ f, set }: { f: FormState; set: (k: keyof FormState, v: any) 
     <>
       <SectionHeader title="Reason for Visit" subtitle="Tell your provider what brought you here today." />
       <div className="space-y-5">
-        <Field label="What brings you to Kel Health today?" required>
+        <Field label="What brings you to Averis today?" required>
           <Textarea rows={5} maxLength={2500} placeholder="Describe what's been going on…"
             value={f.reasonForVisit} onChange={(e) => set("reasonForVisit", e.target.value)} />
           <p className="text-xs text-muted-foreground text-right">{f.reasonForVisit.length} / 2500 chars</p>

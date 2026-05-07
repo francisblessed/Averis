@@ -51,7 +51,7 @@ const PLANS = [
     description: "Licensed clinicians from external practices.",
     features: [
       "Everything in Pro",
-      "Kel 5-Domain Check-In tool",
+      "Averis 5-Domain Check-In tool",
       "Build & update Care Plans",
       "Issue Wellness Rx",
       "Collaborative Care messaging",
@@ -73,7 +73,7 @@ const PLANS = [
       "Unlimited team profiles",
       "Custom practice branding",
       "Dedicated account support",
-      "Co-marketing with Kel Health",
+      "Co-marketing with Averis",
       "Early access to new features",
       "Verified Partner badge",
       "Custom analytics CSV exports",
@@ -111,15 +111,15 @@ const FAQS = [
   },
   {
     q: "Do you take a percentage of my sessions?",
-    a: "No. Kel Health charges a flat monthly subscription — we do not take a percentage of your direct session bookings. For Wellness Packages built through the platform, a 12% coordination fee applies to the wellness components only. Clinical sessions billed to insurance are handled entirely separately.",
+    a: "No. Averis charges a flat monthly subscription — we do not take a percentage of your direct session bookings. For Wellness Packages built through the platform, a 12% coordination fee applies to the wellness components only. Clinical sessions billed to insurance are handled entirely separately.",
   },
   {
     q: "What is a Wellness Rx and how do I receive one?",
-    a: "A Wellness Rx is a clinician-issued prescription recommending specific wellness services — like yoga, nutrition counseling, or somatic therapy. When a Kel Health clinical provider prescribes a service in your specialty, you receive it in your Wellness Rx inbox. You can then accept the patient, schedule sessions, and coordinate care directly through the platform.",
+    a: "A Wellness Rx is a clinician-issued prescription recommending specific wellness services — like yoga, nutrition counseling, or somatic therapy. When an Averis clinical provider prescribes a service in your specialty, you receive it in your Wellness Rx inbox. You can then accept the patient, schedule sessions, and coordinate care directly through the platform.",
   },
   {
     q: "How does verification work?",
-    a: "All providers go through a multi-step verification process: application review, credential document upload (license, insurance), NPI validation, and identity verification. Providers earn one of three badges — Self-Reported, Credential Verified, or Fully Verified — based on what's been confirmed. The Kel team reviews and approves each application.",
+    a: "All providers go through a multi-step verification process: application review, credential document upload (license, insurance), NPI validation, and identity verification. Providers earn one of three badges — Self-Reported, Credential Verified, or Fully Verified — based on what's been confirmed. The Averis team reviews and approves each application.",
   },
 ];
 
@@ -140,7 +140,7 @@ export default function PublicPricing() {
       <header className="bg-[#0A1628] px-6 py-4 flex items-center justify-between">
         <button onClick={() => navigate("/")} className="flex items-center gap-2">
           <div className="h-8 w-8 rounded-lg bg-[hsl(var(--green))] flex items-center justify-center text-white font-bold text-sm">K</div>
-          <span className="text-white font-bold text-lg tracking-tight">Kel Health</span>
+          <span className="text-white font-bold text-lg tracking-tight italic">averis</span>
         </button>
         <div className="flex items-center gap-3">
           <Button variant="ghost" className="text-white hover:text-white hover:bg-white/10 text-sm" onClick={() => navigate("/login")}>Sign in</Button>
@@ -277,7 +277,7 @@ export default function PublicPricing() {
           <Mail className="h-4 w-4" />
           Contact us at providers@kel.health
         </a>
-        <div className="mt-4 text-white/40 text-xs">© {new Date().getFullYear()} Kel Health & Wellness</div>
+        <div className="mt-4 text-white/40 text-xs">© {new Date().getFullYear()} Averis Health</div>
       </div>
     </div>
   );

@@ -89,7 +89,7 @@ function CrisisScreen() {
           </a>
         </div>
         <p className="text-sm text-white/60 leading-relaxed max-w-md mx-auto">
-          When you are safe and ready, a Kel Health provider will contact you to schedule a safe telehealth intake.
+          When you are safe and ready, an Averis provider will contact you to schedule a safe telehealth intake.
         </p>
       </div>
     </div>
@@ -129,7 +129,7 @@ function ConsentStep({ providerName, onComplete }: { providerName: string; onCom
       <div className="rounded-xl border bg-muted/30 p-4 space-y-4 text-sm text-[#0A1628] leading-relaxed max-h-64 overflow-y-auto">
         <div>
           <p className="font-semibold">Practice</p>
-          <p>Kel Health &amp; Wellness Med Corp</p>
+          <p>Averis Health Med Corp</p>
         </div>
         <div>
           <p className="font-semibold">Provider</p>
@@ -411,7 +411,7 @@ function TelehealthExclusionScreen() {
             Based on your responses, we recommend seeking in-person care immediately. Call 988 for guidance on the right level of care, or go to your nearest emergency room or urgent care psychiatric facility.
           </p>
           <p className="text-sm text-white/60 leading-relaxed">
-            When you are safe and your condition is stabilized, Kel Health providers will be glad to work with you via telehealth.
+            When you are safe and your condition is stabilized, Averis providers will be glad to work with you via telehealth.
           </p>
         </div>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -582,9 +582,9 @@ export function IntakeFlow({
         <div className="mb-6">
           <div className="flex items-center gap-2 mb-1">
             <div className="h-7 w-7 rounded-md bg-[#277458] flex items-center justify-center">
-              <span className="text-white font-bold text-sm" style={{ fontFamily: "var(--font-serif)" }}>K</span>
+              <span className="text-white font-bold text-sm italic">A</span>
             </div>
-            <span className="text-sm font-medium text-[#0A1628]">Kel Health — Patient Intake</span>
+            <span className="text-sm font-medium text-[#0A1628]">Averis — Patient Intake</span>
           </div>
           <p className="text-xs text-muted-foreground">Required before your first appointment · All responses are confidential</p>
         </div>

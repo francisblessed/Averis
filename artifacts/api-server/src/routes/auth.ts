@@ -33,7 +33,7 @@ router.post("/auth/register", async (req, res) => {
       if (!pid) {
         const [created] = await db
           .insert(practices)
-          .values({ name: "Kel Health & Wellness" })
+          .values({ name: "Averis Health Platform" })
           .returning();
         pid = created.id;
       }

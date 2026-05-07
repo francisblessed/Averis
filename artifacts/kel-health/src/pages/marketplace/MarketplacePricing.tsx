@@ -94,7 +94,7 @@ export default function MarketplacePricing() {
       <div className="text-center space-y-3">
         <h1 className="text-3xl font-bold text-navy">Choose your plan</h1>
         <p className="text-muted-foreground max-w-xl mx-auto">
-          Get listed in the Kel Health marketplace and start connecting with patients who share your cultural values.
+          Get listed in the Averis marketplace and start connecting with patients who share your cultural values.
         </p>
 
         {/* Stripe not configured banner */}

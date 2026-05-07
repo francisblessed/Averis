@@ -287,7 +287,7 @@ export default function MarketplaceBrowse() {
             </div>
             <label className="flex items-center gap-2 cursor-pointer w-fit col-span-full sm:col-span-1">
               <input type="checkbox" checked={filters.acceptsWellnessRx} onChange={(e) => setFilter("acceptsWellnessRx", e.target.checked)} className="rounded" />
-              <span className="text-sm">Accepts Wellness Rx referrals from Kel Health</span>
+              <span className="text-sm">Accepts Wellness Rx referrals from Averis</span>
             </label>
           </CardContent>
         </Card>

@@ -356,7 +356,7 @@ function PrivacyTab() {
             <div>
               <p className="text-sm font-medium text-navy">Your data is protected</p>
               <p className="text-xs text-muted-foreground mt-1">
-                Kel Health follows HIPAA standards. Your health data is encrypted, never sold, and only accessible to providers explicitly on your care team.
+                Averis follows HIPAA standards. Your health data is encrypted, never sold, and only accessible to providers explicitly on your care team.
               </p>
             </div>
           </div>

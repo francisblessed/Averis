@@ -50,7 +50,7 @@ export function VillageStyle() {
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <div style={{ width: 32, height: 32, borderRadius: 10, background: GREEN, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16 }}>🌿</div>
             <div>
-              <div style={{ fontFamily: "'Instrument Serif', serif", fontSize: 15, color: "#fff", fontWeight: 400, lineHeight: 1.1 }}>Kel Health</div>
+              <div style={{ fontFamily: "'Instrument Serif', serif", fontSize: 15, color: "#fff", fontWeight: 700, lineHeight: 1.1, fontStyle: "italic" }}>averis</div>
               <div style={{ fontSize: 10, color: "rgba(255,255,255,0.45)", letterSpacing: "0.04em", marginTop: 1 }}>& Wellness</div>
             </div>
           </div>

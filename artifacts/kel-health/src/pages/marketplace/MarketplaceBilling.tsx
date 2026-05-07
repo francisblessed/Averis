@@ -29,7 +29,7 @@ export default function MarketplaceBilling() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get("status") === "success") {
-      toast.success("Subscription activated! Welcome to Kel Health.", {
+      toast.success("Subscription activated! Welcome to Averis.", {
         style: { background: "#277458", color: "#fff" },
       });
     }

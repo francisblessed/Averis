@@ -238,9 +238,9 @@ export function AppLayout({ nav, children }: { nav: NavItem[]; children: ReactNo
       aria-label="Collapsed sidebar"
     >
       <div className="px-2 py-4 border-b border-sidebar-border flex justify-center">
-        <Link href="/" aria-label="Kel Health home">
+        <Link href="/" aria-label="Averis home">
           <div className="h-9 w-9 rounded-lg bg-[hsl(var(--green))] flex items-center justify-center" aria-hidden="true">
-            <span className="text-white font-bold text-lg">K</span>
+            <span className="text-white font-bold text-lg italic">A</span>
           </div>
         </Link>
       </div>
@@ -272,13 +272,13 @@ export function AppLayout({ nav, children }: { nav: NavItem[]; children: ReactNo
       aria-label="Sidebar"
     >
       <div className="px-5 py-5 border-b border-sidebar-border">
-        <Link href="/" className="block" aria-label="Kel Health home">
+        <Link href="/" className="block" aria-label="Averis home">
           <div className="flex items-center gap-2.5">
             <div className="h-9 w-9 rounded-lg bg-[hsl(var(--green))] flex items-center justify-center shrink-0" aria-hidden="true">
-              <span className="text-white font-bold text-lg" style={{ fontFamily: "var(--font-serif)" }}>K</span>
+              <span className="text-white font-bold text-lg italic">A</span>
             </div>
             <div>
-              <div className="text-white text-base leading-tight" style={{ fontFamily: "var(--font-serif)" }}>Kel Health</div>
+              <div className="text-white text-base font-bold italic leading-tight">averis</div>
               <div className="text-[9px] text-sidebar-foreground/40 uppercase tracking-widest mt-0.5">Different Voices. One Standard.</div>
             </div>
           </div>
@@ -326,9 +326,9 @@ export function AppLayout({ nav, children }: { nav: NavItem[]; children: ReactNo
         <div className="flex items-center justify-between px-5 py-4 border-b border-sidebar-border">
           <div className="flex items-center gap-2.5">
             <div className="h-8 w-8 rounded-lg bg-[hsl(var(--green))] flex items-center justify-center shrink-0" aria-hidden="true">
-              <span className="text-white font-bold" style={{ fontFamily: "var(--font-serif)" }}>K</span>
+              <span className="text-white font-bold italic">A</span>
             </div>
-            <span className="text-white text-base" style={{ fontFamily: "var(--font-serif)" }}>Kel Health</span>
+            <span className="text-white text-base font-bold italic">averis</span>
           </div>
           <button
             onClick={() => setMobileOpen(false)}
@@ -386,9 +386,9 @@ export function AppLayout({ nav, children }: { nav: NavItem[]; children: ReactNo
             </button>
           )}
 
-          <div className="flex items-center gap-2" aria-label="Kel Health">
-            <div className="h-7 w-7 rounded-md bg-[hsl(var(--green))] flex items-center justify-center font-bold text-sm" aria-hidden="true">K</div>
-            <span className="text-sm text-white" style={{ fontFamily: "var(--font-serif)" }}>Kel Health</span>
+          <div className="flex items-center gap-2" aria-label="Averis">
+            <div className="h-7 w-7 rounded-md bg-[hsl(var(--green))] flex items-center justify-center font-bold text-sm italic" aria-hidden="true">A</div>
+            <span className="text-sm text-white font-bold italic">averis</span>
           </div>
 
           <Button

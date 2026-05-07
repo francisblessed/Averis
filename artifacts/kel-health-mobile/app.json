@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "Kel Health — Patient App",
-    "slug": "kel-health-mobile",
+    "name": "Averis — Patient App",
+    "slug": "averis-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "kel-health-mobile",
+    "scheme": "averis-mobile",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {

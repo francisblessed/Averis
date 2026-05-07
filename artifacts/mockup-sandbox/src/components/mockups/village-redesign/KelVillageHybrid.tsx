@@ -40,7 +40,7 @@ export function KelVillageHybrid() {
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <div style={{ width: 34, height: 34, borderRadius: 10, background: GREEN, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16 }}>🌿</div>
             <div>
-              <div style={{ fontFamily: "'Instrument Serif', serif", fontSize: 15, color: "#fff", lineHeight: 1.15 }}>Kel Health</div>
+              <div style={{ fontFamily: "'Instrument Serif', serif", fontSize: 15, color: "#fff", lineHeight: 1.15, fontStyle: "italic", fontWeight: 700 }}>averis</div>
               <div style={{ fontSize: 9, color: "rgba(255,255,255,0.35)", letterSpacing: "0.06em", marginTop: 1 }}>DIFFERENT VOICES. ONE STANDARD.</div>
             </div>
           </div>

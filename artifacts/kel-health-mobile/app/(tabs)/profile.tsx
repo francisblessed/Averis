@@ -491,7 +491,7 @@ export default function MeScreen() {
             <Text style={[styles.sectionTitle, { color: colors.mutedForeground, fontFamily: "Inter_600SemiBold" }]}>SUPPORT</Text>
             <MenuItem icon="help-circle" label="Help Center" subtitle="FAQs & guides" onPress={() => {}} />
             <MenuItem icon="file-text" label="Terms & Privacy" onPress={() => {}} />
-            <MenuItem icon="info" label="About Kel Health" subtitle="v1.0 — Different Voices. One Standard of Care." onPress={() => {}} />
+            <MenuItem icon="info" label="About Averis" subtitle="v1.0 — Different Voices. One Standard of Care." onPress={() => {}} />
           </View>
 
           <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>

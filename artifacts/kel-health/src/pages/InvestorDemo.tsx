@@ -39,7 +39,7 @@ const STEPS: DemoStep[] = [
       "Maya, a new patient, completes a culturally informed intake. She sets her identity (heritage, faith, family structure) and receives her first 5-domain Holistic Wellness Score across Mind, Body, Nutrition, Spirit, and Community.",
     keyPoints: [
       "Culturally responsive intake with heritage, faith, and community fields",
-      "Scores across 5 Kel domains (0–10 scale each)",
+      "Scores across 5 Averis domains (0–10 scale each)",
       "Wellness Map radar chart showing whole-person health at a glance",
       "Immediate care plan recommendations based on scores",
     ],
@@ -329,9 +329,9 @@ export default function InvestorDemo() {
       <div className="border-b border-white/10 bg-[#0A1628]/80 backdrop-blur sticky top-0 z-30">
         <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="h-8 w-8 rounded-lg bg-[#277458] flex items-center justify-center text-white font-bold text-sm">K</div>
+            <div className="h-8 w-8 rounded-lg bg-[#277458] flex items-center justify-center text-white font-bold text-sm italic">A</div>
             <div>
-              <span className="text-white font-bold tracking-tight">Kel Health & Wellness</span>
+              <span className="text-white font-bold tracking-tight italic">averis</span>
               <span className="ml-3 text-xs text-[#277458] font-semibold uppercase tracking-widest">Investor Demo</span>
             </div>
           </div>

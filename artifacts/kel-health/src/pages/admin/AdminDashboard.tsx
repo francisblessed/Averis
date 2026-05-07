@@ -43,7 +43,7 @@ export default function AdminDashboard() {
     <div className="p-6 lg:p-8 space-y-6">
       <div>
         <h1 className="text-3xl font-bold text-navy">Practice Dashboard</h1>
-        <p className="text-muted-foreground mt-1">Operational view of Kel Health & Wellness.</p>
+        <p className="text-muted-foreground mt-1">Operational view of Averis.</p>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">

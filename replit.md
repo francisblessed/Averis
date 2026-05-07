@@ -1,7 +1,7 @@
-# Kel Holistic Care Platform
+# Averis Health Platform
 
 ## Overview
-Kel Holistic Care Platform is a full-stack SaaS designed for comprehensive, culturally-sensitive clinical care across five key domains: Mind, Body, Nutrition, Spirit, and Community. It aims to provide whole-person care, incorporating cultural affirmation into its services. The platform supports various user roles (Admins, Providers, Patients) with tailored dashboards and functionalities. Key capabilities include wellness check-ins, personalized care plans, patient self-tracking, gamification, and a marketplace for verified wellness providers. The project's vision is to become a leading platform for inclusive and holistic health management, with a dedicated investor demo highlighting revenue streams from SaaS, patient subscriptions, and provider retainers.
+Averis is a full-stack SaaS designed for comprehensive, culturally-sensitive clinical care across five key domains: Mind, Body, Nutrition, Spirit, and Community. It aims to provide whole-person care, incorporating cultural affirmation into its services. The platform supports various user roles (Admins, Providers, Patients) with tailored dashboards and functionalities. Key capabilities include wellness check-ins, personalized care plans, patient self-tracking, gamification, and a marketplace for verified wellness providers. The project's vision is to become a leading platform for inclusive and holistic health management, with a dedicated investor demo highlighting revenue streams from SaaS, patient subscriptions, and provider retainers.
 
 ## User Preferences
 I prefer iterative development, with a focus on delivering functional features incrementally. I appreciate clear and concise communication, avoiding overly technical jargon when possible. Please ask before making any major architectural changes or significant modifications to existing features. I value detailed explanations for complex implementations but prefer high-level summaries for routine updates.
@@ -14,7 +14,7 @@ The platform utilizes a monorepo structure with a clear separation between front
 - **UI/UX**: Features a consistent brand identity with a Navy, Teal, and Coral color palette and the Inter font. Design prioritizes accessibility with ARIA attributes and focus-visible rings, ensuring a polished user experience with confirmation modals and toast notifications.
 - **Database**: Comprises 23 tables managing practices, users, patient data, wellness activities, care plans, appointments, messages, content, intake screenings, patient history forms, care navigator coordination data, session safety events, and external clinical note uploads, with patient privacy as a core design principle.
 - **Core Features**:
-    - **5 Kel Domains**: Integration across Mind, Body, Nutrition, Spirit, and Community.
+    - **5 Averis Domains**: Integration across Mind, Body, Nutrition, Spirit, and Community.
     - **Role-Based Access**: Distinct interfaces for Admin, Provider, Patient, Marketplace Provider, and **Care Navigator** roles.
     - **Wellness Tracking**: Includes wellness check-ins, a wellness visit tracker with geolocation, daily content, and comprehensive patient self-tracking.
     - **Clinical Workflow**: Supports a 5-step session flow, Wellness Rx generation, and secure patient-provider messaging.

@@ -133,7 +133,7 @@ router.get("/wellness-rx/:id/pdf", requireAuth, async (req, res) => {
 
   // Navy header bar
   doc.rect(0, 0, 612, 90).fill("#0A1628");
-  doc.fillColor("#FFFFFF").fontSize(22).font("Helvetica-Bold").text("Kel Health & Wellness", 48, 22);
+  doc.fillColor("#FFFFFF").fontSize(22).font("Helvetica-Bold").text("Averis Health", 48, 22);
   doc.fillColor("#00B4A0").fontSize(11).font("Helvetica").text("WELLNESS PRESCRIPTION", 48, 52);
   // Teal accent bar
   doc.rect(0, 90, 612, 4).fill("#00B4A0");

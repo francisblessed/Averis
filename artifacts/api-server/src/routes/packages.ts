@@ -245,7 +245,7 @@ router.post("/direct-session-checkout", requireAuth, requireRole("patient"), asy
             currency: "usd",
             product_data: {
               name: `${sessionType} with ${provider.displayName}`,
-              description: `Direct session booking through Kel Health`,
+              description: `Direct session booking through Averis`,
             },
             unit_amount: amount,
           },

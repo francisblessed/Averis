@@ -87,11 +87,11 @@ export default function Login() {
         <div className="text-center space-y-2">
           <div className="flex justify-center mb-3">
             <div className="h-12 w-12 rounded-xl bg-[#277458] flex items-center justify-center shadow-lg">
-              <span className="text-white font-black text-xl">K</span>
+              <span className="text-white font-black text-xl italic">A</span>
             </div>
           </div>
           <h1 className="text-xl font-black tracking-[0.2em] uppercase" style={{ color: "#277458" }}>
-            Kel Health &amp; Wellness
+            averis
           </h1>
           <p className="text-sm font-medium" style={{ color: "#8DA0B0" }}>
             Different Voices. One Standard of Care.
@@ -102,7 +102,7 @@ export default function Login() {
           <CardContent className="p-7 space-y-5">
             <div>
               <h2 className="text-xl font-bold text-navy">Sign in</h2>
-              <p className="text-muted-foreground text-sm mt-0.5">Welcome back to Kel Health.</p>
+              <p className="text-muted-foreground text-sm mt-0.5">Welcome back to Averis.</p>
             </div>
 
             <form onSubmit={submit} className="space-y-4" noValidate>

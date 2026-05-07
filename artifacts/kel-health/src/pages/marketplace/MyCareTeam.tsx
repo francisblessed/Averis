@@ -60,7 +60,7 @@ export default function MyCareTeam() {
       <div>
         <h1 className="text-3xl font-bold text-navy">My Care Team</h1>
         <p className="text-muted-foreground mt-1">
-          All wellness providers you've connected with outside of Kel Health.
+          All wellness providers you've connected with outside of Averis.
         </p>
       </div>
 

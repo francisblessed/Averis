@@ -1,5 +1,5 @@
 /**
- * Seed Stripe products and prices for Kel Health provider subscriptions.
+ * Seed Stripe products and prices for Averis provider subscriptions.
  * Run with: pnpm --filter @workspace/api-server exec tsx src/seed-products.ts
  *
  * Requires STRIPE_SECRET_KEY environment variable to be set.
@@ -46,7 +46,7 @@ const PRODUCTS = [
 ] as const;
 
 async function seedProducts() {
-  console.log("Creating Kel Health subscription products in Stripe...\n");
+  console.log("Creating Averis subscription products in Stripe...\n");
 
   for (const p of PRODUCTS) {
     const existing = await stripe.products.search({

@@ -35,7 +35,7 @@ export function Scene7() {
           animate={phase >= 1 ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.9 }}
           transition={{ duration: 1, ease: "easeOut" }}
         >
-          Kel Health & Wellness
+          Averis
         </motion.h1>
 
         <div className="flex flex-col gap-6 mb-16 h-[25vh]">
@@ -73,7 +73,7 @@ export function Scene7() {
           animate={phase >= 6 ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
           transition={{ duration: 0.8 }}
         >
-          kelhealthandwellness.com
+          averis.com
         </motion.div>
 
       </div>

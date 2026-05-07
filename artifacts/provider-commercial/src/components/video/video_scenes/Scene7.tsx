@@ -32,7 +32,7 @@ export function Scene7() {
           animate={phase >= 1 ? { scale: 1, rotate: 0 } : { scale: 0, rotate: -45 }}
           transition={{ type: "spring", stiffness: 200, damping: 20 }}
         >
-          <span className="text-brand-brown font-display font-black text-5xl">K</span>
+          <span className="text-brand-brown font-display font-black text-5xl italic">A</span>
         </motion.div>
 
         <motion.h1 
@@ -41,7 +41,7 @@ export function Scene7() {
           animate={phase >= 1 ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
           transition={{ duration: 0.8 }}
         >
-          Join the Kel <span className="text-brand-gold">Provider Network</span>
+          Join the Averis <span className="text-brand-gold">Provider Network</span>
         </motion.h1>
 
         <div className="flex flex-col gap-6 items-center mb-16 w-full max-w-2xl text-left">
@@ -91,8 +91,8 @@ export function Scene7() {
           animate={phase >= 6 ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
           transition={{ duration: 1 }}
         >
-          <span className="text-brand-cream">kelhealthandwellness.com</span>
-          <span>@kelhealthandwellnessmedcorp</span>
+          <span className="text-brand-cream">averis.com</span>
+          <span>@averishealth</span>
         </motion.div>
 
       </div>

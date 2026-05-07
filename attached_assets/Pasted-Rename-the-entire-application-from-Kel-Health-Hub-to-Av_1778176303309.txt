@@ -1,0 +1,64 @@
+Rename the entire application from "Kel Health Hub" to "Averis" across the complete codebase. This is a full brand rename — every reference to the old name must be updated. Also add the Averis logo mark to every portal.
+
+PART 1 — COMPLETE RENAME
+Search the entire codebase for every variation of the old name and replace with the correct Averis branding. Replace ALL of the following:
+Old names to find and replace:
+
+"Kel Health Hub" → "Averis"
+"Kel Health Platform" → "Averis"
+"Kel Holistic Care Platform" → "Averis"
+"KelHealthHub" → "Averis"
+"kel-health-hub" → "averis"
+"kel_health_hub" → "averis"
+"Kel Health & Wellness Platform" → "Averis"
+"Care Health Hub" → "Averis"
+"Care Health Platform" → "Averis"
+
+Every file that contains any of these strings must be updated — including React components, HTML files, email templates, config files, package.json, README, environment variable labels, and any metadata files.
+Specific locations to update:
+Browser tab titles — every page <title> tag and document.title must say "Averis" not any old name. Examples:
+
+Patient dashboard title: "Averis — My Dashboard"
+Provider portal title: "Averis — Provider Dashboard"
+Admin console title: "Averis — Admin Console"
+Marketplace title: "Averis — Provider Marketplace"
+Login page title: "Averis — Sign In"
+Register page title: "Averis — Create Account"
+
+Navigation headers — the top left logo text or wordmark in every portal navigation bar must say "averis" in italic bold. Update the text content, not just the style.
+Page headers and headings — any H1, H2, or section title that says "Kel Health Hub" or any variant must be updated.
+Footer text — every footer across all four portals must say:
+"© 2025 Averis Health Platform. All rights reserved."
+Remove any reference to "Kel Health Hub" in footers.
+Email templates — update every automated email subject line and body:
+
+Welcome email subject: "Welcome to Averis"
+Welcome email body opening: "Welcome to Averis — your holistic mental health platform."
+Appointment confirmation: "Your Averis appointment is confirmed"
+Care plan email: "Your Averis care plan is ready for review"
+Provider approval email: "Your Averis provider application has been approved"
+Any other automated email: replace "Kel Health Hub" with "Averis"
+
+Sidebar navigation labels — any sidebar that shows the app name must say "Averis"
+Loading screens and splash screens — update any loading text from "Kel Health Hub" to "Averis"
+Error pages (404, 500) — update the app name reference to "Averis"
+Meta tags — update all og:title, og:site_name, and meta description tags:
+
+og:title: "Averis — Holistic Mental Health Platform"
+og:site_name: "Averis"
+og:description: "Averis is an AI-powered holistic mental health platform — 5-domain care plans, cultural intelligence, mandatory clinical screening, and a verified wellness marketplace."
+meta description: "Averis — The clinical OS for culturally competent mental health. Built for patients and providers."
+
+PWA manifest — update manifest.json:
+
+name: "Averis"
+short_name: "Averis"
+description: "Averis Holistic Mental Health Platform"
+
+Package.json — update:
+
+name field to "averis"
+description field to "Averis — Holistic Mental Health Platform"
+
+API response headers and error messages — any API response that includes the app name must say "Averis"
+Console logs and comments — update any developer-facing console.log or code comments that reference the old name

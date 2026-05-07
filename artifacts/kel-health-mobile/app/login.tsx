@@ -69,7 +69,7 @@ export default function LoginScreen() {
               <Feather name="activity" size={28} color="#00B4A0" />
             </View>
             <Text style={[styles.appName, { fontFamily: "Inter_700Bold" }]}>
-              Kel Health
+              Averis
             </Text>
             <Text style={[styles.tagline, { fontFamily: "Inter_400Regular" }]}>
               Your whole-person wellness companion
