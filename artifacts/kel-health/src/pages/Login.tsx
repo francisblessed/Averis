@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAuth } from "@/lib/auth";
 import { ArrowRight, Loader2, ShieldCheck, Users, Stethoscope, Store, Compass } from "lucide-react";
+import { AverisLogo } from "@/components/AverisLogo";
 
 interface DemoAccount {
   label: string;
@@ -84,16 +85,9 @@ export default function Login() {
   return (
     <div className="min-h-screen bg-navy flex flex-col items-center justify-center p-4" style={{ backgroundColor: "#0A1628" }}>
       <div className="w-full max-w-md space-y-6">
-        <div className="text-center space-y-2">
-          <div className="flex justify-center mb-3">
-            <div className="h-12 w-12 rounded-xl bg-[#277458] flex items-center justify-center shadow-lg">
-              <span className="text-white font-black text-xl italic">A</span>
-            </div>
-          </div>
-          <h1 className="text-xl font-black tracking-[0.2em] uppercase" style={{ color: "#277458" }}>
-            averis
-          </h1>
-          <p className="text-sm font-medium" style={{ color: "#8DA0B0" }}>
+        <div className="flex flex-col items-center space-y-3">
+          <AverisLogo size="large" />
+          <p style={{ fontSize: 14, color: "#607D8B", letterSpacing: "1px", textAlign: "center", fontFamily: "'DM Sans', sans-serif" }}>
             Different Voices. One Standard of Care.
           </p>
         </div>

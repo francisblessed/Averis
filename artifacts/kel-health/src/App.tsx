@@ -53,6 +53,7 @@ import InvestorDemo from "@/pages/InvestorDemo";
 import AdminPayments from "@/pages/admin/AdminPayments";
 import PatientPackages from "@/pages/patient/PatientPackages";
 import NotFound from "@/pages/not-found";
+import { AverisLogo } from "@/components/AverisLogo";
 import CareNavigatorDashboard from "@/pages/care-navigator/CareNavigatorDashboard";
 import CareNavigatorPatient from "@/pages/care-navigator/CareNavigatorPatient";
 import PatientAssessments from "@/pages/patient/PatientAssessments";
@@ -117,11 +118,8 @@ function ShellRoutes() {
 
   if (loading) {
     return (
-      <div className="min-h-screen grid place-items-center text-muted-foreground">
-        <div className="flex items-center gap-3">
-          <div className="h-8 w-8 rounded-full border-2 border-teal border-t-transparent animate-spin" />
-          Loading…
-        </div>
+      <div className="min-h-screen grid place-items-center" style={{ backgroundColor: "#0A1628" }}>
+        <AverisLogo size="large" pulse />
       </div>
     );
   }

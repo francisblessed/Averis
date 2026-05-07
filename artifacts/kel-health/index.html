@@ -11,10 +11,51 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,700;1,800;1,900&display=swap" rel="stylesheet">
+    <style>
+      #splash {
+        position: fixed;
+        inset: 0;
+        background: #0A1628;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        transition: opacity 0.4s ease;
+      }
+      #splash.hidden { opacity: 0; pointer-events: none; }
+      @keyframes averis-pulse {
+        0%, 100% { transform: scale(1); opacity: 1; }
+        50% { transform: scale(1.4); opacity: 0.7; }
+      }
+    </style>
   </head>
   <body>
+    <div id="splash">
+      <div style="display:flex;flex-direction:column;gap:4px;align-items:center">
+        <div style="display:flex;align-items:flex-start;gap:0">
+          <span style="font-family:'DM Sans','Helvetica Neue',Arial,sans-serif;font-size:48px;font-weight:900;font-style:italic;color:#FFFFFF;letter-spacing:-1.5px;line-height:1">averis</span>
+          <span style="width:10px;height:10px;background:#00897B;border-radius:50%;margin-left:3px;margin-top:5px;flex-shrink:0;display:inline-block;animation:averis-pulse 1.2s ease-in-out infinite"></span>
+        </div>
+        <span style="font-family:'DM Sans','Helvetica Neue',Arial,sans-serif;font-size:10px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:#4DB6AC;line-height:1">Holistic Mental Health Platform</span>
+      </div>
+    </div>
     <div id="root"></div>
+    <script>
+      // Hide splash once React has mounted
+      const observer = new MutationObserver(() => {
+        const root = document.getElementById('root');
+        if (root && root.children.length > 0) {
+          const splash = document.getElementById('splash');
+          if (splash) {
+            splash.classList.add('hidden');
+            setTimeout(() => splash.remove(), 500);
+          }
+          observer.disconnect();
+        }
+      });
+      observer.observe(document.getElementById('root'), { childList: true });
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

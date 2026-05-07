@@ -1,0 +1,131 @@
+ADD THE AVERIS LOGO
+Add the Averis wordmark logo to every portal navigation bar and to the login and register pages.
+THE AVERIS LOGO DESIGN — build this exactly as described:
+The logo is a text wordmark — no image file needed. Build it in CSS and HTML/JSX.
+Logo structure:
+averis•
+HOLISTIC MENTAL HEALTH PLATFORM
+CSS specification for the wordmark:
+css.averis-logo {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.averis-wordmark {
+  font-family: 'DM Sans', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 32px;
+  font-weight: 900;
+  font-style: italic;
+  color: #FFFFFF;
+  letter-spacing: -1.5px;
+  line-height: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+}
+
+.averis-wordmark .averis-text {
+  color: #FFFFFF;
+}
+
+.averis-dot {
+  width: 8px;
+  height: 8px;
+  background-color: #00897B;
+  border-radius: 50%;
+  margin-left: 3px;
+  margin-top: 4px;
+  flex-shrink: 0;
+}
+
+.averis-tagline {
+  font-family: 'DM Sans', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: #4DB6AC;
+  line-height: 1;
+}
+React JSX component — create this as a reusable component at src/components/AverisLogo.jsx:
+jsximport React from 'react';
+
+const AverisLogo = ({ size = 'default', onClick }) => {
+  const sizes = {
+    small:   { wordmark: 22, tagline: 6,  dot: 6 },
+    default: { wordmark: 32, tagline: 8,  dot: 8 },
+    large:   { wordmark: 48, tagline: 10, dot: 10 },
+  };
+
+  const s = sizes[size] || sizes.default;
+
+  return (
+    <div
+      className="averis-logo"
+      onClick={onClick}
+      style={{ display:'flex', flexDirection:'column', gap:'3px', cursor:'pointer', textDecoration:'none' }}
+    >
+      <div style={{ display:'flex', alignItems:'flex-start', gap:0 }}>
+        <span style={{
+          fontFamily: "'DM Sans', 'Helvetica Neue', Arial, sans-serif",
+          fontSize: s.wordmark,
+          fontWeight: 900,
+          fontStyle: 'italic',
+          color: '#FFFFFF',
+          letterSpacing: '-1.5px',
+          lineHeight: 1,
+        }}>
+          averis
+        </span>
+        <span style={{
+          width: s.dot,
+          height: s.dot,
+          background: '#00897B',
+          borderRadius: '50%',
+          marginLeft: 3,
+          marginTop: 4,
+          flexShrink: 0,
+          display: 'inline-block',
+        }} />
+      </div>
+      <span style={{
+        fontFamily: "'DM Sans', 'Helvetica Neue', Arial, sans-serif",
+        fontSize: s.tagline,
+        fontWeight: 600,
+        letterSpacing: '2.5px',
+        textTransform: 'uppercase',
+        color: '#4DB6AC',
+        lineHeight: 1,
+      }}>
+        Holistic Mental Health
+      </span>
+    </div>
+  );
+};
+
+export default AverisLogo;
+WHERE TO PLACE THE LOGO:
+Patient Portal navigation — replace any existing logo or app name text in the top left of the patient portal sidebar or top navigation bar with the AverisLogo component at size="default"
+Provider Portal navigation — same. Replace existing logo in top left nav with AverisLogo size="default"
+Admin Console navigation — same. Replace existing logo with AverisLogo size="default"
+Marketplace Partner Portal navigation — same.
+Login page — place AverisLogo size="large" centered above the login form. Below the logo add the tagline: "Different Voices. One Standard of Care." in font-size 14px, color #607D8B, letter-spacing 1px, text-align center.
+Register / signup page — same as login page. AverisLogo size="large" centered above the form with the tagline below.
+Loading / splash screen — place AverisLogo size="large" centered on the loading screen. Add a subtle pulse animation to the green dot while loading:
+css@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.4); opacity: 0.7; }
+}
+
+.averis-dot.loading {
+  animation: pulse 1.2s ease-in-out infinite;
+}
+404 error page — place AverisLogo size="default" top left. Show message: "This page doesn't exist. But your care plan does." with a button back to the dashboard.
+PART 3 — FONT IMPORT
+Add DM Sans to the project so the logo renders correctly. Add this to the main HTML file or global CSS:
+html<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,700;1,800;1,900&display=swap" rel="stylesheet">
+Or in CSS:
+css@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800
