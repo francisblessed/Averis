@@ -393,6 +393,12 @@ router.get("/activities", requireAuth, async (req, res) => {
   } else if (u.role === "admin" || u.role === "provider") {
     patientId = req.query.patientId as string;
     if (!patientId) return res.status(400).json({ error: "patientId required" });
+    const [pat] = await db
+      .select({ practiceId: patients.practiceId, shareActivityLog: patients.shareActivityLog })
+      .from(patients).where(eq(patients.id, patientId)).limit(1);
+    if (!pat || pat.practiceId !== u.practiceId) return res.status(403).json({ error: "Forbidden" });
+    if (u.role === "provider" && !pat.shareActivityLog)
+      return res.status(403).json({ error: "Patient has restricted activity sharing" });
   } else {
     return res.status(403).json({ error: "Forbidden" });
   }
@@ -421,6 +427,12 @@ router.get("/activities/summary", requireAuth, async (req, res) => {
   } else if (u.role === "admin" || u.role === "provider") {
     patientId = req.query.patientId as string;
     if (!patientId) return res.status(400).json({ error: "patientId required" });
+    const [pat] = await db
+      .select({ practiceId: patients.practiceId, shareActivityLog: patients.shareActivityLog })
+      .from(patients).where(eq(patients.id, patientId)).limit(1);
+    if (!pat || pat.practiceId !== u.practiceId) return res.status(403).json({ error: "Forbidden" });
+    if (u.role === "provider" && !pat.shareActivityLog)
+      return res.status(403).json({ error: "Patient has restricted activity sharing" });
   } else {
     return res.status(403).json({ error: "Forbidden" });
   }
@@ -533,6 +545,12 @@ router.get("/achievements", requireAuth, async (req, res) => {
   } else if (u.role === "admin" || u.role === "provider") {
     patientId = req.query.patientId as string;
     if (!patientId) return res.status(400).json({ error: "patientId required" });
+    const [pat] = await db
+      .select({ practiceId: patients.practiceId, shareActivityLog: patients.shareActivityLog })
+      .from(patients).where(eq(patients.id, patientId)).limit(1);
+    if (!pat || pat.practiceId !== u.practiceId) return res.status(403).json({ error: "Forbidden" });
+    if (u.role === "provider" && !pat.shareActivityLog)
+      return res.status(403).json({ error: "Patient has restricted activity sharing" });
   } else {
     return res.status(403).json({ error: "Forbidden" });
   }

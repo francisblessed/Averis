@@ -26,7 +26,12 @@ router.get("/patients/:id/visits", requireAuth, async (req, res) => {
   if (u.role === "patient") {
     const me = await getPatientForUser(u);
     if (!me || me.id !== id) return res.status(403).json({ error: "Forbidden" });
-  } else if (u.role !== "admin" && u.role !== "provider") {
+  } else if (u.role === "admin" || u.role === "provider") {
+    const [pat] = await db
+      .select({ practiceId: patients.practiceId })
+      .from(patients).where(eq(patients.id, id)).limit(1);
+    if (!pat || pat.practiceId !== u.practiceId) return res.status(403).json({ error: "Forbidden" });
+  } else {
     return res.status(403).json({ error: "Forbidden" });
   }
 
@@ -115,7 +120,12 @@ router.get("/patients/:id/engagement", requireAuth, async (req, res) => {
   if (u.role === "patient") {
     const me = await getPatientForUser(u);
     if (!me || me.id !== id) return res.status(403).json({ error: "Forbidden" });
-  } else if (u.role !== "admin" && u.role !== "provider") {
+  } else if (u.role === "admin" || u.role === "provider") {
+    const [pat] = await db
+      .select({ practiceId: patients.practiceId })
+      .from(patients).where(eq(patients.id, id)).limit(1);
+    if (!pat || pat.practiceId !== u.practiceId) return res.status(403).json({ error: "Forbidden" });
+  } else {
     return res.status(403).json({ error: "Forbidden" });
   }
 

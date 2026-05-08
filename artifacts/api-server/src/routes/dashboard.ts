@@ -100,6 +100,7 @@ router.get("/dashboard/provider", requireAuth, async (req, res) => {
 
 router.get("/dashboard/admin", requireAuth, async (req, res) => {
   const u = req.user!;
+  if (u.role !== "admin") return res.status(403).json({ error: "Forbidden" });
   if (!u.practiceId) return res.json({});
 
   const [{ value: totalPatients }] = await db
@@ -276,6 +277,7 @@ router.get("/dashboard/patient", requireAuth, async (req, res) => {
 
 router.get("/providers", requireAuth, async (req, res) => {
   const u = req.user!;
+  if (u.role !== "admin") return res.status(403).json({ error: "Forbidden" });
   if (!u.practiceId) return res.json([]);
   const list = await db
     .select({
